@@ -38,6 +38,55 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
               <path d="M12 2L2 7l10 5 10-5-10-5z" fill="currentColor" />
               <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto  overflow-x-hidden py-4 scrollbar-thin">
+        {navGroups.map((group) => (
+          <div key={group.title} className="mb-1.5">
+            {!collapsed && (
+              <span className="block text-[10px] font-bold tracking-[0.9px] uppercase text-[#8b9ab0] px-5 pt-2 pb-1 whitespace-nowrap">
+                {group.title}
+              </span>
+            )}
+            <ul className="list-none m-0 p-0">
+              {group.items.map((item) => (
+                <li key={item.path}>
+                  <NavLink
+                    to={item.path}
+                    end={item.path === '/'}
+                    title={collapsed ? item.label : undefined}
+                    className={({ isActive }) =>
+                      [
+                        'flex items-center gap-[11px] mx-2 my-0.5 h-10 rounded-[10px] text-[13.5px] font-medium no-underline whitespace-nowrap overflow-hidden relative transition-all duration-150',
+                        collapsed ? 'justify-center px-0' : 'px-3',
+                        isActive
+                          ? 'bg-[#163f5f]/10 text-[#163f5f] font-semibold'
+                          : 'text-[#4a6680] hover:bg-[#163f5f]/6 hover:text-[#163f5f]',
+                      ].join(' ')
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {/* Active left accent bar */}
+                        {isActive && (
+                          <span className="absolute left-0 top-2 bottom-2 w-[3px] bg-[#163f5f] rounded-r-sm -ml-2" />
+                        )}
+                        <span className="flex items-center justify-center w-5 h-5 flex-shrink-0">
+                          {item.icon}
+                        </span>
+                        {!collapsed && (
+                          <>
+                            <span className="flex-1 overflow-hidden text-ellipsis">{item.label}</span>
+                            {isActive && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#163f5f] ml-auto flex-shrink-0" />
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </div>
           {!collapsed && <span className="text-[17px] font-bold tracking-tight text-white">Learnix</span>}
         </div>

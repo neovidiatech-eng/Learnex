@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Search, Bell } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 interface HeaderProps {
   onMenuToggle?: () => void
@@ -9,7 +10,7 @@ interface HeaderProps {
 
 const Header = ({ onMenuToggle, onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
   const [searchFocused, setSearchFocused] = useState(false)
-  const [notifOpen, setNotifOpen] = useState(false)
+  const navigate = useNavigate()
 
   return (
     <header className={`fixed top-0 right-0 h-16 bg-white border-b border-[#163f5f]/10 flex items-center px-4 lg:px-6 gap-3 lg:gap-4 z-40 transition-[left] duration-[280ms] ease-[cubic-bezier(0.4,0,0.2,1)] left-0 ${sidebarCollapsed ? 'lg:left-[68px]' : 'lg:left-[250px]'}`}
@@ -91,6 +92,19 @@ const Header = ({ onMenuToggle, onMobileMenuToggle, sidebarCollapsed }: HeaderPr
             </div>
           )}
         </div>
+        <button
+          onClick={() => navigate('/notifications')}
+          aria-label="Notifications"
+          className="w-10 h-10 flex items-center justify-center rounded-[10px] border border-[#163f5f]/15 bg-[#f4f7fa] text-[#163f5f]/70 relative hover:border-[#163f5f] hover:bg-[#163f5f]/6 hover:text-[#163f5f] transition-all"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <span className="absolute -top-1 -right-1 w-[18px] h-[18px] bg-[#163f5f] text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white">
+            3
+          </span>
+        </button>
 
         {/* Divider */}
         <div className="w-px h-7 bg-[#163f5f]/15" />
@@ -111,12 +125,7 @@ const Header = ({ onMenuToggle, onMobileMenuToggle, sidebarCollapsed }: HeaderPr
         </div>
       </div>
 
-      <style>{`
-        @keyframes fadeSlideDown {
-          from { opacity: 0; transform: translateY(-8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+
     </header>
   )
 }
