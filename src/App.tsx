@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import DashboardLayout from './components/layouts/DashboardLayout'
+import Dashboard from './features/admin/pages/Dashboard'
 
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
@@ -14,7 +15,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<DashboardLayout />}>
-          <Route path="/"             element={<Page title="Dashboard" />} />
+          <Route path="/"             element={<Dashboard />} />
+
           <Route path="/students"     element={<Page title="Students" />} />
           <Route path="/teachers"     element={<Page title="Teachers" />} />
           <Route path="/courses"      element={<Page title="Courses" />} />

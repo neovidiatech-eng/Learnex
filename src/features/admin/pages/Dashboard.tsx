@@ -1,9 +1,10 @@
+import DashboardStats from '../components/DashboardStats'
+
+
 const Dashboard = () => {
-    return (
-        <div>
-            <h1>Dashboard</h1>
-        </div>
-    )
+  return (
+    <DashboardStats />
+  )
 }
 
 export default Dashboard
