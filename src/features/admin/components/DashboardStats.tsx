@@ -1,5 +1,5 @@
 import { GraduationCap, Users, BookOpen, DollarSign, UserPlus , Activity } from "lucide-react"
-import StatCard from "../../../components/ui/cards/Card"
+import StatCard from "../../../components/ui/Card"
 
 const stats = [
   {

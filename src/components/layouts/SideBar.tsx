@@ -152,7 +152,7 @@ const Sidebar = ({ collapsed }: SidebarProps) => {
       className={`fixed top-16 left-0 bottom-0 ${W} bg-white border-r border-[#163f5f]/10 flex flex-col overflow-hidden transition-[width] duration-[280ms] ease-[cubic-bezier(0.4,0,0.2,1)] z-40`}
     >
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 scrollbar-thin">
+      <nav className="flex-1 overflow-y-auto  overflow-x-hidden py-4 scrollbar-thin">
         {navGroups.map((group) => (
           <div key={group.title} className="mb-1.5">
             {!collapsed && (
