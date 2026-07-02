@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import type { ReactNode } from 'react';
 import { Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Layers, Award, Bell, ChartNoAxesColumnDecreasing, DollarSign, Shield, Settings } from 'lucide-react';
 
 interface NavItem {
@@ -66,14 +65,11 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
       {/* Brand Section */}
       <div className={`h-16 flex items-center flex-shrink-0 border-b border-white/10 ${collapsed ? 'justify-center' : 'px-5'}`}>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[8px] flex items-center justify-center text-white flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg,#2a6b9e 0%,#163f5f 100%)', boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" fill="currentColor" />
-              <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+          <div className="w-10 h-10 rounded-[8px] flex items-center justify-center text-white flex-shrink-0"
+            style={{ backgroundColor:"white", boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
+            <img src="/LEARNEX Visual identity.png" alt="logo" className="w-full h-full object-cover" />
           </div>
-          {!collapsed && <span className="text-[17px] font-bold tracking-tight text-white">Learnix</span>}
+          {!collapsed && <span className="text-[17px] font-bold tracking-tight text-white">Learnex</span>}
         </div>
 
         {/* Desktop Collapse Button */}

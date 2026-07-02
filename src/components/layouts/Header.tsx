@@ -1,3 +1,4 @@
+import { Bell } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -7,7 +8,7 @@ interface HeaderProps {
   sidebarCollapsed?: boolean
 }
 
-const Header = ({ onMenuToggle, onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
+const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
   const [searchFocused, setSearchFocused] = useState(false)
   const navigate = useNavigate()
 
@@ -57,15 +58,10 @@ const Header = ({ onMenuToggle, onMobileMenuToggle, sidebarCollapsed }: HeaderPr
         <button
           onClick={() => navigate('/notifications')}
           aria-label="Notifications"
-          className="w-10 h-10 flex items-center justify-center rounded-[10px] border border-[#163f5f]/15 bg-[#f4f7fa] text-[#163f5f]/70 relative hover:border-[#163f5f] hover:bg-[#163f5f]/6 hover:text-[#163f5f] transition-all"
+          className="w-10 h-10 flex items-center justify-center rounded-[10px] text-[#163f5f]/70 relative hover:border-[#163f5f] hover:bg-[#163f5f]/6 hover:text-[#163f5f] transition-all"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span className="absolute -top-1 -right-1 w-[18px] h-[18px] bg-[#163f5f] text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white">
-            3
-          </span>
+          <Bell /> 
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4d4f]"></span>
         </button>
 
         {/* Divider */}
