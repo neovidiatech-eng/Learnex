@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon , Plus, Search, Trash, } from 'lucide-react'
+import { Download, Edit, EyeIcon , Search, Trash, } from 'lucide-react'
+import AddButton from '../../../components/ui/AddButton'
 
 type Student = {
   id: string
@@ -46,23 +47,18 @@ const getProgressColor = (progress: number, status: string) => {
 }
 
 const columns = [
-  columnHelper.display({
-    id: 'select',
-    header: () => (
-      <input type="checkbox" className="w-4 h-4 rounded-[4px] border-[#c2d0dd] text-[#163f5f] focus:ring-[#163f5f] cursor-pointer" />
-    ),
-    cell: () => (
-      <input type="checkbox" className="w-4 h-4 rounded-[4px] border-[#c2d0dd] text-[#163f5f] focus:ring-[#163f5f] cursor-pointer" />
-    ),
-  }),
   columnHelper.accessor('name', {
     header: 'STUDENT',
     cell: (info) => (
-      <div className="flex items-center gap-3 min-w-[200px]">
-        <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
+      <div className="flex items-center gap-3 min-w-[130px]">
+        <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
           {getInitials(info.getValue())}
         </div>
-        <span className="font-semibold text-[#1a1a2e]">{info.getValue()}</span>
+        <div className="flex flex-col leading-tight">
+          {info.getValue().split(' ').map((word, i) => (
+            <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
+          ))}
+        </div>
       </div>
     ),
   }),
@@ -136,13 +132,10 @@ export default function Students() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-extrabold text-[#163f5f] ">Students</h1>
+          <h1 className="text-[24px] font-bold text-[#163f5f] ">Students</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} students found</p>
         </div>
-        <button className="bg-[#163f5f] hover:bg-[#1a4d74] hover:-translate-y-0.5 text-white px-5 py-2.5 rounded-[10px] text-[13.5px] font-semibold transition-all duration-200 flex items-center gap-2.5 self-start sm:self-auto shadow-[0_4px_12px_rgba(22,63,95,0.2)]">
-          <Plus className='w-4 h-4' />
-          Add Student
-        </button>
+       <AddButton>Add Student</AddButton>
       </div>
 
       {/* Main Card */}

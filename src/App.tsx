@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import DashboardLayout from './components/layouts/DashboardLayout'
 import Dashboard from './features/admin/pages/Dashboard'
 import Students from './features/admin/pages/Students'
+import Teachers from './features/admin/pages/Teachers'
+import Courses from './features/admin/pages/Courses'
 
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
@@ -19,8 +21,8 @@ function App() {
           <Route path="/"             element={<Dashboard />} />
 
           <Route path="/students"     element={<Students />} />
-          <Route path="/teachers"     element={<Page title="Teachers" />} />
-          <Route path="/courses"      element={<Page title="Courses" />} />
+          <Route path="/teachers"     element={< Teachers/>} />
+          <Route path="/courses"      element={<Courses />} />
           <Route path="/categories"   element={<Page title="Categories" />} />
           <Route path="/lessons"      element={<Page title="Lessons" />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
