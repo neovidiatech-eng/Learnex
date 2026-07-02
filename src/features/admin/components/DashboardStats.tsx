@@ -68,10 +68,7 @@ export default function DashboardStats() {
   return (
     <div>
   <div className="flex flex-col gap-6">
-      {/* <div>
-        <h1 className="text-2xl font-bold text-[#163f5f] m-0">Dashboard</h1>
-        <p className="text-sm text-gray-400 m-0 mt-1">Welcome back, Admin 👋</p>
-      </div> */}
+
 
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         {stats.map((s) => (
