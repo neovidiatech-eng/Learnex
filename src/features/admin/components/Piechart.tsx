@@ -1,9 +1,12 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts"
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts"
 
 
+export interface PieChart {
+    name: string;
+    value: number;
+}
 
-
-const data = [
+const data: PieChart[] = [
     { name: "Technology", value: 42 },
     { name: "Business", value: 23 },
     { name: "Design", value: 18 },
@@ -17,7 +20,7 @@ function Piechart() {
     return (
         <div className='bg-white w-full h-[480px] p-5 rounded-lg shadow-lg flex flex-col'>
             <h3 className='font-bold text-black ml-3 '>Course Categories</h3>
-                                <h4 className='text-gray-500 text-sm ml-3'>Total enrolled students over the year</h4>
+            <h4 className='text-gray-500 text-sm ml-3'>Total enrolled students over the year</h4>
 
             <div className='flex-1 w-full flex flex-col mt-2'>
                 {/* Pie Chart section */}

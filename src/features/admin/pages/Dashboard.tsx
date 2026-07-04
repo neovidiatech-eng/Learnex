@@ -1,5 +1,5 @@
 import DashboardStats from '../components/DashboardStats'
-import Chart from '../components/chart'
+import Chart from '../components/Chart'
 import Piechart from '../components/Piechart'
 import Barchart from '../components/BarCharts'
 import RevenueChart from '../components/RevenueChart'
