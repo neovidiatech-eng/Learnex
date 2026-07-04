@@ -1,6 +1,14 @@
-import { BookOpen, UserPlus, BookMarked, UserCheck } from "lucide-react"
+import { BookOpen, UserPlus, BookMarked, UserCheck, type LucideIcon } from "lucide-react"
 
-const dummy = [
+
+export interface RecentActivity {
+    icon: LucideIcon;
+    title: string;
+    date: string;
+    iconColor: string;
+    bgColor: string;
+}
+const dummy: RecentActivity[] = [
     {
         icon: UserPlus,
         title: "Sarah Johnson enrolled in Complete Web Dev",

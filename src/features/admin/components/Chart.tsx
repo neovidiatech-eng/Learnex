@@ -1,7 +1,12 @@
+
 import { XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Area, AreaChart } from 'recharts';
 
 
-const data = [
+export interface StudentGrowthData {
+    name: string;
+    students: number;
+}
+const data: StudentGrowthData[] = [
     { name: "Jan", students: 300 },
     { name: "Feb", students: 600 },
     { name: "Mar", students: 500 },
@@ -46,11 +51,11 @@ function Chart() {
 
             <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} margin={{ top: 5, right: 30, left: 10, bottom: 15 }}>
-                     <CartesianGrid 
-                                            strokeDasharray="3 3" 
-                                            vertical={false} 
-                                            stroke="#f3f4f6" 
-                                        />
+                    <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="#f3f4f6"
+                    />
                     <XAxis
                         dataKey="name"
                         tick={{

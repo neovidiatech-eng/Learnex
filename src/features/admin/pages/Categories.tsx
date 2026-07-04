@@ -1,0 +1,23 @@
+import CatCard from "../../../components/ui/CatCard";
+import AddButton from "../../../components/ui/AddButton";
+
+
+function Categories(){
+    return(
+        <div className="flex flex-col gap-6 w-full p-1">
+            {/* Header row */}
+            <div className="flex flex-row justify-between items-center w-full pb-2">
+                <div className="flex flex-col items-start gap-2">
+                    <h1 className="text-2xl font-bold text-[#163f5f]">Categories</h1>
+                    <p className="text-sm text-[#8b9ab0]">Organize courses by subject area</p>
+                </div>
+                <AddButton>Add Category</AddButton>
+            </div>
+            
+            {/* Cards Grid */}
+            <CatCard />
+        </div>
+    )
+}
+
+export default Categories
