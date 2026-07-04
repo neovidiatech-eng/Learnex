@@ -1,7 +1,12 @@
 import { XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart, CartesianGrid } from 'recharts';
 
 
-const data = [
+
+export interface RevenueChart {
+    name: string;
+    revenue: number;
+}
+const data: RevenueChart[] = [
     { name: "Feb", revenue: 30 },
     { name: "Apr", revenue: 90 },
     { name: "Jun", revenue: 60 },

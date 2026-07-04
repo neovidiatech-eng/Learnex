@@ -1,6 +1,14 @@
-import { BookOpen, UserPlus, BookMarked, UserCheck,Bell,CircleCheckBig ,CircleAlert  } from "lucide-react"
+import { Bell, CircleCheckBig, CircleAlert, type LucideIcon } from "lucide-react"
 
-const dummy = [
+
+export interface RecentNotif {
+    icon: LucideIcon;
+    title: string;
+    p: string;
+    iconColor: string;
+    bgColor: string;
+}
+const dummy: RecentNotif[] = [
     {
         icon: Bell,
         title: "New Student Registration",
