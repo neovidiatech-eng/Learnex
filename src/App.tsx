@@ -4,6 +4,7 @@ import Dashboard from './features/admin/pages/Dashboard'
 import Students from './features/admin/pages/Students'
 import Teachers from './features/admin/pages/Teachers'
 import Courses from './features/admin/pages/Courses'
+import CourseDetails from './features/admin/pages/CourseDetails'
 import Categories from './features/admin/pages/Categories'
 
 /* ── Placeholder pages ── */
@@ -24,6 +25,7 @@ function App() {
           <Route path="/students"     element={<Students />} />
           <Route path="/teachers"     element={< Teachers/>} />
           <Route path="/courses"      element={<Courses />} />
+          <Route path="/courses/:id"      element={<CourseDetails />} />
           <Route path="/categories"   element={<Categories />} />
           <Route path="/lessons"      element={<Page title="Lessons" />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
