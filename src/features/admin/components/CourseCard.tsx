@@ -1,4 +1,5 @@
-import { BookOpen, Edit2, Eye, MoreHorizontal, User } from "lucide-react";
+import { BookOpen, Edit2, Eye, MoreHorizontal, User, Users } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export type Course = {
     id: string;
@@ -13,6 +14,7 @@ export type Course = {
 }
 
 export default function CourseCard({ course }: { course: Course }) {
+  const navigate = useNavigate()
   return (
     <div className="flex flex-col bg-white rounded-[12px] border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
       
@@ -41,33 +43,35 @@ export default function CourseCard({ course }: { course: Course }) {
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-bold text-[15px] text-[#163f5f] leading-tight mb-2 line-clamp-2">
+        <h3 className="font-bold text-sm text-[#163f5f] leading-tight mb-1 line-clamp-2">
           {course.name}
         </h3>
         
-        <div className="flex items-center gap-2 text-[#8b9ab0] mb-4">
+        <div className="flex items-center gap-2 text-[#8b9ab0] ">
           <User className="w-3.5 h-3.5" />
-          <span className="text-[13px] font-medium">{course.instructor}</span>
+          <span className="text-[12px] font-medium">{course.instructor}</span>
         </div>
 
         <div className="flex items-center justify-between mt-auto">
           <div className="flex items-center gap-4 text-[#8b9ab0]">
             <div className="flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5" />
-              <span className="text-[13px] font-medium">{course.students.toLocaleString()}</span>
+              <Users className="w-3.5 h-3.5" />
+              <span className="text-[10px] font-medium">{course.students.toLocaleString()}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
-              <span className="text-[13px] font-medium">{course.lessons} lessons</span>
+              <span className="text-[10px] font-medium">{course.lessons} lessons</span>
             </div>
           </div>
-          <span className="text-[16px] font-extrabold text-[#1a73e8]">${course.price}</span>
+          <span className="text-[13px] font-bold text-[#1a73e8]">${course.price}</span>
         </div>
       </div>
 
       {/* Footer Actions */}
       <div className="px-5 py-3.5 border-t border-[#163f5f]/5 flex items-center justify-between bg-[#f4f7fa]/30">
-        <button className="flex items-center gap-2 text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors">
+         <button
+         onClick={() => navigate(`/courses/${course.id}`)}
+         className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors">
           <Eye className="w-4 h-4" />
           Details
         </button>
