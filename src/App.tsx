@@ -6,7 +6,12 @@ import Teachers from './features/admin/pages/Teachers'
 import Courses from './features/admin/pages/Courses'
 import CourseDetails from './features/admin/pages/CourseDetails/CourseDetails'
 import Categories from './features/admin/pages/Categories'
-
+import AuthLayout from './pages/Auth/components/AuthLayout'
+import Login from './pages/Auth/Login'
+import Register from './pages/Auth/Register'
+import ForgotPassword from './pages/Auth/ForgotPassword'
+import ResetPassword from './pages/Auth/ResetPassword'
+import VerifyOTP from './pages/Auth/VerifyOTP'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -19,9 +24,15 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route element={<AuthLayout />}>
+          <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-otp" element={<VerifyOTP />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+        </Route>
         <Route element={<DashboardLayout />}>
-          <Route path="/"             element={<Dashboard />} />
-
+          <Route path="/dashboard"             element={<Dashboard />} />
           <Route path="/students"     element={<Students />} />
           <Route path="/teachers"     element={< Teachers/>} />
           <Route path="/courses"      element={<Courses />} />
@@ -30,8 +41,23 @@ function App() {
           <Route path="/lessons"      element={<Page title="Lessons" />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/certificates" element={<Page title="Certificates" />} />
+          
+          {/* Operations */}
+          <Route path="/reviews"      element={<Page title="Reviews & Ratings" />} />
+          <Route path="/requests"     element={<Page title="Requests" />} />
+          <Route path="/coupons"      element={<Page title="Coupons" />} />
+          <Route path="/promotions"   element={<Page title="Offers & Promotions" />} />
+          
+          {/* Platform */}
+          <Route path="/support"      element={<Page title="Support Chat" />} />
+          <Route path="/transactions" element={<Page title="Transactions" />} />
+          <Route path="/activity"     element={<Page title="Activity Logs" />} />
           <Route path="/notifications"element={<Page title="Notifications" />} />
           <Route path="/reports"      element={<Page title="Reports" />} />
+          <Route path="/finance"      element={<Page title="Finance" />} />
+          <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
+          <Route path="/platform-users" element={<Page title="Platform Users" />} />
+          <Route path="/settings"     element={<Page title="Settings" />} />
         </Route>
       </Routes>
     </BrowserRouter>

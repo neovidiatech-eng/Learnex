@@ -1,5 +1,9 @@
-import { NavLink } from 'react-router-dom';
-import { Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Layers, Award, Bell, ChartNoAxesColumnDecreasing, DollarSign, Shield, Settings } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { 
+  Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Layers, Award,
+  Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings, 
+  LogOut
+} from 'lucide-react';
 
 export interface NavItem {
   label: string
@@ -16,7 +20,7 @@ export const navGroups: NavGroup[] = [
   {
     title: 'Overview',
     items: [
-      { label: 'Dashboard', path: '/', icon: LayoutDashboard }
+      { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard }
     ]
   },
   {
@@ -37,12 +41,25 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    title: 'Operations',
+    items: [
+      { label: 'Reviews & Ratings', path: '/reviews', icon: Star },
+      { label: 'Requests', path: '/requests', icon: FileText },
+      { label: 'Coupons', path: '/coupons', icon: Ticket },
+      { label: 'Offers & Promotions', path: '/promotions', icon: Percent }
+    ]
+  },
+  {
     title: 'Platform',
     items: [
+      { label: 'Support Chat', path: '/support', icon: MessageSquare },
+      { label: 'Transactions', path: '/transactions', icon: ReceiptText },
+      { label: 'Activity Logs', path: '/activity', icon: Activity },
       { label: 'Notifications', path: '/notifications', icon: Bell },
-      { label: 'Reports', path: '/reports', icon: ChartNoAxesColumnDecreasing },
+      { label: 'Reports', path: '/reports', icon: BarChart3 },
       { label: 'Finance', path: '/finance', icon: DollarSign },
       { label: 'Roles & Permissions', path: '/roles', icon: Shield },
+      { label: 'Users', path: '/platform-users', icon: Users },
       { label: 'Settings', path: '/settings', icon: Settings }
     ]
   }
@@ -56,6 +73,7 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: SidebarProps) => {
+    const navigate = useNavigate();
   return (
     <aside
       className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col overflow-hidden transition-[transform,width] duration-280 ease-in-out z-60 
@@ -147,12 +165,10 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
               <span className="text-[12.5px] text-white font-semibold truncate">Admin User</span>
               <span className="text-[11px] text-white/60 truncate">admin@learnix.com</span>
             </div>
-            <button className="w-7.5 h-7.5 flex items-center justify-center rounded-[7px] border-none bg-transparent text-[#8b9ab0] hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                <polyline points="16 17 21 12 16 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+            <button 
+            onClick={()=>navigate('/')}
+            className="w-7.5 h-7.5 flex items-center justify-center rounded-[7px] border-none bg-transparent text-[#8b9ab0] hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0">
+            <LogOut size={18} />
             </button>
           </>
         )}
