@@ -41,11 +41,41 @@ const getStatusColor = (status: string) => {
 
 const columnHelper = createColumnHelper<Teacher>()
 
+const ActionMenu = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  return (
+    <div className="relative">
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        onBlur={() => setTimeout(() => setIsOpen(false), 200)}
+        className="hover:text-[#163f5f] transition-colors p-1" 
+        aria-label="More actions"
+      >
+        <MoreHorizontal className='w-4 h-4'/>
+      </button>
+      
+      {isOpen && (
+        <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-[0_4px_20px_rgba(22,63,95,0.08)] border border-[#163f5f]/5 py-1.5 z-10 animate-in fade-in zoom-in-95 duration-100">
+          <button className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-[#163f5f] flex items-center gap-2 transition-colors">
+            <BookOpen className="w-3.5 h-3.5" />
+            Assign Courses
+          </button>
+          <button className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-[#163f5f] flex items-center gap-2 transition-colors">
+            <Upload className="w-3.5 h-3.5" />
+            Upload CV
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
 
-const columns = [
+const columns: any = [
   columnHelper.accessor('name', {
     header: 'STUDENT',
     cell: (info) => (
@@ -94,11 +124,12 @@ const columns = [
     ),
   }),
 
+
   columnHelper.display({
     id: 'actions',
     header: 'ACTIONS',
     cell: () => (
-      <div className="flex items-center gap-3 text-[#b0c0d0] relative group">
+      <div className="flex items-center gap-3 text-[#b0c0d0] relative">
         <button className="hover:text-[#163f5f] transition-colors" aria-label="View">
           <EyeIcon className='w-4 h-4'/>
         </button>
@@ -109,22 +140,7 @@ const columns = [
          <Trash className='w-4 h-4'/>
         </button>
         
-        <div className="relative">
-          <button className="hover:text-[#163f5f] transition-colors p-1" aria-label="More actions">
-            <MoreHorizontal className='w-4 h-4'/>
-          </button>
-          
-          <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-[0_4px_20px_rgba(22,63,95,0.08)] border border-[#163f5f]/5 py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
-            <button className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-[#163f5f] flex items-center gap-2 transition-colors">
-              <BookOpen className="w-3.5 h-3.5" />
-              Assign Courses
-            </button>
-            <button className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-[#163f5f] flex items-center gap-2 transition-colors">
-              <Upload className="w-3.5 h-3.5" />
-              Upload CV
-            </button>
-          </div>
-        </div>
+        <ActionMenu />
       </div>
     ),
   }),

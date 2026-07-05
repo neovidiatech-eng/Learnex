@@ -4,6 +4,7 @@ import Dashboard from './features/admin/pages/Dashboard'
 import Students from './features/admin/pages/Students'
 import Teachers from './features/admin/pages/Teachers'
 import Courses from './features/admin/pages/Courses'
+import CourseDetails from './features/admin/pages/CourseDetails'
 import Categories from './features/admin/pages/Categories'
 import Sessions from './features/admin/pages/Sessions'
 import Reviews from './features/admin/pages/Reviews'
@@ -22,6 +23,7 @@ function App() {
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<Dashboard />} />
 
+
           <Route path="/students" element={<Students />} />
           <Route path="/teachers" element={<Teachers />} />
           <Route path="/courses" element={<Courses />} />
@@ -32,6 +34,7 @@ function App() {
           <Route path="/requests" element={<Page title="Requests" />} />
           <Route path="/coupons" element={<Page title="Coupons" />} />
           <Route path="/offers" element={<Page title="Offers & Promotions" />} />
+          <Route path="/courses/:id" element={<CourseDetails />} />
           <Route path="/certificates" element={<Page title="Certificates" />} />
           <Route path="/notifications" element={<Page title="Notifications" />} />
           <Route path="/reports" element={<Page title="Reports" />} />

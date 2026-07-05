@@ -46,7 +46,7 @@ const getProgressColor = (progress: number, status: string) => {
     return 'bg-[#1aa06d]'
 }
 
-const columns = [
+const columns: any = [
   columnHelper.accessor('name', {
     header: 'STUDENT',
     cell: (info) => (
