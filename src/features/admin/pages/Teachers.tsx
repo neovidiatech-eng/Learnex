@@ -79,7 +79,7 @@ const columns: any = [
   columnHelper.accessor('name', {
     header: 'STUDENT',
     cell: (info) => (
-      <div className="flex items-center gap-3 min-w-[130px]">
+      <div className="flex items-center gap-3 min-w-32.5">
         <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
           {getInitials(info.getValue())}
         </div>
@@ -150,7 +150,7 @@ export default function Teachers() {
   const [data] = useState(mockData)
 
   return (
-      <div className="flex flex-col gap-6 max-w-[1400px] w-full animate-in fade-in duration-500">
+      <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -165,18 +165,18 @@ export default function Teachers() {
         
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">
-          <div className="relative w-full sm:max-w-[400px]">
+          <div className="relative w-full sm:max-w-100">
             <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3.5 top-1/2 -translate-y-1/2 ' />
             <input
               type="text"
               placeholder="Search teachers..."
-              className="w-full h-[38px] bg-[#f4f7fa] border border-transparent rounded-[8px] outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
+              className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
             />
           </div>
           
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
-              <select className="h-[38px] bg-white border border-[#163f5f]/15 rounded-[8px] text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
+              <select className="h-9.5 bg-white border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
                 <option>All Status</option>
                 <option>Active</option>
                 <option>Inactive</option>
@@ -187,7 +187,7 @@ export default function Teachers() {
               </svg>
             </div>
             
-            <button className="h-[38px] px-4 bg-white hover:bg-[#f4f7fa] border border-[#163f5f]/15 rounded-[8px] text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
+            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
               <Download className='w-4 h-4' />
               Export
             </button>
@@ -195,7 +195,7 @@ export default function Teachers() {
         </div>
 
         {/* Table */}
-        <Table data={data} columns={columns} pagination={true} className="border-none shadow-none rounded-none" />
+        <Table data={data} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
       </div>
     </div>
   )

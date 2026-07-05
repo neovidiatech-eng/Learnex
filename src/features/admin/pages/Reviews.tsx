@@ -144,7 +144,7 @@ export default function Reviews() {
                 </div>
 
                 {/*Table*/}
-                <Table data={mockData} columns={columns} pagination={true} />
+                <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
 
 
             </div>

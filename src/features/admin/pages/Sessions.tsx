@@ -109,7 +109,7 @@ function Sessions() {
                             </div>
                     </div>
                 </div>
-                <Table data={data} columns={columns} pagination={true} />
+                <Table data={data} columns={columns} pagination={true} pageSize={8} />
             </div>
         </div>
     )

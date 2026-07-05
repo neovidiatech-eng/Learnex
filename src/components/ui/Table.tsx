@@ -12,6 +12,7 @@ interface TableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   pagination?: boolean
+  pageSize?: number
   className?: string
 }
 
@@ -19,6 +20,7 @@ export function Table<TData, TValue>({
   columns,
   data,
   pagination = true,
+  pageSize = 10,
   className = '',
 }: TableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
@@ -30,6 +32,11 @@ export function Table<TData, TValue>({
     getPaginationRowModel: pagination ? getPaginationRowModel() : undefined,
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
+    initialState: {
+      pagination: {
+        pageSize,
+      },
+    },
     state: {
       sorting,
     },
