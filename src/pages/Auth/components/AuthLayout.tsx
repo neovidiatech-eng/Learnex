@@ -20,10 +20,14 @@ export default function AuthLayout() {
   const navigate = useNavigate();
 
   const activeKey = location.pathname.includes('register') ? 'register' : 'login';
-  const showTabs = location.pathname === '/login' || location.pathname === '/register' || location.pathname === '/';
+  const showTabs = location.pathname === '/' || location.pathname === '/register';
 
   const onTabChange = (key: string) => {
-    navigate(`/${key}`);
+    if(key === 'login'){
+      navigate('/');
+    } else {
+      navigate('/register');
+    }
   };
 
   return (
