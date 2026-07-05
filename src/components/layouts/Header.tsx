@@ -1,6 +1,7 @@
 import { Bell } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { navGroups } from './SideBar'
 
 interface HeaderProps {
   onMenuToggle?: () => void
@@ -11,25 +12,37 @@ interface HeaderProps {
 const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
   const [searchFocused, setSearchFocused] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
+
+  let pageTitle = 'Dashboard'
+  for (const group of navGroups) {
+    for (const item of group.items) {
+      if (item.path === '/' && location.pathname === '/') {
+        pageTitle = item.label
+      } else if (item.path !== '/' && location.pathname.startsWith(item.path)) {
+        pageTitle = item.label
+      }
+    }
+  }
 
   return (
-    <header className={`fixed top-0 right-0 h-16 bg-white border-b border-[#163f5f]/10 flex items-center px-4 lg:px-6 gap-3 lg:gap-4 z-40 transition-[left] duration-[280ms] ease-[cubic-bezier(0.4,0,0.2,1)] left-0 ${sidebarCollapsed ? 'lg:left-[68px]' : 'lg:left-[250px]'}`}
+    <header className={`fixed top-0 right-0 h-16 bg-white border-b border-[#163f5f]/10 flex items-center px-4 lg:px-6 gap-3 lg:gap-4 z-40 transition-[left] duration-280 ease-in-out left-0 ${sidebarCollapsed ? 'lg:left-17' : 'lg:left-62.5'}`}
       style={{ boxShadow: '0 1px 12px rgba(22,63,95,0.07)' }}>
       
       {/* Mobile Hamburger */}
       <button 
-        className="lg:hidden w-9 h-9 flex flex-col items-center justify-center gap-[4px] rounded-lg text-[#163f5f] hover:bg-[#163f5f]/10 transition-colors"
+        className="lg:hidden w-9 h-9 flex flex-col items-center justify-center gap-1 rounded-lg text-[#163f5f] hover:bg-[#163f5f]/10 transition-colors"
         onClick={onMobileMenuToggle}
         aria-label="Open mobile menu"
       >
-        <span className="block w-[18px] h-[2px] bg-current rounded-sm" />
-        <span className="block w-[18px] h-[2px] bg-current rounded-sm" />
-        <span className="block w-[18px] h-[2px] bg-current rounded-sm" />
+        <span className="block w-4.5 h-0.5 bg-current rounded-sm" />
+        <span className="block w-4.5 h-0.5 bg-current rounded-sm" />
+        <span className="block w-4.5 h-0.5 bg-current rounded-sm" />
       </button>
 
-      <h3 className='font-bold text-black tracking-wider pl-1 lg:pl-3 hidden sm:block'>Dashboard</h3>
+      <h3 className='font-bold text-black tracking-wider pl-1 lg:pl-3 hidden sm:block'>{pageTitle}</h3>
       {/* Center: Search */}
-      <div className={`flex-1 max-w-[440px] relative flex items-center rounded-xl border transition-all duration-200
+      <div className={`flex-1 max-w-110 relative flex items-center rounded-xl border transition-all duration-200
         ${searchFocused
           ? 'bg-white border-[#163f5f] shadow-[0_0_0_3px_rgba(22,63,95,0.12)]'
           : 'bg-[#f4f7fa] border-[#163f5f]/15'}`}>
@@ -52,7 +65,7 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-3 ml-auto flex-shrink-0">
+      <div className="flex items-center gap-3 ml-auto shrink-0">
 
         {/* Notifications */}
         <button
@@ -69,7 +82,7 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
 
         {/* User */}
         <div className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl cursor-pointer hover:bg-[#163f5f]/6 transition-colors">
-          <div className="w-9 h-9 rounded-[10px] text-white text-xs font-bold flex items-center justify-center tracking-wide flex-shrink-0"
+          <div className="w-9 h-9 rounded-[10px] text-white text-xs font-bold flex items-center justify-center tracking-wide shrink-0"
             style={{ background: 'linear-gradient(135deg,#163f5f 0%,#2a6b9e 100%)' }}>
             AD
           </div>

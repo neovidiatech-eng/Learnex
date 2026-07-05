@@ -37,7 +37,7 @@ export function Table<TData, TValue>({
 
   return (
     <div className={`w-full overflow-hidden bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ${className}`}>
-      <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
         <table className="w-full text-sm text-left">
           <thead className="bg-[#f4f7fa] border-b border-[#163f5f]/10 text-[#4a6680] uppercase text-[11px] tracking-wider font-semibold">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -75,7 +75,7 @@ export function Table<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="hover:bg-[#163f5f]/[0.02] transition-colors duration-200"
+                  className="hover:bg-[#163f5f]/2 transition-colors duration-200"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-6 py-4">

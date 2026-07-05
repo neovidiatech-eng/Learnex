@@ -16,10 +16,10 @@ export type Course = {
 export default function CourseCard({ course }: { course: Course }) {
   const navigate = useNavigate()
   return (
-    <div className="flex flex-col bg-white rounded-[12px] border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
+    <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
       
       {/* Image Container */}
-      <div className="relative h-[160px] w-full overflow-hidden">
+      <div className="relative h-40 w-full overflow-hidden">
         <img 
           src={course.image} 
           alt={course.name} 
@@ -27,12 +27,12 @@ export default function CourseCard({ course }: { course: Course }) {
         />
         
         {/* Category Badge */}
-        <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-sm rounded-[6px] text-white text-[11px] font-semibold tracking-wide">
+        <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-sm rounded-md text-white text-[11px] font-semibold tracking-wide">
           {course.category}
         </div>
 
         {/* Status Badge */}
-        <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-[6px] text-[11px] font-bold tracking-wide ${
+        <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${
           course.status === 'Published' 
             ? 'bg-[#e2f5ed] text-[#1aa06d]' 
             : 'bg-[#f4f7fa] text-[#8b9ab0]'
@@ -71,7 +71,7 @@ export default function CourseCard({ course }: { course: Course }) {
       <div className="px-5 py-3.5 border-t border-[#163f5f]/5 flex items-center justify-between bg-[#f4f7fa]/30">
          <button
          onClick={() => navigate(`/courses/${course.id}`)}
-         className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors">
+         className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors hover:cursor-pointer">
           <Eye className="w-4 h-4" />
           Details
         </button>

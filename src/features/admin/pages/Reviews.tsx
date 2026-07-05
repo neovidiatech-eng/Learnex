@@ -38,11 +38,11 @@ const mockData: Review[] = [
 
 const columnHelper = createColumnHelper<Review>();
 
-const columns = [
+const columns: any[] = [
     columnHelper.accessor('name', {
         header: 'STUDENT',
         cell: (info) => (
-            <div className="flex items-center gap-3 min-w-[130px]">
+            <div className="flex items-center gap-3 min-w-32.5">
                 <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
                     {getInitials(info.getValue())}
                 </div>
@@ -81,7 +81,7 @@ const columns = [
         header: 'FEEDBACK',
         cell: (info) => (
             <div
-                className="text-[#4a6680] max-w-[200px] sm:max-w-[300px] truncate"
+                className="text-[#4a6680] max-w-50 sm:max-w-75 truncate"
                 title={info.getValue()}
             >
                 {info.getValue()}
@@ -134,12 +134,12 @@ export default function Reviews() {
             </div>
             {/*Toolbar*/}
             <div className=" flex flex-col bg-white sm:flex-col sm:items-start justify-between pt-3 rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
-                <div className=" relative w-[65%] pb-4 sm:max-w-[400px] p-3">
+                <div className=" relative w-[65%] pb-4 sm:max-w-100 p-3">
                     <Search className='w-4 h-4 text-[#8b9ab0] absolute left-5 top-7.25 -translate-y-1/2 ' />
                     <input
                         type="text"
                         placeholder="Search reviews..."
-                        className="w-full h-[38px] bg-[#f4f7fa] border border-transparent rounded-[8px] outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
+                        className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
                     />
                 </div>
 
