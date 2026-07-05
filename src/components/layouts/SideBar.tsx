@@ -35,7 +35,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: 'Courses', path: '/courses', icon: BookOpen },
       { label: 'Categories', path: '/categories', icon: Tag },
-      { label: 'Lessons', path: '/lessons', icon: BookMarked },
+      { label: 'Sessions', path: '/sessions', icon: BookMarked },
       { label: 'Enrollments', path: '/enrollments', icon: Layers },
       { label: 'Certificates', path: '/certificates', icon: Award }
     ]
@@ -98,7 +98,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
             className="hidden lg:flex ml-auto w-7 h-7 items-center justify-center rounded-lg text-white/40 hover:cursor-pointer hover:text-white hover:bg-white/10 transition-colors"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m15 18-6-6 6-6"/>
+              <path d="m15 18-6-6 6-6" />
             </svg>
           </button>
         )}
@@ -110,7 +110,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
           className="lg:hidden ml-auto w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white hover:cursor-pointer hover:bg-white/20 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
           </svg>
         </button>
       </div>
@@ -129,12 +129,10 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
                       to={item.path}
                       end={item.path === '/'}
                       className={({ isActive }) =>
-                        `flex items-center py-1.5 rounded-lg text-[13px] font-medium cursor-pointer transition-all duration-200 truncate ${
-                          collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-3'
-                        } ${
-                          isActive
-                            ? 'text-white bg-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.1)]'
-                            : 'text-[#a5b4cb] hover:text-white hover:bg-white/10'
+                        `flex items-center py-1.5 rounded-lg text-[13px] font-medium cursor-pointer transition-all duration-200 truncate ${collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-3'
+                        } ${isActive
+                          ? 'text-white bg-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.1)]'
+                          : 'text-[#a5b4cb] hover:text-white hover:bg-white/10'
                         }`
                       }
                       title={collapsed ? item.label : undefined}
@@ -183,7 +181,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
             className="w-10 h-10 flex items-center justify-center rounded-lg text-white/60 hover:cursor-pointer hover:text-white hover:bg-white/10 transition-colors"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m9 18 6-6-6-6"/>
+              <path d="m9 18 6-6-6-6" />
             </svg>
           </button>
         </div>

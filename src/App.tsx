@@ -12,6 +12,8 @@ import Register from './pages/Auth/Register'
 import ForgotPassword from './pages/Auth/ForgotPassword'
 import ResetPassword from './pages/Auth/ResetPassword'
 import VerifyOTP from './pages/Auth/VerifyOTP'
+import Sessions from './features/admin/pages/Sessions'
+import Reviews from './features/admin/pages/Reviews'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -36,14 +38,15 @@ function App() {
           <Route path="/students"     element={<Students />} />
           <Route path="/teachers"     element={< Teachers/>} />
           <Route path="/courses"      element={<Courses />} />
-          <Route path="/courses/:id"      element={<CourseDetails />} />
+          <Route path="/courses/:id"  element={<CourseDetails />} />
           <Route path="/categories"   element={<Categories />} />
+          <Route path="/sessions"     element={<Sessions />} />
           <Route path="/lessons"      element={<Page title="Lessons" />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/certificates" element={<Page title="Certificates" />} />
           
           {/* Operations */}
-          <Route path="/reviews"      element={<Page title="Reviews & Ratings" />} />
+          <Route path="/reviews"      element={<Reviews />} />
           <Route path="/requests"     element={<Page title="Requests" />} />
           <Route path="/coupons"      element={<Page title="Coupons" />} />
           <Route path="/promotions"   element={<Page title="Offers & Promotions" />} />
