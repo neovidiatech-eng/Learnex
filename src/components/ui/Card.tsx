@@ -25,22 +25,22 @@ export default function StatCard({
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col gap-3 hover:shadow-md transition-shadow duration-200">
       {/* Top row: label + icon */}
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-[14px] font-semibold tracking-widest uppercase text-gray-500">
+      <div className="flex items-start justify-between ">
+        <span className="text-[12px] font-semibold tracking-widest uppercase text-gray-500">
           {label}
         </span>
-        <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg} ${iconColor}`}>
+        <div className={`w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg} ${iconColor}`}>
           {icon}
         </div>
       </div>
 
       {/* Value */}
       <div className="flex flex-col gap-0.5">
-        <span className="text-[28px] font-bold text-[#163f5f] leading-none tracking-tight">
+        <span className="text-[22px] font-bold text-[#163f5f] leading-none tracking-tight">
           {value}
         </span>
         {description && (
-          <span className="text-sm text-gray-400 mt-1">{description}</span>
+          <span className="text-xs text-gray-400 mt-1">{description}</span>
         )}
       </div>
 
