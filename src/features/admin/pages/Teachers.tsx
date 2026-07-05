@@ -75,7 +75,7 @@ const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
 
-const columns = [
+const columns: any = [
   columnHelper.accessor('name', {
     header: 'STUDENT',
     cell: (info) => (
