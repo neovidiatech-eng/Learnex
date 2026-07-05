@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Layers, Award, Bell, ChartNoAxesColumnDecreasing, DollarSign, Shield, Settings } from 'lucide-react';
 
-interface NavItem {
+export interface NavItem {
   label: string
   path: string
   icon: React.ElementType
@@ -12,7 +12,7 @@ interface NavGroup {
   items: NavItem[]
 }
 
-const navGroups: NavGroup[] = [
+export const navGroups: NavGroup[] = [
   {
     title: 'Overview',
     items: [
@@ -58,14 +58,14 @@ interface SidebarProps {
 const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: SidebarProps) => {
   return (
     <aside
-      className={`fixed top-0 bottom-0 bg-gradient-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col overflow-hidden transition-[transform,width] duration-[280ms] ease-[cubic-bezier(0.4,0,0.2,1)] z-[60] 
-        w-[280px] ${collapsed ? 'lg:w-[68px]' : 'lg:w-[250px]'}
+      className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col overflow-hidden transition-[transform,width] duration-280 ease-in-out z-60 
+        w-70 ${collapsed ? 'lg:w-17' : 'lg:w-62.5'}
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 left-0`}
     >
       {/* Brand Section */}
-      <div className={`h-16 flex items-center flex-shrink-0 border-b border-white/10 ${collapsed ? 'justify-center' : 'px-5'}`}>
+      <div className={`h-16 flex items-center shrink-0 border-b border-white/10 ${collapsed ? 'justify-center' : 'px-5'}`}>
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-[8px] flex items-center justify-center text-white flex-shrink-0"
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0"
             style={{ backgroundColor:"white", boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
             <img src="/LEARNEX Visual identity.png" alt="logo" className="w-full h-full object-cover" />
           </div>
@@ -122,7 +122,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
                       title={collapsed ? item.label : undefined}
                       onClick={onMobileClose}
                     >
-                      <Icon size={18} className="flex-shrink-0" />
+                      <Icon size={18} className="shrink-0" />
                       {!collapsed && <span>{item.label}</span>}
                     </NavLink>
                   </li>
@@ -137,7 +137,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
 
       {/* Footer user card */}
       <div className={`mx-2 mb-2 p-1 hover:cursor-pointer rounded-xl border border-[#163f5f]/12 bg-[#163f5f]/6 flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'}`}>
-        <div className="w-[34px] h-[34px] rounded-[9px] flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+        <div className="w-8.5 h-8.5 rounded-[9px] flex items-center justify-center text-white text-xs font-bold shrink-0"
           style={{ background: 'linear-gradient(135deg,#163f5f 0%,#2a6b9e 100%)' }}>
           AD
         </div>
@@ -147,7 +147,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
               <span className="text-[12.5px] text-white font-semibold truncate">Admin User</span>
               <span className="text-[11px] text-white/60 truncate">admin@learnix.com</span>
             </div>
-            <button className="w-[30px] h-[30px] flex items-center justify-center rounded-[7px] border-none bg-transparent text-[#8b9ab0] hover:text-white hover:bg-white/10 cursor-pointer transition-all flex-shrink-0">
+            <button className="w-7.5 h-7.5 flex items-center justify-center rounded-[7px] border-none bg-transparent text-[#8b9ab0] hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 <polyline points="16 17 21 12 16 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

@@ -4,7 +4,7 @@ import Dashboard from './features/admin/pages/Dashboard'
 import Students from './features/admin/pages/Students'
 import Teachers from './features/admin/pages/Teachers'
 import Courses from './features/admin/pages/Courses'
-import CourseDetails from './features/admin/pages/CourseDetails'
+import CourseDetails from './features/admin/pages/CourseDetails/CourseDetails'
 import Categories from './features/admin/pages/Categories'
 
 /* ── Placeholder pages ── */
