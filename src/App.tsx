@@ -14,6 +14,7 @@ import ResetPassword from './pages/Auth/ResetPassword'
 import VerifyOTP from './pages/Auth/VerifyOTP'
 import Sessions from './features/admin/pages/Sessions'
 import Reviews from './features/admin/pages/Reviews'
+import Users from './features/admin/pages/Users'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -59,7 +60,7 @@ function App() {
           <Route path="/reports"      element={<Page title="Reports" />} />
           <Route path="/finance"      element={<Page title="Finance" />} />
           <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
-          <Route path="/platform-users" element={<Page title="Platform Users" />} />
+          <Route path="/users" element={<Users />} />
           <Route path="/settings"     element={<Page title="Settings" />} />
         </Route>
       </Routes>
