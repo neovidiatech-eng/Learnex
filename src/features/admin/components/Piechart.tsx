@@ -18,13 +18,13 @@ const COLORS = ['#163F5F', '#2A6FA8', '#5A9BC4', '#8BBDD9', '#C2DCEA']
 
 function Piechart() {
     return (
-        <div className='bg-white w-full h-[480px] p-5 rounded-lg shadow-lg flex flex-col'>
+        <div className='bg-white w-full h-120 p-5 rounded-lg shadow-lg flex flex-col'>
             <h3 className='font-bold text-black ml-3 '>Course Categories</h3>
             <h4 className='text-gray-500 text-sm ml-3'>Total enrolled students over the year</h4>
 
             <div className='flex-1 w-full flex flex-col mt-2'>
                 {/* Pie Chart section */}
-                <div className="w-full h-[200px]">
+                <div className="w-full h-50">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie

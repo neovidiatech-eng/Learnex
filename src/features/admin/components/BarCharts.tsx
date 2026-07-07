@@ -18,7 +18,7 @@ function BarCharts() {
             <h3 className='font-bold text-black ml-3 '>Monthly Enrollments</h3>
             <h4 className='text-gray-500 text-sm ml-3'>New course enrollments per month</h4>
 
-            <div className='w-full h-[350px] mt-4 flex items-center justify-center overflow-visible'>
+            <div className='w-full h-87.5 mt-4 flex items-center justify-center overflow-visible'>
                 <ResponsiveContainer width="99%" height="100%">
                     <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                         <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 16, fill: '#6b7280', fontWeight: '400', fontFamily: 'Times New Roman' }} />
