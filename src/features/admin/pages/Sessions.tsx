@@ -4,6 +4,8 @@ import { Table } from "../../../components/ui/Table";
 import { useState } from "react";
 import AddButton from "../../../components/ui/AddButton";
 import { Search } from "lucide-react";
+import type { Teacher } from "./Teachers";
+
 
 type Sessions = {
     id: string;
@@ -19,6 +21,28 @@ const mockData: Sessions[] = [
     { id: "3", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Upcoming" },
     { id: "4", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Cancelled" },
     { id: "5", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Completed" },
+]
+
+const tutorData: Teacher[] = [
+    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
+    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
+    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
+    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
+    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
+    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true },
+    { id: '7', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
+    { id: '8', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
+    { id: '9', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
+    { id: '10', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
+    { id: '11', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
+    { id: '12', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true },
+{ id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
+    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
+    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
+    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
+    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
+    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true }
+
 ]
 
 const columnHelper = createColumnHelper<Sessions>();
@@ -106,10 +130,36 @@ function Sessions() {
                                     {tab}
                                 </button>
                             ))}
-                            </div>
+                        </div>
                     </div>
                 </div>
                 <Table data={data} columns={columns} pagination={true} pageSize={8} />
+            </div>
+            <div className="flex flex-col bg-white p-3 rounded-lg w-[40%] h-[380px]">
+                <div className="flex flex-row justify-between p-3 shrink-0">
+                    <div className="text-sm font-semibold text-[#163f5f] pb-3">Instructor Availability</div>
+                    <p className="text-xs font-bold text-[#163f5f] hover:text-[#163f5f] hover:cursor-pointer transition-colors">View Calendar</p>
+                </div>
+
+                <div className="flex flex-col overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
+                    {tutorData?.filter((item) => item.avaliable)?.map((item, index) => (
+                        <div className="p-4 flex flex-row gap-3" key={index}>
+                            <div className="flex flex-col gap-2">
+                                <div className="flex flex-row gap-3">
+                                    <div className="rounded-full w-8 h-8 bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold shrink-0">{getInitials(item.name)}</div>
+                                    <div className="flex flex-col">
+                                        <h2 className="text-md font-semibold text-sm text-black">{item.name}</h2>
+                                        <div className="flex flex-row justify-between items-center gap-2">
+                                            <p className="text-xs text-lime-600 font-bold">Avalible</p>
+                                            <div className="w-1 h-1 rounded-full bg-[#163f5f]"></div>
+                                            <p className="text-xs text-[#163f5f] font-bold">112$/HR</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         </div>
     )

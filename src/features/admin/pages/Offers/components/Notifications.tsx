@@ -1,0 +1,118 @@
+import { createColumnHelper } from "@tanstack/react-table"
+import { Edit, EyeIcon, Trash, Search } from "lucide-react";
+import { Table} from "../../../../../components/ui/Table";
+import OffersNotifCard, { type OffersNotifCardProps } from "./OffersNotifCard";
+import { Bell, AlertTriangle, MessageSquare, Mail } from "lucide-react";
+
+
+type NotificationItem = {
+  title: string;
+  desc: string;
+  target: string
+}
+
+const mockData: NotificationItem[] = [
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" },
+  { title: "New Offer", desc: "Check out our latest offer", target: "All Users" }
+]
+
+const columnHelper = createColumnHelper<NotificationItem>()
+
+const columns = [
+  columnHelper.accessor("title",{
+    header: "Title",
+    cell: (info) => (
+      <div>{info.getValue()}</div>
+    )
+  }),
+  columnHelper.accessor("desc",{
+    header: "Description",
+    cell: (info) => (
+      <div>{info.getValue()}</div>
+    )
+  }), columnHelper.accessor("target",{
+    header: "Target",
+    cell: (info) => (
+      <div>{info.getValue()}</div>
+    )
+  }),
+ columnHelper.display({
+        id: 'actions',
+        header: 'ACTIONS',
+        cell: () => (
+            <div className="flex items-center gap-3 text-[#b0c0d0]">
+                <button className="hover:text-[#163f5f] transition-colors" aria-label="View">
+                    <EyeIcon className='w-4 h-4' />
+                </button>
+                <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
+                    <Edit className='w-4 h-4' />
+                </button>
+                <button className="hover:text-red-500 transition-colors" aria-label="Delete">
+                    <Trash className='w-4 h-4' />
+                </button>
+            </div>
+        ),
+    }),
+]
+
+const notificationCardData: OffersNotifCardProps[] = [
+    {
+        title: "Total Notifications",
+        number: "128",
+        icon: Bell,
+        ishiddenArrow: true
+    },
+    {
+        title: "Unread",
+        number: "12",
+        icon: Mail,
+        upOrDown: true,
+        numberOfUpDown: "+3 today",
+    },
+    {
+        title: "System Alerts",
+        number: "2",
+        icon: AlertTriangle,
+        upOrDown: false,
+        numberOfUpDown: "Requires action",
+    },
+    {
+        title: "New Messages",
+        number: "8",
+        icon: MessageSquare,
+        ishiddenArrow: true
+    }
+]
+
+function Notifications() {
+  return (
+ <div className='flex flex-col gap-4'>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-5">
+                {notificationCardData.map((card, index) => (
+                    <OffersNotifCard key={index} {...card} />
+                ))}
+            </div>
+            <div className='bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden'>
+                <div className="relative w-full sm:max-w-100 p-3">
+                    <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3.5 ml-2 top-1/2 -translate-y-1/2 ' />
+                    <input
+                        type="text"
+                        placeholder="Search students..."
+                        className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
+                    />
+                </div>
+                <Table data={mockData} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
+            </div>
+
+        </div>  )
+}
+
+export default Notifications
