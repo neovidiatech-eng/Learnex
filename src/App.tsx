@@ -15,6 +15,7 @@ import VerifyOTP from './pages/Auth/VerifyOTP'
 import Sessions from './features/admin/pages/Sessions'
 import Reviews from './features/admin/pages/Reviews'
 import Users from './features/admin/pages/Users'
+import Requests from './features/admin/pages/Requests/Requests'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -48,7 +49,7 @@ function App() {
           
           {/* Operations */}
           <Route path="/reviews"      element={<Reviews />} />
-          <Route path="/requests"     element={<Page title="Requests" />} />
+          <Route path="/requests"     element={<Requests />} />
           <Route path="/coupons"      element={<Page title="Coupons" />} />
           <Route path="/promotions"   element={<Page title="Offers & Promotions" />} />
           
