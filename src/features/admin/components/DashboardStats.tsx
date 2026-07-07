@@ -1,4 +1,4 @@
-import { GraduationCap, Users, BookOpen, DollarSign, UserPlus , Activity } from "lucide-react"
+import { GraduationCap, Users, BookOpen, DollarSign, Activity } from "lucide-react"
 import StatCard from "../../../components/ui/Card"
 
 const stats = [
@@ -43,16 +43,6 @@ const stats = [
     trendType: 'up' as const,
   },
   {
-    label: 'New Registrations',
-    value: '312',
-    description: 'This month',
-    icon: <UserPlus size={18} />,
-    iconBg: 'bg-orange-50',
-    iconColor: 'text-orange-500',
-    trend: '+22.3% vs last',
-    trendType: 'up' as const,
-  },
-  {
     label: 'Active Sessions',
     value: '1,248',
     description: 'Right now',
@@ -70,7 +60,7 @@ export default function DashboardStats() {
   <div className="flex flex-col gap-6">
 
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         {stats.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}

@@ -16,6 +16,7 @@ import Sessions from './features/admin/pages/Sessions'
 import Reviews from './features/admin/pages/Reviews'
 import Users from './features/admin/pages/Users'
 import Requests from './features/admin/pages/Requests/Requests'
+import Reports from './features/admin/pages/Reports/Reports'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -58,7 +59,7 @@ function App() {
           <Route path="/transactions" element={<Page title="Transactions" />} />
           <Route path="/activity"     element={<Page title="Activity Logs" />} />
           <Route path="/notifications"element={<Page title="Notifications" />} />
-          <Route path="/reports"      element={<Page title="Reports" />} />
+          <Route path="/reports"      element={<Reports />} />
           <Route path="/finance"      element={<Page title="Finance" />} />
           <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
           <Route path="/users" element={<Users />} />
