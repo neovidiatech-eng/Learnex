@@ -14,6 +14,7 @@ interface TableProps<TData, TValue> {
   pagination?: boolean
   pageSize?: number
   className?: string
+  showHeader?: boolean
 }
 
 export function Table<TData, TValue>({
@@ -22,6 +23,7 @@ export function Table<TData, TValue>({
   pagination = true,
   pageSize = 10,
   className = '',
+  showHeader = true,
 }: TableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
 
@@ -46,37 +48,39 @@ export function Table<TData, TValue>({
     <div className={`w-full overflow-hidden bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ${className}`}>
       <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
         <table className="w-full text-sm text-left">
-          <thead className="bg-[#f4f7fa] border-b border-[#163f5f]/10 text-[#4a6680] uppercase text-[11px] tracking-wider font-semibold">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <th key={header.id} className="px-6 py-4 whitespace-nowrap">
-                      {header.isPlaceholder ? null : (
-                        <div
-                          className={
-                            header.column.getCanSort()
-                              ? 'cursor-pointer select-none flex items-center gap-2 hover:text-[#163f5f] transition-colors'
-                              : ''
-                          }
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                          {{
-                            asc: ' ↑',
-                            desc: ' ↓',
-                          }[header.column.getIsSorted() as string] ?? null}
-                        </div>
-                      )}
-                    </th>
-                  )
-                })}
-              </tr>
-            ))}
-          </thead>
+          {showHeader && (
+            <thead className="bg-[#f4f7fa] border-b border-[#163f5f]/10 text-[#4a6680] uppercase text-[11px] tracking-wider font-semibold">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    return (
+                      <th key={header.id} className="px-6 py-4 whitespace-nowrap">
+                        {header.isPlaceholder ? null : (
+                          <div
+                            className={
+                              header.column.getCanSort()
+                                ? 'cursor-pointer select-none flex items-center gap-2 hover:text-[#163f5f] transition-colors'
+                                : ''
+                            }
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                            {{
+                              asc: ' ↑',
+                              desc: ' ↓',
+                            }[header.column.getIsSorted() as string] ?? null}
+                          </div>
+                        )}
+                      </th>
+                    )
+                  })}
+                </tr>
+              ))}
+            </thead>
+          )}
           <tbody className="divide-y divide-[#163f5f]/5 text-[#1a1a2e]">
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
