@@ -4,7 +4,7 @@ import { Download, Edit, EyeIcon, Search, Star, Trash, MoreHorizontal, BookOpen,
 import { useState } from 'react'
 import AddButton from '../../../components/ui/AddButton'
 
-type Teacher = {
+export type Teacher = {
     id: string
     name: string
     email: string
@@ -16,6 +16,7 @@ type Teacher = {
     rating: number
     joined: string
     progress: number
+    avaliable?: boolean
 }
 
 const mockData : Teacher [] =[

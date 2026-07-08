@@ -13,12 +13,12 @@ export default function Requests() {
         </div>
         <div className="flex gap-2">
            <button className="bg-[#2c3e50] h-7 px-4 rounded-lg text-white text-xs flex gap-2 items-center">
-            <FileDownIcon className="w-4 h-4"/>             Export PDF
-
+            <FileDownIcon className="w-4 h-4"/> 
+            Export PDF
             </button>
              <button className="bg-white h-7 px-4 rounded-lg text-[#2c3e50] text-xs flex gap-2 items-center">
-            <Download className="w-4 h-4"/>             Export Excel
-
+            <Download className="w-4 h-4"/> 
+            Export Excel
             </button>
         </div>
     </div>

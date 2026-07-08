@@ -46,7 +46,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Reviews & Ratings', path: '/reviews', icon: Star },
       { label: 'Requests', path: '/requests', icon: FileText },
       { label: 'Coupons', path: '/coupons', icon: Ticket },
-      { label: 'Offers & Promotions', path: '/promotions', icon: Percent }
+      { label: 'Offers & Notifications', path: '/offers', icon: Percent }
     ]
   },
   {

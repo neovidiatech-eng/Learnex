@@ -17,6 +17,9 @@ import Reviews from './features/admin/pages/Reviews'
 import Users from './features/admin/pages/Users'
 import Requests from './features/admin/pages/Requests/Requests'
 import Reports from './features/admin/pages/Reports/Reports'
+import Coupons from './features/admin/pages/Coupons'
+import OffersNotif from './features/admin/pages/Offers/OffersNotif'
+import Notification from './features/admin/pages/Notifications/Notification'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -51,15 +54,16 @@ function App() {
           {/* Operations */}
           <Route path="/reviews"      element={<Reviews />} />
           <Route path="/requests"     element={<Requests />} />
-          <Route path="/coupons"      element={<Page title="Coupons" />} />
-          <Route path="/promotions"   element={<Page title="Offers & Promotions" />} />
+          <Route path="/coupons"      element={<Coupons />} />
+          <Route path="/offers"   element={<OffersNotif />} />
+          
           
           {/* Platform */}
           <Route path="/support"      element={<Page title="Support Chat" />} />
           <Route path="/transactions" element={<Page title="Transactions" />} />
           <Route path="/activity"     element={<Page title="Activity Logs" />} />
-          <Route path="/notifications"element={<Page title="Notifications" />} />
           <Route path="/reports"      element={<Reports />} />
+          <Route path="/notifications"element={<Notification />} />
           <Route path="/finance"      element={<Page title="Finance" />} />
           <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
           <Route path="/users" element={<Users />} />
