@@ -39,7 +39,7 @@ export default function ForgotPassword() {
           </button>
           
           <div className="mt-8 text-center text-[13.5px]">
-            <Link to="/login" className="text-[#0A3565] hover:underline font-semibold flex items-center justify-center gap-1.5">
+            <Link to="/" className="text-[#0A3565] hover:underline font-semibold flex items-center justify-center gap-1.5">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
               Back to Login
             </Link>
