@@ -26,7 +26,7 @@ const mockData: NotificationItem[] = [
 
 const columnHelper = createColumnHelper<NotificationItem>()
 
-const columns = [
+const columns: any = [
   columnHelper.accessor("title",{
     header: "Title",
     cell: (info) => (
