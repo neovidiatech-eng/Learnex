@@ -137,10 +137,10 @@ export default function SupportChat() {
   const activeChat = CONVERSATIONS.find(c => c.id === activeChatId);
 
   return (
-    <div className="flex flex-row w-full overflow-hidden gap-4 lg:gap-6 flex-1 min-h-0">
+    <div className="flex flex-row w-full  gap-4 lg:gap-6 flex-1 min-h-0">
 
       {/* Left Sidebar: Conversations */}
-      <div className={`w-full lg:w-[320px] xl:w-[380px] bg-white rounded-2xl shadow-sm border border-gray-100 flex-col overflow-hidden shrink-0 ${activeChatId ? "hidden lg:flex" : "flex"}`}>
+      <div className={`w-full lg:w-[320px] xl:w-[380px] bg-white rounded-2xl shadow-sm border border-gray-100 flex-col  shrink-0 ${activeChatId ? "hidden lg:flex" : "flex"}`}>
 
         {/* Header */}
         <div className="p-4 md:p-5 border-b border-gray-100 flex flex-col gap-4 md:gap-5">
@@ -216,7 +216,7 @@ export default function SupportChat() {
       </div>
 
       {/* Middle: Chat Window */}
-      <div className={`flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 flex-col overflow-hidden ${!activeChatId ? "hidden lg:flex" : "flex"}`}>
+      <div className={`flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 flex-col  ${!activeChatId ? "hidden lg:flex" : "flex"}`}>
 
         {/* Chat Header */}
         <div className="p-3 md:p-4 px-4 md:px-6 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">

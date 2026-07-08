@@ -1,0 +1,177 @@
+import { useState, useRef } from "react";
+import { 
+  MailOutlined, 
+  PhoneOutlined, 
+  EnvironmentOutlined, 
+  GlobalOutlined,
+  EditOutlined,
+  KeyOutlined,
+  EyeOutlined,
+  EyeInvisibleOutlined
+} from "@ant-design/icons";
+
+export default function Profile() {
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [firstName, setFirstName] = useState("Admin");
+  const [lastName, setLastName] = useState("User");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const initials = `${firstName.charAt(0) || ""}${lastName.charAt(0) || ""}`.toUpperCase() || "AD";
+
+  return (
+    <div className="p-1">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        {/* Left Card - Profile Summary */}
+        <div className="md:col-span-1 bg-white rounded-xl shadow-sm p-8 border border-gray-100 flex flex-col">
+          <div className="flex flex-col items-center justify-center relative mb-6">
+            <div className="relative">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Profile Avatar" className="h-28 w-28 rounded-full object-cover shadow-md border-2 border-white" />
+              ) : (
+                <div className="bg-[#1e4663] h-28 w-28 rounded-full text-white flex items-center justify-center text-3xl font-semibold shadow-md">
+                  {initials}
+                </div>
+              )}
+              <input 
+                type="file" 
+                accept="image/*" 
+                className="hidden" 
+                ref={fileInputRef} 
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setAvatarUrl(URL.createObjectURL(file));
+                  }
+                }}
+              />
+              <button 
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute bottom-0 right-0 bg-white border border-gray-200 h-8 w-8 rounded-full flex items-center justify-center text-gray-500 cursor-pointer hover:bg-gray-50 shadow-sm"
+              >
+                <EditOutlined className="text-sm" />
+              </button>
+            </div>
+            
+            <h2 className="mt-4 text-xl font-bold text-gray-800">{firstName} {lastName}</h2>
+            <p className="text-sm text-gray-500 mt-1">Super Administrator</p>
+            <div className="mt-2 bg-[#e6f0f9] text-[#1e4663] px-3 py-1 rounded-full text-xs font-medium">
+              Super Admin
+            </div>
+          </div>
+
+          <div className=" pt-6 border-t border-gray-100">
+            <ul className="space-y-4 text-sm text-gray-600">
+              <li className="flex items-center gap-3">
+                <MailOutlined className="text-gray-400 text-lg" />
+                <span>admin@preplypery.com</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <PhoneOutlined className="text-gray-400 text-lg" />
+                <span>+1 (555) 000-1234</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <EnvironmentOutlined className="text-gray-400 text-lg" />
+                <span>San Francisco, CA</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <GlobalOutlined className="text-gray-400 text-lg" />
+                <span>preplypery.com</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Right Column - Forms */}
+        <div className="md:col-span-2 flex flex-col gap-6">
+          
+          {/* Personal Information Form */}
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <h3 className="text-lg font-bold text-gray-800 mb-6">Personal Information</h3>
+            
+            <form className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">First Name</label>
+                  <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Last Name</label>
+                  <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Email</label>
+                  <input type="email" defaultValue="admin@preplypery.com" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Phone</label>
+                  <input type="text" defaultValue="+1 (555) 000-1234" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Location</label>
+                  <input type="text" defaultValue="San Francisco, CA" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Role</label>
+                  <input type="text" defaultValue="Super Administrator" readOnly className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-600 focus:outline-none text-sm" />
+                </div>
+              </div>
+              <div className="pt-2">
+                <button type="button" className="bg-[#1e4663] hover:bg-[#16354b] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors">
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Change Password Form */}
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <h3 className="text-lg font-bold text-gray-800 mb-6">Change Password</h3>
+            
+            <form className="space-y-5">
+              <div className="flex flex-col gap-1.5 max-w-md">
+                <label className="text-[13px] font-medium text-gray-700">Current Password</label>
+                <div className="relative">
+                  <input type={showCurrentPassword ? "text" : "password"} defaultValue="123456" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10" />
+                  <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                    {showCurrentPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5 max-w-md">
+                <label className="text-[13px] font-medium text-gray-700">New Password</label>
+                <div className="relative">
+                  <input type={showNewPassword ? "text" : "password"} defaultValue="1234567" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10" />
+                  <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                    {showNewPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5 max-w-md">
+                <label className="text-[13px] font-medium text-gray-700">Confirm New Password</label>
+                <div className="relative">
+                  <input type={showConfirmPassword ? "text" : "password"} defaultValue="1234567" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10" />
+                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                    {showConfirmPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                  </button>
+                </div>
+              </div>
+              
+              <div className="pt-2">
+                <button type="button" className="bg-[#1e4663] hover:bg-[#16354b] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                  <KeyOutlined />
+                  <span>Update Password</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

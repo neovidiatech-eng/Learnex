@@ -95,7 +95,7 @@ const columns: any = [
         const status = info.row.original.status;
         return (
       <div className="flex items-center gap-2">
-        <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full overflow-hidden">
+        <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full ">
           <div 
             className={`h-full ${getProgressColor(progress, status)} rounded-full`}
             style={{ width: `${progress}%` }}
@@ -139,7 +139,7 @@ export default function Students() {
       </div>
 
       {/* Main Card */}
-      <div className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
         
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">

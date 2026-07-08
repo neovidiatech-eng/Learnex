@@ -133,7 +133,7 @@ export default function Reviews() {
                 <AddButton>Add Review</AddButton>
             </div>
             {/*Toolbar*/}
-            <div className=" flex flex-col bg-white sm:flex-col sm:items-start justify-between pt-3 rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
+            <div className=" flex flex-col bg-white sm:flex-col sm:items-start justify-between pt-3 rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
                 <div className=" relative w-[65%] pb-4 sm:max-w-100 p-3">
                     <Search className='w-4 h-4 text-[#8b9ab0] absolute left-5 top-7.25 -translate-y-1/2 ' />
                     <input

@@ -162,7 +162,7 @@ export default function Teachers() {
       </div>
 
       {/* Main Card */}
-      <div className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
         
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">

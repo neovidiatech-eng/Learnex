@@ -167,7 +167,7 @@ export default function Users() {
       </div>
 
       {/* Main Card */}
-      <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-sm ">
 
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">

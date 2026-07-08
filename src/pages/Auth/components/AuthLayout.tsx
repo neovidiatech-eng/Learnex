@@ -32,7 +32,7 @@ export default function AuthLayout() {
 
   return (
 <div className="grid grid-cols-1 md:grid-cols-2 min-h-screen">
-   <section className="relative overflow-hidden bg-[#0A3565]">
+   <section className="relative  bg-[#0A3565]">
   <div
     className="absolute inset-0 opacity-20"
     style={{

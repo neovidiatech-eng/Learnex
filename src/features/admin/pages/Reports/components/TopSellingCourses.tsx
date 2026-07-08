@@ -79,7 +79,7 @@ const columns:any[]=[
 
     columnHelper.accessor(col=>col.progress,{header:"Progress",cell:(info)=>(
       <div className="flex items-center gap-2">
-        <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full overflow-hidden">
+        <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full ">
           <div 
             className={`h-full ${getprogresscolor(info.getValue())} rounded-full`}
             style={{ width: `${info.getValue()}%` }}

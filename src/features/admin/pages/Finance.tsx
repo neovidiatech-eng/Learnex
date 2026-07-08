@@ -83,7 +83,7 @@ const columns: any[] = [
     }),
     columnHelper.accessor("course", {
         header: "COURSE",
-        cell: (info) => <span className="text-[#4b5563] truncate max-w-[250px] block">{info.getValue()}</span>
+        cell: (info) => <span className="text-[#4b5563] truncate max-w-62.5 block">{info.getValue()}</span>
     }),
     columnHelper.accessor("amount", {
         header: "AMOUNT",
@@ -121,7 +121,7 @@ const columns: any[] = [
 
 export default function Finance() {
     return (
-        <div className="flex flex-col gap-4 p-4 md:p-6 max-w-full overflow-hidden">
+        <div className="flex flex-col gap-4 p-4 md:p-6 max-w-full">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <h1 className="text-2xl font-bold text-[#163f5f]">Finance Dashboard</h1>
                 <button className="bg-[#2c3e50] h-7 px-4 rounded-lg text-white text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start">
@@ -154,7 +154,7 @@ export default function Finance() {
                         dataKey="revenue"
                     />
                 </div>
-                <div className="flex flex-col gap-4 w-full lg:w-1/2 h-[480px] bg-white p-6 pt-10 rounded-2xl shadow-sm border border-gray-100">
+                <div className="flex flex-col gap-4 w-full lg:w-1/2 h-120 bg-white p-6 pt-10 rounded-2xl shadow-sm border border-gray-100">
                     <h2 className="text-[#163f5f] font-bold text-xl">Revenue Breakdown</h2>
                     <div className="flex flex-col gap-4 mt-2">
                         {BreakDownData.map((item, index) => (
@@ -164,7 +164,7 @@ export default function Finance() {
                                     <h3 className="text-[#4b5563] font-medium text-[15px] truncate">{item.title}</h3>
                                 </div>
 
-                                <div className="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden shrink-0">
+                                <div className="w-24 h-1.5 bg-gray-100 rounded-full  shrink-0">
                                     <div className="h-full bg-[#163f5f] rounded-full" style={{ width: `${item.progress}%` }}></div>
                                 </div>
 

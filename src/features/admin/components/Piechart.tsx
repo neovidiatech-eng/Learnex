@@ -18,25 +18,26 @@ const COLORS = ['#163F5F', '#2A6FA8', '#5A9BC4', '#8BBDD9', '#C2DCEA']
 
 function Piechart() {
     return (
-        <div className='bg-white w-full h-full min-h-[400px] p-5 rounded-lg shadow-lg flex flex-col'>
+        <div className='bg-white w-full h-full min-h-100 p-5 rounded-lg shadow-lg flex flex-col'>
             <h3 className='font-bold text-black ml-3 shrink-0'>Course Categories</h3>
             <h4 className='text-gray-500 text-sm ml-3 shrink-0'>Total enrolled students over the year</h4>
 
             <div className='flex-1 min-h-0 w-full flex flex-col mt-2'>
                 {/* Pie Chart section */}
-                <div className="flex-1 w-full min-h-0">
+                <div className="flex-1 w-full min-h-55 flex items-center justify-center">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
                                 data={data}
                                 cx="50%"
                                 cy="50%"
-                                innerRadius={65}
-                                outerRadius={85}
+                                innerRadius={60}
+                                outerRadius={90}
                                 dataKey="value"
+                                stroke="none"
                             >
                                 {data.map((_, index) => (
-                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="none" />
                                 ))}
                             </Pie>
                             <Tooltip formatter={(value) => `${value}%`} />

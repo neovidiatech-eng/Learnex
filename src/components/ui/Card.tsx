@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
-interface StatCardProps {
+export interface StatCardProps {
   label: string
   value: string | number
   description?: string
