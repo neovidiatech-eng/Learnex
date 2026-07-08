@@ -137,7 +137,7 @@ const offersCardData: OffersNotifCardProps[] = [
 export default function Offers() {
     return (
          <div className="flex flex-col gap-4">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 w-full">
                     {offersCardData.map((card, index) => (
                         <OffersNotifCard key={index} {...card} />
                     ))}

@@ -131,7 +131,7 @@ function Coupons() {
 
     return (
         <div className='flex flex-col gap-4'>
-            <div className='flex flex-row justify-between'>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className='flex flex-col'>
                     <h1 className='text-[#163f5f] text-2xl font-bold m-0'>Coupons</h1>
                     <p className='text-[#8b9ab0] text-sm font-medium m-0'>{mockData.length} coupons found</p>
@@ -145,7 +145,7 @@ function Coupons() {
                     <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3.5 ml-2 top-1/2 -translate-y-1/2 ' />
                     <input
                         type="text"
-                        placeholder="Search students..."
+                        placeholder="Search Courses..."
                         className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
                     />
                 </div>

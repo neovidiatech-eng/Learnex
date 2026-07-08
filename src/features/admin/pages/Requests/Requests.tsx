@@ -6,7 +6,7 @@ export default function Requests() {
 
   return (
     <>
-    <div className="flex justify-between">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
 <h3 className="text-lg font-semibold text-black">Requests</h3>
 <span className="text-gray-400 text-[13px]"> Manage incoming requests from students, teachers, and withdrawals </span>
