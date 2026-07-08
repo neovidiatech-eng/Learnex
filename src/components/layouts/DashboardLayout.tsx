@@ -8,7 +8,7 @@ const DashboardLayout = () => {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="h-[100dvh] bg-[#f0f4f8] flex flex-col overflow-hidden">
+    <div className="h-[100dvh] bg-[#f0f4f8] flex flex-col ">
       <Header
         onMenuToggle={() => setCollapsed((prev) => !prev)}
         onMobileMenuToggle={() => setMobileOpen(true)}

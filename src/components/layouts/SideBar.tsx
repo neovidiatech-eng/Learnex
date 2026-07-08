@@ -76,7 +76,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
     const navigate = useNavigate();
   return (
     <aside
-      className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col overflow-hidden transition-[transform,width] duration-280 ease-in-out z-60 
+      className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col  transition-[transform,width] duration-280 ease-in-out z-60 
         w-70 ${collapsed ? 'lg:w-17' : 'lg:w-62.5'}
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 left-0`}
     >
@@ -159,7 +159,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
         </div>
         {!collapsed && (
           <>
-            <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col ">
               <span className="text-[12.5px] text-white font-semibold truncate">Admin User</span>
               <span className="text-[11px] text-white/60 truncate">admin@learnix.com</span>
             </div>

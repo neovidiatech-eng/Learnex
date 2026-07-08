@@ -2,8 +2,8 @@ import { BookOpen, Clock, Edit2, Users } from "lucide-react";
 
 export default function CourseHeader() {
   return (
-                    <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
-                        <div className="w-full h-60 bg-[#1a1a2e] rounded-xl mb-6 overflow-hidden relative">
+                    <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
+                        <div className="w-full h-60 bg-[#1a1a2e] rounded-xl mb-6  relative">
                            {/* Placeholder matching the code aesthetic */}
                            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Course Cover" className="w-full h-full object-cover opacity-80" />
                         </div>

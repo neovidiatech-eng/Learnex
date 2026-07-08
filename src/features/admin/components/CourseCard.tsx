@@ -16,10 +16,10 @@ export type Course = {
 export default function CourseCard({ course }: { course: Course }) {
   const navigate = useNavigate()
   return (
-    <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
+    <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)]  transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
       
       {/* Image Container */}
-      <div className="relative h-40 w-full overflow-hidden">
+      <div className="relative h-40 w-full ">
         <img 
           src={course.image} 
           alt={course.name} 

@@ -13,7 +13,7 @@ const permissions = [
 
 export default function PermissionMatrix() {
   return (
-    <div className="bg-white rounded-2xl shadow-sm mt-6 overflow-hidden border border-gray-100 mb-8">
+    <div className="bg-white rounded-2xl shadow-sm mt-6  border border-gray-100 mb-8">
       <div className="p-6 pb-4">
         <h3 className="text-md font-semibold text-gray-800">Permission Matrix</h3>
         <p className="text-xs text-gray-400">Assign permissions per role</p>

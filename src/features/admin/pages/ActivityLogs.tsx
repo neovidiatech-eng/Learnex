@@ -224,7 +224,7 @@ function ActivityLogs() {
     ? activityData
     : activityData.filter(item => item.action.toLowerCase() === activeTab.toLowerCase());
   return (
-    <div className="p-4 md:p-6 w-full max-w-full overflow-hidden">
+    <div className="p-4 md:p-6 w-full max-w-full ">
       <div className="flex flex-col justify-between items-start mb-4">
         <h1 className="text-2xl font-bold text-[#163f5f] m-0">Activity Logs</h1>
         <span className="text-sm text-gray-500 ">{filteredData.length} activities found</span>

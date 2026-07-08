@@ -216,7 +216,7 @@ export default function Transaction() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden mt-2">
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm  mt-2">
         <Table 
           data={mockData} 
           columns={columns} 

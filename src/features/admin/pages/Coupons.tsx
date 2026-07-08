@@ -140,7 +140,7 @@ function Coupons() {
                     <AddButton>Add Coupon</AddButton>
                 </div>
             </div>
-            <div className='bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden'>
+            <div className='bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] '>
                 <div className="relative w-full sm:max-w-100 p-3">
                     <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3.5 ml-2 top-1/2 -translate-y-1/2 ' />
                     <input

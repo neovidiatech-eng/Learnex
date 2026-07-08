@@ -24,19 +24,20 @@ function Piechart() {
 
             <div className='flex-1 min-h-0 w-full flex flex-col mt-2'>
                 {/* Pie Chart section */}
-                <div className="flex-1 w-full min-h-0">
+                <div className="flex-1 w-full min-h-55 flex items-center justify-center">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
                                 data={data}
                                 cx="50%"
                                 cy="50%"
-                                innerRadius={65}
-                                outerRadius={85}
+                                innerRadius={60}
+                                outerRadius={90}
                                 dataKey="value"
+                                stroke="none"
                             >
                                 {data.map((_, index) => (
-                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="none" />
                                 ))}
                             </Pie>
                             <Tooltip formatter={(value) => `${value}%`} />
