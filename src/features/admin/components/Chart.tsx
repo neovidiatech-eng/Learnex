@@ -6,7 +6,7 @@ export interface StudentGrowthData {
     name: string;
     students: number;
 }
-const data: StudentGrowthData[] = [
+const defaultData: StudentGrowthData[] = [
     { name: "Jan", students: 300 },
     { name: "Feb", students: 600 },
     { name: "Mar", students: 500 },
@@ -29,14 +29,14 @@ const filter = [
     '2021',
     '2020',
 ]
-function Chart() {
+function Chart({ title = "", data = defaultData, dataKey = "students" }: { title?: string, data?: any[], dataKey?: string }) {
 
     return (
 
-        <div className='w-full h-[480px] p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
-            <div className='h-full flex flex-row justify-between items-start ml-3 mr-3'>
+        <div className='w-full h-full min-h-[400px] p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
+            <div className='flex flex-row justify-between items-start ml-3 mr-3 shrink-0'>
                 <div className='flex flex-col gap-1'>
-                    <h3 className='font-bold text-black ml-3'>Student Growth</h3>
+                    <h3 className='font-bold text-black ml-3'>{title}</h3>
                     <h4 className='text-gray-500 text-sm ml-3'>Total enrolled students over the year</h4>
                 </div>
                 <div>
@@ -49,7 +49,8 @@ function Chart() {
             </div>
 
 
-            <ResponsiveContainer width="100%" height="100%">
+            <div className="flex-1 w-full min-h-0">
+                <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} margin={{ top: 5, right: 30, left: 10, bottom: 15 }}>
                     <CartesianGrid
                         strokeDasharray="3 3"
@@ -76,9 +77,10 @@ function Chart() {
                         tickLine={false}
                         axisLine={false} />
                     <Tooltip />
-                    <Area type="monotone" strokeWidth={4} dataKey="students" stroke="#163f5f" fillOpacity={0.5} fill="url(#colorPv)" />
+                    <Area type="monotone" strokeWidth={4} dataKey={dataKey} stroke="#163f5f" fillOpacity={0.5} fill="url(#colorPv)" />
                 </AreaChart>
             </ResponsiveContainer>
+            </div>
         </div>
 
     )

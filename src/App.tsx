@@ -5,7 +5,7 @@ import Students from './features/admin/pages/Students'
 import Teachers from './features/admin/pages/Teachers'
 import Courses from './features/admin/pages/Courses'
 import CourseDetails from './features/admin/pages/CourseDetails/CourseDetails'
-import Categories from './features/admin/pages/Categories'
+import Categories from './features/admin/pages/Categories/Categories'
 import AuthLayout from './pages/Auth/components/AuthLayout'
 import Login from './pages/Auth/Login'
 import Register from './pages/Auth/Register'
@@ -20,6 +20,9 @@ import Reports from './features/admin/pages/Reports/Reports'
 import Coupons from './features/admin/pages/Coupons'
 import OffersNotif from './features/admin/pages/Offers/OffersNotif'
 import Notification from './features/admin/pages/Notifications/Notification'
+import Finance from './features/admin/pages/Finance'
+import ActivityLogs from './features/admin/pages/ActivityLogs'
+import SupportChat from './features/admin/pages/SupportChat'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -59,12 +62,12 @@ function App() {
           
           
           {/* Platform */}
-          <Route path="/support"      element={<Page title="Support Chat" />} />
+          <Route path="/support"      element={<SupportChat />} />
           <Route path="/transactions" element={<Page title="Transactions" />} />
-          <Route path="/activity"     element={<Page title="Activity Logs" />} />
+          <Route path="/activity"     element={<ActivityLogs />} />
           <Route path="/reports"      element={<Reports />} />
           <Route path="/notifications"element={<Notification />} />
-          <Route path="/finance"      element={<Page title="Finance" />} />
+          <Route path="/finance"      element={<Finance />} />
           <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
           <Route path="/users" element={<Users />} />
           <Route path="/settings"     element={<Page title="Settings" />} />

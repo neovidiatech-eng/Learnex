@@ -19,14 +19,15 @@ function RevenueChart() {
 
     return (
 
-        <div className='w-full h-115.5 p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
-            <div className='h-full flex flex-row justify-between items-start ml-3 mr-3'>
+        <div className='w-full h-full min-h-[350px] p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
+            <div className='flex flex-row justify-between items-start ml-3 mr-3 shrink-0'>
                 <div className='flex flex-col gap-1'>
                     <h3 className='font-bold text-black ml-3'>Revenue Growth</h3>
                     <h4 className='text-gray-500 text-sm ml-3'>Total revenue over the year</h4>
                 </div>
             </div>
-            <ResponsiveContainer width="100%" height="100%">
+            <div className='flex-1 w-full min-h-0'>
+                <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} margin={{ top: 5, right: 30, left: 10, bottom: 15 }}>
 
                     <defs>
@@ -65,6 +66,7 @@ function RevenueChart() {
                     <Area type="monotone" strokeWidth={4} dataKey="revenue" stroke="#163f5f" fillOpacity={1} fill="url(#colorRevenue)" />
                 </AreaChart>
             </ResponsiveContainer>
+            </div>
         </div>
 
     )

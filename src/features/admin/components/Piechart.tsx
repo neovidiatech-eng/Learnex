@@ -18,13 +18,13 @@ const COLORS = ['#163F5F', '#2A6FA8', '#5A9BC4', '#8BBDD9', '#C2DCEA']
 
 function Piechart() {
     return (
-        <div className='bg-white w-full h-120 p-5 rounded-lg shadow-lg flex flex-col'>
-            <h3 className='font-bold text-black ml-3 '>Course Categories</h3>
-            <h4 className='text-gray-500 text-sm ml-3'>Total enrolled students over the year</h4>
+        <div className='bg-white w-full h-full min-h-[400px] p-5 rounded-lg shadow-lg flex flex-col'>
+            <h3 className='font-bold text-black ml-3 shrink-0'>Course Categories</h3>
+            <h4 className='text-gray-500 text-sm ml-3 shrink-0'>Total enrolled students over the year</h4>
 
-            <div className='flex-1 w-full flex flex-col mt-2'>
+            <div className='flex-1 min-h-0 w-full flex flex-col mt-2'>
                 {/* Pie Chart section */}
-                <div className="w-full h-50">
+                <div className="flex-1 w-full min-h-0">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
@@ -45,7 +45,7 @@ function Piechart() {
                 </div>
 
                 {/* Custom HTML Legend section below the pie */}
-                <div className="w-full flex flex-col gap-2 pl-4 pr-4 mt-3">
+                <div className="w-full flex flex-col gap-2 pl-4 pr-4 mt-3 shrink-0">
                     {data.map((item, index) => (
                         <div key={item.name} className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-2">
