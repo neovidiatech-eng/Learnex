@@ -19,7 +19,7 @@ function RevenueChart() {
 
     return (
 
-        <div className='w-full h-[462px] p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
+        <div className='w-full h-115.5 p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
             <div className='h-full flex flex-row justify-between items-start ml-3 mr-3'>
                 <div className='flex flex-col gap-1'>
                     <h3 className='font-bold text-black ml-3'>Revenue Growth</h3>

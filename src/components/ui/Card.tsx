@@ -25,7 +25,7 @@ export default function StatCard({
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col gap-3 hover:shadow-md transition-shadow duration-200">
       {/* Top row: label + icon */}
-      <div className="flex items-start justify-center gap-1">
+      <div className="flex items-start justify-between">
         <span className="text-[12px] font-semibold uppercase text-gray-500">
           {label}
         </span>

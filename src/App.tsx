@@ -16,6 +16,7 @@ import Sessions from './features/admin/pages/Sessions'
 import Reviews from './features/admin/pages/Reviews'
 import Users from './features/admin/pages/Users'
 import Requests from './features/admin/pages/Requests/Requests'
+import Reports from './features/admin/pages/Reports/Reports'
 import Coupons from './features/admin/pages/Coupons'
 import OffersNotif from './features/admin/pages/Offers/OffersNotif'
 import Notification from './features/admin/pages/Notifications/Notification'
@@ -61,8 +62,8 @@ function App() {
           <Route path="/support"      element={<Page title="Support Chat" />} />
           <Route path="/transactions" element={<Page title="Transactions" />} />
           <Route path="/activity"     element={<Page title="Activity Logs" />} />
+          <Route path="/reports"      element={<Reports />} />
           <Route path="/notifications"element={<Notification />} />
-          <Route path="/reports"      element={<Page title="Reports" />} />
           <Route path="/finance"      element={<Page title="Finance" />} />
           <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
           <Route path="/users" element={<Users />} />
