@@ -54,7 +54,7 @@ export function Table<TData, TValue>({
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
                     return (
-                      <th key={header.id} className="px-6 py-4 whitespace-nowrap">
+                      <th key={header.id} className="px-8 py-4 whitespace-nowrap">
                         {header.isPlaceholder ? null : (
                           <div
                             className={
@@ -89,7 +89,7 @@ export function Table<TData, TValue>({
                   className="hover:bg-[#163f5f]/2 transition-colors duration-200"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-6 py-4">
+                    <td key={cell.id} className="px-8 py-4 whitespace-nowrap">
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
@@ -114,7 +114,7 @@ export function Table<TData, TValue>({
 
       {/* Pagination Controls */}
       {pagination && table.getPageCount() > 1 && (
-        <div className="flex items-center justify-between px-6 py-3 bg-[#f8fafc] border-t border-[#163f5f]/10">
+        <div className="flex items-center justify-between px-8 py-3 bg-[#f8fafc] border-t border-[#163f5f]/10">
           <div className="flex-1 flex justify-between sm:hidden">
             <button
               onClick={() => table.previousPage()}

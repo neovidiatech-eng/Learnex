@@ -1,35 +1,35 @@
 import { Check, CheckCircle, ChevronDown, Clock, EyeIcon, File, Search, X, XCircle } from "lucide-react"
 import { Table } from "../../../../../components/ui/Table";
-import type { RequestCardProps } from "./RequestCard"
+import type { RequestCardProps } from "../../../components/RequestCard"
 import { createColumnHelper } from "@tanstack/react-table";
-import RequestCard from "./RequestCard";
+import RequestCard from "../../../components/RequestCard";
 
-const teacherrequests:RequestCardProps[] = [
+const teacherrequests: RequestCardProps[] = [
     {
         title: "Total",
         number: "8",
         icon: File,
-        ishiddenArrow:true
+        ishiddenArrow: true
     },
     {
         title: "Pending Reviews",
         number: "4",
         icon: Clock,
         upOrDown: true,
-        numberOfUpDown:"Needs action",
+        numberOfUpDown: "Needs action",
     },
     {
         title: "Approved",
         number: "5",
         icon: CheckCircle,
-        ishiddenArrow:true
+        ishiddenArrow: true
 
     },
     {
         title: "Rejected",
         number: "0",
         icon: XCircle,
-        ishiddenArrow:true
+        ishiddenArrow: true
     }
 ]
 
@@ -52,7 +52,7 @@ const mockData: Request[] = [
     { id: "REQ-0086", teacher: "Noah Davis", type: "Support", priority: "High", status: "Pending", created: "-" },
     { id: "REQ-0086", teacher: "Noah Davis", type: "Support", priority: "High", status: "Pending", created: "-" },
     { id: "REQ-0086", teacher: "Noah Davis", type: "Support", priority: "High", status: "Pending", created: "-" },
-]   
+]
 const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
@@ -137,58 +137,58 @@ const columns: any[] = [
         )
     })
 ];
-  
+
 
 export default function TeacherRequests() {
-  return (
-   <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-5">
-            {teacherrequests.map((request, index) => (
-                <RequestCard key={index} {...request} />
-            ))}
-        </div>
-        
-        {/* Table Container */}
-        <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden mt-4">
-            
-            {/* Toolbar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-[#163f5f]/10">
-                <div className="relative w-full sm:max-w-200">
-                    <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2 ' />
-                    <input
-                        type="text"
-                        placeholder="Search requests..."
-                        className="w-full h-10 bg-[#f8fafc] border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 focus:bg-white transition-colors"
-                    />
-                </div>
-                
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <div className="relative w-full sm:w-36">
-                        <select className="w-full h-10 appearance-none bg-white border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-[#163f5f]/30 transition-colors hover:cursor-pointer">
-                            <option>All Types</option>
-                            <option>Support</option>
-                            <option>Profile Update</option>
-                            <option>Verification</option>
-                            <option>Course Approval</option>
-                            <option>Course Material Update</option>
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                    <div className="relative w-full sm:w-36">
-                        <select className="w-full h-10 appearance-none bg-white border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-[#163f5f]/30 transition-colors hover:cursor-pointer">
-                            <option>All Priority</option>
-                            <option>High</option>
-                            <option>Medium</option>
-                            <option>Low</option>
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                </div>
+    return (
+        <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 w-full">
+                {teacherrequests.map((request, index) => (
+                    <RequestCard key={index} {...request} />
+                ))}
             </div>
 
-            {/* Table */}
-            <Table data={mockData} columns={columns} pagination={true} pageSize={6} />
+            {/* Table Container */}
+            <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden mt-4">
+
+                {/* Toolbar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-[#163f5f]/10">
+                    <div className="relative w-full sm:max-w-200">
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2 ' />
+                        <input
+                            type="text"
+                            placeholder="Search requests..."
+                            className="w-full h-10 bg-[#f8fafc] border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 focus:bg-white transition-colors"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                        <div className="relative w-full sm:w-36">
+                            <select className="w-full h-10 appearance-none bg-white border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-[#163f5f]/30 transition-colors hover:cursor-pointer">
+                                <option>All Types</option>
+                                <option>Support</option>
+                                <option>Profile Update</option>
+                                <option>Verification</option>
+                                <option>Course Approval</option>
+                                <option>Course Material Update</option>
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+                        <div className="relative w-full sm:w-36">
+                            <select className="w-full h-10 appearance-none bg-white border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-[#163f5f]/30 transition-colors hover:cursor-pointer">
+                                <option>All Priority</option>
+                                <option>High</option>
+                                <option>Medium</option>
+                                <option>Low</option>
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Table */}
+                <Table data={mockData} columns={columns} pagination={true} pageSize={6} />
+            </div>
         </div>
-    </div>
-  )
+    )
 }

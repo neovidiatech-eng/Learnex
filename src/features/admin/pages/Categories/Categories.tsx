@@ -1,9 +1,9 @@
-import CatCard from "../../../components/ui/CatCard";
-import AddButton from "../../../components/ui/AddButton";
+import CatCard from "./CatCard";
+import AddButton from "../../../../components/ui/AddButton";
 
 
-function Categories(){
-    return(
+function Categories() {
+    return (
         <div className="flex flex-col gap-6 w-full p-1 ">
             {/* Header row */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 w-full pb-2 ">
@@ -13,7 +13,7 @@ function Categories(){
                 </div>
                 <AddButton>Add Category</AddButton>
             </div>
-            
+
             {/* Cards Grid */}
             <CatCard />
         </div>

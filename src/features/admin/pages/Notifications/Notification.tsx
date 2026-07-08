@@ -25,25 +25,25 @@ function NotificationsPage() {
 
     return (
         <div className="flex flex-col gap-6 w-full">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-[24px] font-bold text-[#163f5f]">Notifications</h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{notifData.length} notifications found</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <button className="flex items-center gap-2 cursor-pointer hover:bg-gray-100 px-3 py-2 rounded-xl transition-colors text-[#4a5568]">
                         <CircleCheckBig className="w-5 h-5" />
-                        <span className="font-medium text-sm">Mark all read</span>
+                        <span className="font-medium text-sm whitespace-nowrap">Mark all read</span>
                     </button>
                     
                     <button className="flex items-center gap-2 cursor-pointer bg-[#e2e8f0] hover:bg-[# px-4 py-2.5 rounded-xl transition-colors text-[#163f5f]">
                         <Clock className="w-5 h-5" />
-                        <span className="font-medium text-sm">Schedule</span>
+                        <span className="font-medium text-sm whitespace-nowrap">Schedule</span>
                     </button>
 
                     <button className="flex items-center gap-2 cursor-pointer bg-[#163f5f] hover:bg-[#0f293e] px-5 py-2.5 rounded-xl transition-colors text-white shadow-md">
                         <Send className="w-4 h-4" />
-                        <span className="font-medium text-sm">Create</span>
+                        <span className="font-medium text-sm whitespace-nowrap">Create</span>
                     </button>
                 </div>
             </div>

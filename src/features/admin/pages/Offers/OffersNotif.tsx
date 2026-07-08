@@ -16,7 +16,7 @@ function OffersNotif() {
 
     return (
         <div className="mt-6">
-            <div className='flex flex-row justify-between mb-3'>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
                 <div className='flex flex-col'>
                     <h1 className='text-[#163f5f] text-2xl font-bold m-0'>Offers & Notifications</h1>
                     <p className='text-[#8b9ab0] text-sm font-medium m-0'>{mockData.length} Offers & Notifications found</p>
