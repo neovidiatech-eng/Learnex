@@ -135,7 +135,7 @@ function Sessions() {
                 </div>
                 <Table data={data} columns={columns} pagination={true} pageSize={8} />
             </div>
-            <div className="flex flex-col bg-white p-3 rounded-lg w-[40%] h-[380px]">
+            <div className="flex flex-col bg-white p-3 rounded-lg w-[40%] h-95">
                 <div className="flex flex-row justify-between p-3 shrink-0">
                     <div className="text-sm font-semibold text-[#163f5f] pb-3">Instructor Availability</div>
                     <p className="text-xs font-bold text-[#163f5f] hover:text-[#163f5f] hover:cursor-pointer transition-colors">View Calendar</p>

@@ -86,13 +86,12 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
             style={{ background: 'linear-gradient(135deg,#163f5f 0%,#2a6b9e 100%)' }}>
             AD
           </div>
-          <div className="hidden sm:flex flex-col gap-px">
-            <span className="text-[13px] font-semibold text-[#1a1a2e] leading-none">Admin User</span>
-            <span className="text-[11px] text-[#8b9ab0] leading-none">Administrator</span>
-          </div>
+          <button onClick={() => navigate('/profile')} className="flex items-center gap-2">
+          <span className="text-[13px] font-semibold text-[#1a1a2e] leading-none">Admin</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-[#8b9ab0] ml-1 hidden sm:block">
             <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
+          </button>
         </div>
       </div>
 

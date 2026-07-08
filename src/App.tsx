@@ -20,6 +20,9 @@ import Reports from './features/admin/pages/Reports/Reports'
 import Coupons from './features/admin/pages/Coupons'
 import OffersNotif from './features/admin/pages/Offers/OffersNotif'
 import Notification from './features/admin/pages/Notifications/Notification'
+import Transaction from './features/admin/pages/Transaction/Transaction'
+import Roles from './features/admin/pages/Roles/Roles'
+import Profile from './features/admin/pages/Profile'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -47,7 +50,6 @@ function App() {
           <Route path="/courses/:id"  element={<CourseDetails />} />
           <Route path="/categories"   element={<Categories />} />
           <Route path="/sessions"     element={<Sessions />} />
-          <Route path="/lessons"      element={<Page title="Lessons" />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/certificates" element={<Page title="Certificates" />} />
           
@@ -60,14 +62,15 @@ function App() {
           
           {/* Platform */}
           <Route path="/support"      element={<Page title="Support Chat" />} />
-          <Route path="/transactions" element={<Page title="Transactions" />} />
+          <Route path="/transactions" element={<Transaction />} />
           <Route path="/activity"     element={<Page title="Activity Logs" />} />
           <Route path="/reports"      element={<Reports />} />
           <Route path="/notifications"element={<Notification />} />
           <Route path="/finance"      element={<Page title="Finance" />} />
-          <Route path="/roles"        element={<Page title="Roles & Permissions" />} />
+          <Route path="/roles"        element={ <Roles/>} />
           <Route path="/users" element={<Users />} />
           <Route path="/settings"     element={<Page title="Settings" />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
       </Routes>
     </BrowserRouter>
