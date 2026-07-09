@@ -61,7 +61,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Reports', path: '/reports', icon: BarChart3 },
       { label: 'Finance', path: '/finance', icon: DollarSign },
       { label: 'Roles & Permissions', path: '/roles', icon: Shield },
-      { label: 'Users', path: '/users', icon: Users },
+      { label: 'Staff', path: '/users', icon: Users },
       { label: 'Settings', path: '/settings', icon: Settings }
     ]
   }

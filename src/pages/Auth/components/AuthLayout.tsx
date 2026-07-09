@@ -1,4 +1,5 @@
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+// import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import Login from '../Login';
 
 
 const stats = [
@@ -16,19 +17,19 @@ const stats = [
   },
 ];
 export default function AuthLayout() {
-  const location = useLocation();
-  const navigate = useNavigate();
+  // const location = useLocation();
+  // const navigate = useNavigate();
 
-  const activeKey = location.pathname.includes('register') ? 'register' : 'login';
-  const showTabs = location.pathname === '/' || location.pathname === '/register';
+  // const activeKey = location.pathname.includes('register') ? 'register' : 'login';
+  // const showTabs = location.pathname === '/' || location.pathname === '/register';
 
-  const onTabChange = (key: string) => {
-    if(key === 'login'){
-      navigate('/');
-    } else {
-      navigate('/register');
-    }
-  };
+  // const onTabChange = (key: string) => {
+  //   if(key === 'login'){
+  //     navigate('/');
+  //   } else {
+  //     navigate('/register');
+  //   }
+  // };
 
   return (
 <div className="grid grid-cols-1 md:grid-cols-2 min-h-screen">
@@ -87,9 +88,9 @@ export default function AuthLayout() {
     </section>
 
     <section className="flex flex-col justify-center items-center p-8 bg-gray-50">
-      <div className="w-full max-w-md flex flex-col items-center">
+      <Login/>
+      {/* <div className="w-full max-w-md flex flex-col items-center">
         
-        {/* Custom Segmented Tabs */}
         {showTabs && (
           <div className="flex w-full bg-gray-200/60 p-1 rounded-2xl mb-8">
             <button
@@ -116,7 +117,7 @@ export default function AuthLayout() {
         )}
 
         <Outlet />
-      </div>
+      </div> */}
     </section>
   </div>
   )
