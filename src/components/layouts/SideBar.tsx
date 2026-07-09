@@ -1,8 +1,9 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
-  Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Layers, Award,
+  Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked , Award,
   Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings, 
-  LogOut
+  LogOut,
+  Calendar
 } from 'lucide-react';
 
 export interface NavItem {
@@ -36,7 +37,8 @@ export const navGroups: NavGroup[] = [
       { label: 'Courses', path: '/courses', icon: BookOpen },
       { label: 'Categories', path: '/categories', icon: Tag },
       { label: 'Sessions', path: '/sessions', icon: BookMarked },
-      { label: 'Enrollments', path: '/enrollments', icon: Layers },
+      {label:'Calender',path:'/calender',icon:Calendar},
+      // { label: 'Enrollments', path: '/enrollments', icon: Layers },
       { label: 'Certificates', path: '/certificates', icon: Award }
     ]
   },
