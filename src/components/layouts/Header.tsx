@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react'
+import { Bell, User } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { navGroups } from './SideBar'
@@ -87,10 +87,11 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
             AD
           </div>
           <button onClick={() => navigate('/profile')} className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-[#1a1a2e] leading-none">Admin</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-[#8b9ab0] ml-1 hidden sm:block">
+          {/* <span className="text-[13px] font-semibold text-[#1a1a2e] leading-none">Admin</span> */}
+          <User className='text-[#163f5f]/70'/>
+          {/* <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-[#8b9ab0] ml-1 hidden sm:block">
             <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          </svg> */}
           </button>
         </div>
       </div>
