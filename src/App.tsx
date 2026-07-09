@@ -26,6 +26,7 @@ import Profile from './features/admin/pages/Profile'
 import Finance from './features/admin/pages/Finance'
 import ActivityLogs from './features/admin/pages/ActivityLogs'
 import SupportChat from './features/admin/pages/SupportChat'
+import Calender from './features/admin/pages/Calender'
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -54,6 +55,7 @@ function App() {
           <Route path="/categories"   element={<Categories />} />
           <Route path="/sessions"     element={<Sessions />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
+          <Route path='/calender' element={<Calender/>} />
           <Route path="/certificates" element={<Page title="Certificates" />} />
           
           {/* Operations */}
