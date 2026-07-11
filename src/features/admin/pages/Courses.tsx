@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import CourseCard from '../components/CourseCard'
 import AddButton from '../../../components/ui/AddButton'
 import type { Course } from '../components/CourseCard'
+import { useNavigate } from 'react-router-dom'
 
 const mockCourses: Course[] = [
   {
@@ -73,6 +74,10 @@ const mockCourses: Course[] = [
 ]
 
 export default function Courses() {
+  const navigate = useNavigate();
+  const handleAddCourse = () => {
+    navigate('/courses/addcourse');
+  }
   return (
     <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
       {/* Header */}
@@ -81,7 +86,7 @@ export default function Courses() {
           <h1 className="text-[24px] font-bold text-[#163f5f]">Courses</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockCourses.length} courses</p>
         </div>
-        <AddButton>Add Course</AddButton>
+        <AddButton onClick={handleAddCourse}>Add Course</AddButton>
       </div>
 
       {/* Toolbar */}

@@ -4,7 +4,6 @@ import { Download, Edit, EyeIcon, Search, Star, Trash, MoreHorizontal, BookOpen,
 import { useState } from 'react'
 import AddButton from '../../../components/ui/AddButton'
 import TeacherModel from '../../../components/models/Teacher/AddModel'
-import ViewTeacherModel from '../../../components/models/Teacher/ViewModel'
 import ViewModel from '../../../components/models/Teacher/ViewModel'
 
 export type Teacher = {
