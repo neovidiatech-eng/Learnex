@@ -1,4 +1,4 @@
-import { BookOpen, Edit2, Eye, MoreHorizontal, User, Users } from "lucide-react";
+import { BookOpen, Edit2, Eye, Trash, User, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export type Course = {
@@ -77,11 +77,15 @@ export default function CourseCard({ course }: { course: Course }) {
         </button>
         
         <div className="flex items-center gap-2">
-          <button className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors" aria-label="Edit course">
+          <button 
+            onClick={() => navigate(`/courses/edit/${course.id}`)}
+            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors" 
+            aria-label="Edit course"
+          >
             <Edit2 className="w-4 h-4" />
           </button>
-          <button className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors" aria-label="More options">
-            <MoreHorizontal className="w-4 h-4" />
+          <button className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors" aria-label="Delete course">
+            <Trash className="w-4 h-4" />
           </button>
         </div>
       </div>

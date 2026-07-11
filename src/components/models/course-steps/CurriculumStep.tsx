@@ -1,0 +1,155 @@
+import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp } from "lucide-react";
+import { useFormContext, useFieldArray } from "react-hook-form";
+import type { CourseFormData } from "../../../lib/schema/CourseSchema";
+import { useState } from "react";
+
+function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; removeSection: (index: number) => void }) {
+  const { register, control, formState: { errors } } = useFormContext<CourseFormData>();
+  const [isExpanded, setIsExpanded] = useState(true);
+
+  const { fields: lessonFields, append: appendLesson, remove: removeLesson } = useFieldArray({
+    control,
+    name: `sections.${sectionIndex}.lessons`
+  });
+
+  const sectionErrors = errors.sections?.[sectionIndex];
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden transition-all duration-200 shadow-sm hover:shadow-md mb-4">
+      {/* Section Header */}
+      <div className="bg-gray-50 px-4 py-3 flex items-center justify-between border-b border-gray-200">
+        <div className="flex items-center gap-3 flex-1">
+          <GripVertical className="text-gray-400 cursor-grab" size={20} />
+          <div className="flex-1 flex flex-col">
+             <input 
+               {...register(`sections.${sectionIndex}.title`)}
+               placeholder="e.g. Introduction to the Course"
+               className={`bg-transparent font-semibold text-[#163f5f] focus:outline-none focus:ring-1 focus:ring-[#163f5f] rounded px-2 py-1 w-full max-w-md placeholder:text-gray-400 ${sectionErrors?.title ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+             />
+             {sectionErrors?.title && <span className="text-xs text-red-500 px-2 mt-0.5">{sectionErrors.title.message}</span>}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => removeSection(sectionIndex)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Delete Section">
+            <Trash2 size={18} />
+          </button>
+          <button type="button" onClick={() => setIsExpanded(!isExpanded)} className="p-1.5 text-gray-400 hover:text-[#163f5f] hover:bg-gray-200 rounded-md transition-colors">
+            {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Section Body (Lessons) */}
+      {isExpanded && (
+        <div className="p-4 space-y-3 bg-white">
+          {lessonFields.map((lesson, lessonIndex) => {
+            const lessonError = sectionErrors?.lessons?.[lessonIndex];
+            return (
+              <div key={lesson.id} className="flex items-center gap-3 bg-[#f8fafc] border border-gray-100 rounded-lg p-3 group">
+                <GripVertical className="text-gray-300 cursor-grab group-hover:text-gray-400 transition-colors" size={16} />
+                
+                <div className="relative">
+                  <select {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.type`)} className="appearance-none bg-white border border-gray-200 rounded-md py-1.5 pl-3 pr-8 text-sm focus:outline-none focus:ring-1 focus:ring-[#163f5f] text-gray-700 font-medium">
+                    <option value="video">Video</option>
+                    <option value="article">Article</option>
+                    <option value="quiz">Quiz</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+
+                <div className="flex-1 flex flex-col">
+                  <input 
+                    {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.title`)}
+                    placeholder="Lesson Title"
+                    className={`bg-white border rounded-md px-3 py-1.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-[#163f5f] ${lessonError?.title ? 'border-red-500' : 'border-gray-200'}`}
+                  />
+                  {lessonError?.title && <span className="text-xs text-red-500 mt-1">{lessonError.title.message}</span>}
+                </div>
+
+                <div className="w-24 flex flex-col">
+                  <div className="relative">
+                    <input 
+                      type="number"
+                      {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`, { valueAsNumber: true })}
+                      placeholder="Min"
+                      className="bg-white border border-gray-200 rounded-md px-3 py-1.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-[#163f5f]"
+                    />
+                    <span className="absolute right-3 top-1.5 text-xs text-gray-400 pointer-events-none">m</span>
+                  </div>
+                </div>
+
+                <button type="button" onClick={() => removeLesson(lessonIndex)} className="text-gray-400 hover:text-red-500 transition-colors p-1" title="Delete Lesson">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            );
+          })}
+
+          <button 
+            type="button" 
+            onClick={() => appendLesson({ title: "", duration: 0, type: "video" })}
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#163f5f] hover:text-[#1a4d74] mt-2 px-2 py-1.5 rounded-md hover:bg-[#f0f4f8] transition-colors"
+          >
+            <Plus size={16} />
+            Add Lesson
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CurriculumStep() {
+  const { control, formState: { errors } } = useFormContext<CourseFormData>();
+  const { fields: sectionFields, append: appendSection, remove: removeSection } = useFieldArray({
+    control,
+    name: "sections"
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="text-lg font-bold text-[#163f5f]">Curriculum Structure</h3>
+          <p className="text-sm text-gray-500 mt-0.5">Organize your course into sections and lessons.</p>
+        </div>
+        <button 
+          type="button"
+          onClick={() => appendSection({ title: "", lessons: [{ title: "", duration: 0, type: "video" }] })}
+          className="flex items-center gap-2 bg-[#f0f4f8] text-[#163f5f] font-semibold px-4 py-2 rounded-lg hover:bg-[#e2e8f0] transition-colors text-sm"
+        >
+          <Plus size={16} />
+          New Section
+        </button>
+      </div>
+
+      {errors.sections?.root && (
+        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-100 mb-4">
+          {errors.sections.root.message}
+        </div>
+      )}
+
+      {sectionFields.length === 0 ? (
+        <div className="text-center py-12 bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl">
+          <p className="text-gray-500 mb-3 font-medium">No sections added yet.</p>
+          <button 
+            type="button"
+            onClick={() => appendSection({ title: "", lessons: [{ title: "", duration: 0, type: "video" }] })}
+            className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm shadow-sm"
+          >
+            <Plus size={16} />
+            Add Your First Section
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {sectionFields.map((section, index) => (
+            <SectionItem key={section.id} sectionIndex={index} removeSection={removeSection} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
