@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon , Search, Trash, } from 'lucide-react'
+import { Download, Edit, EyeIcon, Search, Trash, } from 'lucide-react'
 import AddButton from '../../../components/ui/AddButton'
+import StudentModel from '../../../components/models/Student/AddModel'
+import ViewModel from '../../../components/models/Student/ViewModel'
 
-type Student = {
+export type Student = {
   id: string
   name: string
   email: string
@@ -40,93 +42,103 @@ const getStatusColor = (status: string) => {
 }
 
 const getProgressColor = (progress: number, status: string) => {
-    if (status === 'Inactive') return 'bg-[#ff4d4f]'
-    if (status === 'Pending') return 'bg-[#e2e8f0]'
-    if (progress < 70) return 'bg-[#f2a71b]'
-    return 'bg-[#1aa06d]'
+  if (status === 'Inactive') return 'bg-[#ff4d4f]'
+  if (status === 'Pending') return 'bg-[#e2e8f0]'
+  if (progress < 70) return 'bg-[#f2a71b]'
+  return 'bg-[#1aa06d]'
 }
 
-const columns: any = [
-  columnHelper.accessor('name', {
-    header: 'STUDENT',
-    cell: (info) => (
-      <div className="flex items-center gap-3 min-w-32.5">
-        <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
-          {getInitials(info.getValue())}
-        </div>
-        <div className="flex flex-col leading-tight">
-          {info.getValue().split(' ').map((word, i) => (
-            <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
-          ))}
-        </div>
-      </div>
-    ),
-  }),
-  columnHelper.accessor('email', {
-    header: 'EMAIL',
-    cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor('country', {
-    header: 'COUNTRY',
-    cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor('status', {
-    header: 'STATUS',
-    cell: (info) => (
-      <div className="flex items-center">
-        <span className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue())}`}>
-          {info.getValue()}
-        </span>
-      </div>
-    ),
-  }),
-  columnHelper.accessor('joined', {
-    header: 'JOINED',
-    cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor('courses', {
-    header: 'COURSES',
-    cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor('progress', {
-    header: 'PROGRESS',
-    cell: (info) => {
-        const progress = info.getValue();
-        const status = info.row.original.status;
-        return (
-      <div className="flex items-center gap-2">
-        <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full ">
-          <div 
-            className={`h-full ${getProgressColor(progress, status)} rounded-full`}
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-        <span className="text-xs text-[#4a6680] font-medium w-8">{progress}%</span>
-      </div>
-    )},
-  }),
-  columnHelper.display({
-    id: 'actions',
-    header: 'ACTIONS',
-    cell: () => (
-      <div className="flex items-center gap-3 text-[#b0c0d0]">
-        <button className="hover:text-[#163f5f] transition-colors" aria-label="View">
-          <EyeIcon className='w-4 h-4'/>
-        </button>
-        <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
-          <Edit className='w-4 h-4'/>
-        </button>
-        <button className="hover:text-red-500 transition-colors" aria-label="Delete">
-         <Trash className='w-4 h-4'/>
-        </button>
-      </div>
-    ),
-  }),
-]
 
 export default function Students() {
   const [data] = useState(mockData)
+  const [isAddModelOpen, setIsAddModelOpen] = useState(false)
+  const [isViewModelOpen, setIsViewModelOpen] = useState(false)
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
 
+  const columns: any = useMemo(() => [
+    columnHelper.accessor('name', {
+      header: 'STUDENT',
+      cell: (info) => (
+        <div className="flex items-center gap-3 min-w-32.5">
+          <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+            {getInitials(info.getValue())}
+          </div>
+          <div className="flex flex-col leading-tight">
+            {info.getValue().split(' ').map((word, i) => (
+              <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
+            ))}
+          </div>
+        </div>
+      ),
+    }),
+    columnHelper.accessor('email', {
+      header: 'EMAIL',
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+    }),
+    columnHelper.accessor('country', {
+      header: 'COUNTRY',
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+    }),
+    columnHelper.accessor('status', {
+      header: 'STATUS',
+      cell: (info) => (
+        <div className="flex items-center">
+          <span className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue())}`}>
+            {info.getValue()}
+          </span>
+        </div>
+      ),
+    }),
+    columnHelper.accessor('joined', {
+      header: 'JOINED',
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+    }),
+    columnHelper.accessor('courses', {
+      header: 'COURSES',
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+    }),
+    columnHelper.accessor('progress', {
+      header: 'PROGRESS',
+      cell: (info) => {
+        const progress = info.getValue();
+        const status = info.row.original.status;
+        return (
+          <div className="flex items-center gap-2">
+            <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full ">
+              <div
+                className={`h-full ${getProgressColor(progress, status)} rounded-full`}
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <span className="text-xs text-[#4a6680] font-medium w-8">{progress}%</span>
+          </div>
+        )
+      },
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: 'ACTIONS',
+      cell: (info) => (
+        <div className="flex items-center gap-3 text-[#b0c0d0]">
+          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="View"
+            onClick={() => {
+              setIsViewModelOpen(true);
+              setSelectedStudent(info.row.original);
+            }}
+          >
+            <EyeIcon className='w-4 h-4 hover:cursor-pointer' />
+          </button>
+          <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
+            <Edit className='w-4 h-4 hover:cursor-pointer' />
+          </button>
+          <button className="hover:text-red-500 transition-colors" aria-label="Delete">
+            <Trash className='w-4 h-4 hover:cursor-pointer' />
+          </button>
+        </div>
+      ),
+    })
+  ], []);
+  
   return (
     <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
       {/* Header */}
@@ -135,12 +147,12 @@ export default function Students() {
           <h1 className="text-[24px] font-bold text-[#163f5f] ">Students</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} students found</p>
         </div>
-       <AddButton>Add Student</AddButton>
+        <AddButton onClick={() => setIsAddModelOpen(true)}>Add Student</AddButton>
       </div>
 
       {/* Main Card */}
       <div className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
-        
+
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">
           <div className="relative w-full sm:max-w-100">
@@ -151,7 +163,7 @@ export default function Students() {
               className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
             />
           </div>
-          
+
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
               <select className="h-9.5 bg-white border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
@@ -164,7 +176,7 @@ export default function Students() {
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </div>
-            
+
             <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
               <Download className='w-4 h-4' />
               Export
@@ -175,6 +187,9 @@ export default function Students() {
         {/* Table */}
         <Table data={data} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
       </div>
+
+      <StudentModel isOpen={isAddModelOpen} onClose={() => setIsAddModelOpen(false)} />
+        <ViewModel isOpen={isViewModelOpen} onClose={()=>setIsViewModelOpen(false)}student={selectedStudent}/>
     </div>
   )
 }
