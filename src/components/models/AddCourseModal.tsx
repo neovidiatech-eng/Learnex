@@ -94,7 +94,7 @@ export default function AddCourseModal() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 relative">
+    <div className="w-full mx-auto px-4 py-8 relative">
       <button 
         onClick={() => navigate("/courses")}
         className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#163f5f] transition-colors mb-6"
