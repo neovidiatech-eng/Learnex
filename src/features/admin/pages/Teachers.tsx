@@ -3,6 +3,9 @@ import { Table } from '../../../components/ui/Table'
 import { Download, Edit, EyeIcon, Search, Star, Trash, MoreHorizontal, BookOpen, Upload } from 'lucide-react'
 import { useState } from 'react'
 import AddButton from '../../../components/ui/AddButton'
+import TeacherModel from '../../../components/models/Teacher/AddModel'
+import ViewTeacherModel from '../../../components/models/Teacher/ViewModel'
+import ViewModel from '../../../components/models/Teacher/ViewModel'
 
 export type Teacher = {
     id: string
@@ -76,7 +79,16 @@ const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
 
-const columns: any = [
+
+
+export default function Teachers() {
+  const [data] = useState(mockData)
+  const [isModelOpen,setIsModelOpen]=useState(false)
+  const[isViewModelOpen, setIsViewModelOpen] = useState(false)
+  const[selectedTeacher,setSelectedTeacher] = useState<Teacher | null>(null)
+
+
+  const columns: any = [
   columnHelper.accessor('name', {
     header: 'STUDENT',
     cell: (info) => (
@@ -129,26 +141,27 @@ const columns: any = [
   columnHelper.display({
     id: 'actions',
     header: 'ACTIONS',
-    cell: () => (
+    cell: (info) => (
       <div className="flex items-center gap-3 text-[#b0c0d0] relative">
-        <button className="hover:text-[#163f5f] transition-colors" aria-label="View">
-          <EyeIcon className='w-4 h-4'/>
+        <button className="hover:text-[#163f5f] transition-colors" aria-label="View"
+        onClick={()=>{
+          setIsViewModelOpen(true)
+          setSelectedTeacher(info.row.original)
+        }}
+        >
+          <EyeIcon className='w-4 h-4 hover:cursor-pointer'/>
         </button>
         <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
-          <Edit className='w-4 h-4'/>
+          <Edit className='w-4 h-4 hover:cursor-pointer'/>
         </button>
         <button className="hover:text-red-500 transition-colors" aria-label="Delete">
-         <Trash className='w-4 h-4'/>
+         <Trash className='w-4 h-4 hover:cursor-pointer'/>
         </button>
-        
         <ActionMenu />
       </div>
     ),
   }),
 ]
-
-export default function Teachers() {
-  const [data] = useState(mockData)
 
   return (
       <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
@@ -158,7 +171,7 @@ export default function Teachers() {
           <h1 className="text-[24px] font-bold text-[#163f5f] ">Teachers</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} teachers found</p>
         </div>
-       <AddButton>Add Teacher</AddButton>
+       <AddButton onClick={()=>setIsModelOpen(true)}>Add Teacher</AddButton>
       </div>
 
       {/* Main Card */}
@@ -198,6 +211,8 @@ export default function Teachers() {
         {/* Table */}
         <Table data={data} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
       </div>
+      <TeacherModel isOpen={isModelOpen} onClose={()=>{setIsModelOpen(false)}}/>
+        <ViewModel isOpen={isViewModelOpen} onClose={()=>setIsViewModelOpen(false)} teacher={selectedTeacher}/>
     </div>
   )
 }
