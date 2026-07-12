@@ -1,7 +1,8 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import AddButton from "../../../components/ui/AddButton";
-import { Search, Star, EyeIcon, Edit, Trash } from "lucide-react";
+import { Search, Star, EyeIcon,Trash } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
+import { useState, useMemo } from "react";
+import ViewReviewModal from "../../../components/models/Reviews/ViewReviewModal";
 
 
 
@@ -14,7 +15,6 @@ type Review = {
     feedback: string;
     date: string;
     status: 'Approved' | 'Rejected' | 'Pending';
-
 }
 
 const getInitials = (name: string) => {
@@ -38,90 +38,91 @@ const mockData: Review[] = [
 
 const columnHelper = createColumnHelper<Review>();
 
-const columns: any[] = [
-    columnHelper.accessor('name', {
-        header: 'STUDENT',
-        cell: (info) => (
-            <div className="flex items-center gap-3 min-w-32.5">
-                <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
-                    {getInitials(info.getValue())}
-                </div>
-                <div className="flex flex-col leading-tight">
-                    {info.getValue().split(' ').map((word, i) => (
-                        <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
-                    ))}
-                </div>
-            </div>
-        )
-    }),
-    columnHelper.accessor('teacher', {
-        header: 'TEACHER',
-        cell: (info) => (
-            <div className="text-[#4a6680]" >{info.getValue()}</div>
-        )
-    }),
-    columnHelper.accessor('course', {
-        header: 'COURSE',
-        cell: (info) =>
-        (
-            <span className="text-[#4a6680]" >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('rating', {
-        header: 'RATING',
-        cell: (info) => (
-            <span className="text-[#4a6680] flex flex-row gap-1 items-center font-medium">
-                <Star className="text-yellow-400 w-4 h-4" fill="currentColor" />
-                {info.getValue()}
-            </span>
-        )
-    }),
-
-    columnHelper.accessor('feedback', {
-        header: 'FEEDBACK',
-        cell: (info) => (
-            <div
-                className="text-[#4a6680] max-w-50 sm:max-w-75 truncate"
-                title={info.getValue()}
-            >
-                {info.getValue()}
-            </div>
-        )
-    }),
-    columnHelper.accessor('date', {
-        header: "DATE",
-        cell: (info) => (
-            <span className="text-[#4a6680]">{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('status', {
-        header: "STATUS",
-        cell: (info) => (
-            <span className={`px-1 py-1 rounded-lg ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
-        )
-    }),
-
-    columnHelper.display({
-        id: 'actions',
-        header: 'ACTIONS',
-        cell: () => (
-            <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
-                    <EyeIcon className='w-4 h-4' />
-                </button>
-                <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Edit">
-                    <Edit className='w-4 h-4' />
-                </button>
-                <button className="hover:text-red-500 transition-colors hover:cursor-pointer" aria-label="Delete">
-                    <Trash className='w-4 h-4' />
-                </button>
-            </div>
-        )
-    })
-]
-
-
 export default function Reviews() {
+    const [view, setView] = useState(false);
+
+    const handleViewClick = () => {
+        setView(true);
+    };
+
+    const columns: any[] = useMemo(() => [
+        columnHelper.accessor('name', {
+            header: 'STUDENT',
+            cell: (info) => (
+                <div className="flex items-center gap-3 min-w-32.5">
+                    <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+                        {getInitials(info.getValue())}
+                    </div>
+                    <div className="flex flex-col leading-tight">
+                        {info.getValue().split(' ').map((word, i) => (
+                            <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
+                        ))}
+                    </div>
+                </div>
+            )
+        }),
+        columnHelper.accessor('teacher', {
+            header: 'TEACHER',
+            cell: (info) => (
+                <div className="text-[#4a6680]" >{info.getValue()}</div>
+            )
+        }),
+        columnHelper.accessor('course', {
+            header: 'COURSE',
+            cell: (info) =>
+            (
+                <span className="text-[#4a6680]" >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('rating', {
+            header: 'RATING',
+            cell: (info) => (
+                <span className="text-[#4a6680] flex flex-row gap-1 items-center font-medium">
+                    <Star className="text-yellow-400 w-4 h-4" fill="currentColor" />
+                    {info.getValue()}
+                </span>
+            )
+        }),
+
+        columnHelper.accessor('feedback', {
+            header: 'FEEDBACK',
+            cell: (info) => (
+                <div
+                    className="text-[#4a6680] max-w-50 sm:max-w-75 truncate"
+                    title={info.getValue()}
+                >
+                    {info.getValue()}
+                </div>
+            )
+        }),
+        columnHelper.accessor('date', {
+            header: "DATE",
+            cell: (info) => (
+                <span className="text-[#4a6680]">{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('status', {
+            header: "STATUS",
+            cell: (info) => (
+                <span className={`px-1 py-1 rounded-lg ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
+            )
+        }),
+
+        columnHelper.display({
+            id: 'actions',
+            header: 'ACTIONS',
+            cell: () => (
+                <div className="flex items-center gap-3 text-[#b0c0d0]">
+                    <button onClick={handleViewClick} className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
+                        <EyeIcon className='w-4 h-4' />
+                    </button>
+                    <button className="hover:text-red-500 transition-colors hover:cursor-pointer" aria-label="Delete">
+                        <Trash className='w-4 h-4' />
+                    </button>
+                </div>
+            )
+        })
+    ], []);
     return (
         <div className="flex flex-col gap-4 w-full pt-4">
             {/* Header */}
@@ -130,7 +131,6 @@ export default function Reviews() {
                     <h1 className="text-[24px] font-bold text-[#163f5f] ">Reviews & Ratings</h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockData.length} reviews found</p>
                 </div>
-                <AddButton>Add Review</AddButton>
             </div>
             {/*Toolbar*/}
             <div className=" flex flex-col bg-white sm:flex-col sm:items-start justify-between pt-3 rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
@@ -148,6 +148,17 @@ export default function Reviews() {
 
 
             </div>
+            
+            {view && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setView(false)}>
+                    <div className="relative min-w-100" onClick={e => e.stopPropagation()}>
+                        <button onClick={() => setView(false)} className="absolute top-4 right-4 z-10 text-slate-500 hover:text-slate-800 transition-colors">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                        <ViewReviewModal />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

@@ -1,6 +1,9 @@
-import { useState } from 'react';
 import { X, CalendarPlus, Calendar } from 'lucide-react';
 import type { Dayjs } from 'dayjs';
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { sessionSchema, type SessionFormValues } from '../../../lib/schema/SessionSchema';
 
 import { SessionBasicInfo } from './components/SessionBasicInfo';
 import { SessionSchedule } from './components/SessionSchedule';
@@ -15,22 +18,59 @@ interface AddSessionModalProps {
 
 export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddSessionModalProps) {
   const isEditing = !!sessionToEdit;
-  const [sessionType, setSessionType] = useState('Batch');
-  const [platform, setPlatform] = useState('Zoom');
-  const [selectedDays, setSelectedDays] = useState<string[]>(['Mon', 'Wed']);
-  const [selectedStudent, setSelectedStudent] = useState('');
+
+  const methods = useForm<SessionFormValues>({
+    resolver: zodResolver(sessionSchema),
+    defaultValues: {
+      sessionType: sessionToEdit?.sessionType || 'Batch',
+      platform: sessionToEdit?.platform || 'Zoom',
+      selectedDays: sessionToEdit?.selectedDays || ['Mon', 'Wed'],
+      studentId: sessionToEdit?.studentId || '',
+      startDate: sessionToEdit?.startDate || null,
+      endDate: sessionToEdit?.endDate || null,
+      date: sessionToEdit?.date || null,
+      startTime: sessionToEdit?.startTime || null,
+      ...sessionToEdit
+    }
+  });
+
+  const { watch, handleSubmit, setValue } = methods;
+
+  const sessionType = watch('sessionType') || 'Batch';
+  const platform = watch('platform') || 'Zoom';
+  const selectedDays = watch('selectedDays') || [];
+  const selectedStudent = watch('studentId') || '';
   
-  // Date and Time states using dayjs for antd
-  const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
-  const [endDate, setEndDate] = useState<Dayjs | null>(null);
-  const [startTime, setStartTime] = useState<Dayjs | null>(null);
+  // Single selected date to handle the UI state mapping easily
+  const selectedDate = watch(sessionType === 'Batch' ? 'startDate' : 'date');
+  const endDate = watch('endDate');
+  const startTime = watch('startTime');
 
   if (!isOpen) return null;
 
+  const setSessionType = (val: string) => setValue('sessionType', val as 'Single' | 'Batch');
+  const setPlatform = (val: string) => setValue('platform', val);
+  const setSelectedStudent = (val: string) => setValue('studentId', val);
+  
+  const setSelectedDate = (val: Dayjs | null) => {
+    if (sessionType === 'Batch') {
+      setValue('startDate', val);
+    } else {
+      setValue('date', val);
+    }
+  };
+  const setEndDate = (val: Dayjs | null) => setValue('endDate', val);
+  const setStartTime = (val: Dayjs | null) => setValue('startTime', val);
+
   const toggleDay = (day: string) => {
-    setSelectedDays(prev => 
-      prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
-    );
+    const prev = watch('selectedDays') || [];
+    setValue('selectedDays', prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]);
+  };
+
+  const onSubmit = (data: SessionFormValues) => {
+    console.log("Submitting session:", data);
+    // You can handle saving the data here
+    onClose();
   };
 
   // Generate sessions dynamically
@@ -99,34 +139,36 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
         <div className="flex flex-1 overflow-hidden min-h-0">
           
           {/* Left: Form */}
-          <div className="w-[55%] p-6 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none space-y-6">
-            
-            <SessionBasicInfo 
-              sessionType={sessionType}
-              selectedStudent={selectedStudent}
-              setSelectedStudent={setSelectedStudent}
-            />
+          <FormProvider {...methods}>
+            <div className="w-[55%] p-6 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none space-y-6">
+              
+              <SessionBasicInfo 
+                sessionType={sessionType}
+                selectedStudent={selectedStudent}
+                setSelectedStudent={setSelectedStudent}
+              />
 
-            <SessionSchedule 
-              sessionType={sessionType}
-              setSessionType={setSessionType}
-              selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
-              endDate={endDate}
-              setEndDate={setEndDate}
-              startTime={startTime}
-              setStartTime={setStartTime}
-              selectedDays={selectedDays}
-              toggleDay={toggleDay}
-            />
+              <SessionSchedule 
+                sessionType={sessionType}
+                setSessionType={setSessionType}
+                selectedDate={selectedDate}
+                setSelectedDate={setSelectedDate}
+                endDate={endDate}
+                setEndDate={setEndDate}
+                startTime={startTime}
+                setStartTime={setStartTime}
+                selectedDays={selectedDays}
+                toggleDay={toggleDay}
+              />
 
-            <SessionLinks 
-              sessionType={sessionType}
-              platform={platform}
-              setPlatform={setPlatform}
-            />
+              <SessionLinks 
+                sessionType={sessionType}
+                platform={platform}
+                setPlatform={setPlatform}
+              />
 
-          </div>
+            </div>
+          </FormProvider>
 
           {/* Right: Preview */}
           <div className="w-[45%] bg-[#f8fafc] border-l border-slate-100 p-6 flex flex-col">
@@ -160,7 +202,10 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
           >
             Cancel
           </button>
-          <button className="px-6 py-2.5 text-[13px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm">
+          <button 
+            onClick={handleSubmit(onSubmit)}
+            className="px-6 py-2.5 text-[13px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm"
+          >
             {isEditing ? "Update Session" : "Schedule Session"}
           </button>
         </div>

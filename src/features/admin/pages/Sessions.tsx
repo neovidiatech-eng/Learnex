@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { EditIcon, EyeIcon, Trash2 } from "lucide-react";
+import { EditIcon, EyeIcon, Trash } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
 import { useState, useMemo } from "react";
 import AddButton from "../../../components/ui/AddButton";
@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 import type { Teacher } from "./Teachers";
 import AddSessionodal from "../../../components/models/Session/AddSessionodal";
 import ViewSessionModal from "../../../components/models/Session/ViewSessionModal";
+import { useNavigate } from "react-router-dom";
 
 type Sessions = {
     id: string;
@@ -37,7 +38,7 @@ const tutorData: Teacher[] = [
     { id: '10', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
     { id: '11', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
     { id: '12', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true },
-{ id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
+    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
     { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
     { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
     { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
@@ -61,6 +62,7 @@ function Sessions() {
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [editingSession, setEditingSession] = useState<Sessions | undefined>(undefined);
     const [viewingSession, setViewingSession] = useState<Sessions | undefined>(undefined);
+    const navigate = useNavigate()
 
     const columns: any[] = useMemo(() => [
         columnHelper.accessor('title',
@@ -113,7 +115,7 @@ function Sessions() {
                         <EditIcon className='w-4 h-4' />
                     </button>
                     <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Delete">
-                        <Trash2 className='w-4 h-4' />
+                        <Trash className='w-4 h-4' />
                     </button>
                 </div>
             ),
@@ -164,7 +166,9 @@ function Sessions() {
             <div className="flex flex-col bg-white p-3 rounded-xl w-full lg:w-[40%] h-95 shadow-sm border border-[#163f5f]/10 mt-6 lg:mt-0">
                 <div className="flex flex-row justify-between p-3 shrink-0">
                     <div className="text-sm font-semibold text-[#163f5f] pb-3">Instructor Availability</div>
-                    <p className="text-xs font-bold text-[#163f5f] hover:text-[#163f5f] hover:cursor-pointer transition-colors">View Calendar</p>
+                    <button
+                    onClick={()=>(navigate('/calender'))}
+                    className="text-xs font-bold text-[#163f5f] hover:text-[#163f5f] hover:cursor-pointer transition-colors">View Calendar</button>
                 </div>
 
                 <div className="flex flex-col overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">

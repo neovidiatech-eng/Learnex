@@ -1,5 +1,6 @@
 
 import { User, GraduationCap, AlignLeft, BookOpen, Globe, Bell } from 'lucide-react';
+import { useFormContext } from 'react-hook-form';
 
 import { FormLabel } from '../../../ui/Form/FormLabel';
 import { FormSelect } from '../../../ui/Form/FormSelect';
@@ -13,6 +14,7 @@ interface SessionBasicInfoProps {
 }
 
 export function SessionBasicInfo({ sessionType, selectedStudent, setSelectedStudent }: SessionBasicInfoProps) {
+  const { register } = useFormContext();
   if (sessionType !== 'Batch') return null;
 
   return (
@@ -31,7 +33,7 @@ export function SessionBasicInfo({ sessionType, selectedStudent, setSelectedStud
         </div>
         <div>
           <FormLabel icon={<GraduationCap className="w-3 h-3" />} text="Instructor" />
-          <FormSelect options={[{ label: 'Fawzi Imad Shaheen...' }]} />
+          <FormSelect {...register('teacherId')} options={[{ label: 'Fawzi Imad Shaheen...', value: 'Fawzi' }]} />
         </div>
       </div>
 
@@ -41,23 +43,23 @@ export function SessionBasicInfo({ sessionType, selectedStudent, setSelectedStud
 
       <div>
         <FormLabel icon={<AlignLeft className="w-3 h-3" />} text="Description" />
-        <FormTextarea rows={2} placeholder="Description..." defaultValue="tessssssssssssssssssssssssssssssssssssss" />
+        <FormTextarea rows={2} {...register('description')} placeholder="Description..." />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
           <FormLabel icon={<BookOpen className="w-3 h-3" />} text="Course" />
-          <FormSelect options={[{ label: 'Mobile App (Flutter Flow)' }]} />
+          <FormSelect {...register('courseId')} options={[{ label: 'Mobile App (Flutter Flow)', value: 'MobileApp' }]} />
         </div>
         <div>
           <FormLabel icon={<Globe className="w-3 h-3" />} text="Language" />
-          <FormSelect options={[{ label: 'English' }]} />
+          <FormSelect {...register('language')} options={[{ label: 'English', value: 'English' }]} />
         </div>
       </div>
 
       <div>
         <FormLabel icon={<Bell className="w-3 h-3" />} text="Notification Time" />
-        <FormSelect options={[{ label: '10 Minutes Before' }]} />
+        <FormSelect {...register('notificationTime')} options={[{ label: '10 Minutes Before', value: '10' }]} />
       </div>
     </div>
   );
