@@ -56,7 +56,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                 </div>
                 <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col min-h-0'>
                     {/* Scrollable Fields Area */}
-                    <div className="flex flex-col gap-5 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex flex-col gap-5 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                         <div className='flex justify-center items-center'>
                             <div className=' w-30 h-30 rounded-full border border-gray-200 bg-[#EEF4F9] flex items-center justify-center'>
                                 <User className='w-15 h-15 text-[#163F5F]' />

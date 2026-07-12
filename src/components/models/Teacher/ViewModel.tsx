@@ -44,7 +44,7 @@ export default function ViewModel({ isOpen, onClose, teacher }: ViewModelProps) 
 
                 <div className="flex flex-col flex-1 min-h-0">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
                         {/* Top Profile Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">

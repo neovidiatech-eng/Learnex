@@ -12,6 +12,7 @@ const Courses = lazy(() => import('../features/admin/pages/Courses'))
 const CourseDetails = lazy(() => import('../features/admin/pages/CourseDetails/CourseDetails'))
 const Categories = lazy(() => import('../features/admin/pages/Categories/Categories'))
 import Login from '../pages/Auth/Login'
+import AddCourseModal from '../components/models/Course/AddCourseModal'
 const Register = lazy(() => import('../pages/Auth/Register'))
 const ForgotPassword = lazy(() => import('../pages/Auth/ForgotPassword'))
 const ResetPassword = lazy(() => import('../pages/Auth/ResetPassword'))
@@ -31,7 +32,6 @@ const Finance = lazy(() => import('../features/admin/pages/Finance'))
 const ActivityLogs = lazy(() => import('../features/admin/pages/ActivityLogs'))
 const SupportChat = lazy(() => import('../features/admin/pages/SupportChat'))
 const Calender = lazy(() => import('../features/admin/pages/Calender'))
-const AddCourse = lazy(() => import('../components/models/AddCourseModal'))
 
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
@@ -66,8 +66,8 @@ export default function AppRoutes() {
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/calender"     element={<Calender />} />
           <Route path="/certificates" element={<Page title="Certificates" />} />
-          <Route path='/courses/addcourse' element={<AddCourse/>} />
-          <Route path='/courses/edit/:id' element={<AddCourse/>} />
+          <Route path='/courses/addcourse' element={<AddCourseModal/>} />
+          <Route path='/courses/edit/:id' element={<AddCourseModal/>} />
           
           {/* Operations */}
           <Route path="/reviews"      element={<Reviews />} />

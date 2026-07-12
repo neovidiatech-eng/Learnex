@@ -7,7 +7,7 @@ import AddModal from "../../../../components/models/Category/AddModal";
 
 function Categories() {
     const [isAddModalOpen, setIsAddModelOpen] = useState(false);
-    const [selectedCategory, setSelectedCategory] = useState<CategoryCard | null>(null);
+    const [selectedCategory] = useState<CategoryCard | null>(null);
     return (
         <div className="flex flex-col gap-6 w-full p-1 ">
             {/* Header row */}
