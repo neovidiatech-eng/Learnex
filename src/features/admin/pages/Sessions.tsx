@@ -26,26 +26,26 @@ const mockData: Sessions[] = [
 ]
 
 const tutorData: Teacher[] = [
-    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
-    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
-    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
-    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
-    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
-    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true },
-    { id: '7', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
-    { id: '8', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
-    { id: '9', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
-    { id: '10', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
-    { id: '11', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
-    { id: '12', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true },
-    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true },
-    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true },
-    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false },
-    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false },
-    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false },
-    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true }
-
+    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '7', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '8', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '9', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '10', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '11', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '12', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
+    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false, phone: '+1 (555) 000-0000' },
+    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true, phone: '+1 (555) 000-0000' }
 ]
+
 
 const columnHelper = createColumnHelper<Sessions>();
 

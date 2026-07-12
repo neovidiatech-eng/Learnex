@@ -20,7 +20,7 @@ interface AddModalProps {
 }
 
 
-function AddModal({ isOpen, onClose, category }: AddModalProps) {
+function AddModal({ isOpen, onClose }: AddModalProps) {
     const {
         register,
         handleSubmit,
@@ -72,7 +72,7 @@ function AddModal({ isOpen, onClose, category }: AddModalProps) {
                 </div>
                 
                 <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col min-h-0 w-full'>
-                    <div className="flex flex-col gap-5 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex flex-col gap-5 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                         <div className='flex justify-center items-center'>
                             <div className={`w-30 h-30 rounded-full border border-gray-200 ${currentBgColor || 'bg-gray-100'} flex items-center justify-center transition-colors duration-300`}>
                                 <Globe className={`${currentIconColor || 'text-gray-400'} w-15 h-15 transition-colors duration-300`} />
