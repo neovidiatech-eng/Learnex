@@ -1,11 +1,12 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { EyeIcon } from "lucide-react";
+import { EditIcon, EyeIcon, Trash2 } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import AddButton from "../../../components/ui/AddButton";
 import { Search } from "lucide-react";
 import type { Teacher } from "./Teachers";
-
+import AddSessionodal from "../../../components/models/Session/AddSessionodal";
+import ViewSessionModal from "../../../components/models/Session/ViewSessionModal";
 
 type Sessions = {
     id: string;
@@ -52,50 +53,73 @@ const getInitials = (name: string) => {
 }
 
 
-const columns: any[] = [
-    columnHelper.accessor('title',
-        {
-            header: 'SESSION',
-            cell: (info) => (
-                <div className="flex items-center gap-3 min-w-32.5">
-                    <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
-                        {getInitials(info.getValue())}
-                    </div>
-                    <div className="flex flex-col leading-tight">
-                        {info.getValue().split(' ').map((word, i) => (
-                            <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
-                        ))}
-                    </div>
-                </div>
-            )
-        }
-    ),
-    columnHelper.accessor('date', {
-        header: 'DATE',
-        cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-    }),
-    columnHelper.accessor('time', {
-        header: 'TIME',
-        cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>
-    }),
-    columnHelper.accessor('category', {
-        header: 'CATEGORY',
-        cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>
-    }), columnHelper.display({
-        id: 'actions',
-        header: 'ACTIONS',
-        cell: () => (
-            <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
-                    <EyeIcon className='w-4 h-4' />
-                </button>
-            </div>
-        ),
-    }),
-]
+
 function Sessions() {
     const [data] = useState<Sessions[]>(mockData);
     const [currentTab, setCurrentTab] = useState("Today");
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [editingSession, setEditingSession] = useState<Sessions | undefined>(undefined);
+    const [viewingSession, setViewingSession] = useState<Sessions | undefined>(undefined);
+
+    const columns: any[] = useMemo(() => [
+        columnHelper.accessor('title',
+            {
+                header: 'SESSION',
+                cell: (info) => (
+                    <div className="flex items-center gap-3 min-w-32.5">
+                        <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+                            {getInitials(info.getValue())}
+                        </div>
+                        <div className="flex flex-col leading-tight">
+                            {info.getValue().split(' ').map((word, i) => (
+                                <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
+                            ))}
+                        </div>
+                    </div>
+                )
+            }
+        ),
+        columnHelper.accessor('date', {
+            header: 'DATE',
+            cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+        }),
+        columnHelper.accessor('time', {
+            header: 'TIME',
+            cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>
+        }),
+        columnHelper.accessor('category', {
+            header: 'CATEGORY',
+            cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>
+        }), columnHelper.display({
+            id: 'actions',
+            header: 'ACTIONS',
+            cell: (info) => (
+                <div className="flex items-center gap-3 text-[#b0c0d0]">
+                    <button 
+                    onClick={() => {
+                        setViewingSession(info.row.original);
+                        setIsViewModalOpen(true);
+                    }}
+                    className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
+                        <EyeIcon className='w-4 h-4' />
+                    </button>
+                    <button 
+                    onClick={() => {
+                        setEditingSession(info.row.original);
+                        setIsAddModalOpen(true);
+                    }}
+                    className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Edit">
+                        <EditIcon className='w-4 h-4' />
+                    </button>
+                    <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Delete">
+                        <Trash2 className='w-4 h-4' />
+                    </button>
+                </div>
+            ),
+        }),
+    ], []);
+
     return (
         <div className="flex flex-col  gap-6 w-full pt-4 ">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
@@ -105,7 +129,9 @@ function Sessions() {
                 </div>
                 <div className="flex flex-col gap-4">
                     <div className="flex bg-slate-100/80 p-1.5 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar items-center justify-center">
-                        <AddButton>Add Session</AddButton>
+                        <div onClick={() => { setEditingSession(undefined); setIsAddModalOpen(true); }}>
+                            <AddButton>Add Session</AddButton>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -161,6 +187,18 @@ function Sessions() {
                     ))}
                 </div>
             </div>
+            
+            <AddSessionodal 
+                isOpen={isAddModalOpen} 
+                onClose={() => { setIsAddModalOpen(false); setEditingSession(undefined); }} 
+                sessionToEdit={editingSession}
+            />
+
+            <ViewSessionModal
+                isOpen={isViewModalOpen}
+                onClose={() => { setIsViewModalOpen(false); setViewingSession(undefined); }}
+                sessionData={viewingSession}
+            />
         </div>
     )
 }

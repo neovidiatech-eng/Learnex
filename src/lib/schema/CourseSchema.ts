@@ -25,6 +25,8 @@ export const courseSchema = z.object({
           title: z.string().min(1, "Lesson title is required"),
           duration: z.number().min(0).or(z.nan()).optional(),
           type: z.enum(["video", "article", "quiz"]).optional(),
+          videoUrl: z.string().optional(),
+          file: z.any().optional(),
         })
       ).min(1, "At least one lesson is required"),
     })

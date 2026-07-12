@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, ChevronLeft, CheckCircle2 } from "lucide-react";
-import Stepper from "../ui/Stepper";
+import Stepper from "../../ui/Stepper";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { courseSchema, type CourseFormData } from "../../lib/schema/CourseSchema";
+import { courseSchema, type CourseFormData } from "../../../lib/schema/CourseSchema";
 
-import BasicInfoStep from "./course-steps/BasicInfoStep";
-import ContentStep from "./course-steps/ContentStep";
-import CurriculumStep from "./course-steps/CurriculumStep";
-import PricingStep from "./course-steps/PricingStep";
-import PublishStep from "./course-steps/PublishStep";
+import BasicInfoStep from "./BasicInfoStep";
+import ContentStep from "./ContentStep";
+import CurriculumStep from "./CurriculumStep";
+import PricingStep from "./PricingStep";
+import PublishStep from "./PublishStep";
 
 export default function AddCourseModal() {
   const navigate = useNavigate();
