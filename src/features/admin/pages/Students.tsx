@@ -5,25 +5,28 @@ import { Download, Edit, EyeIcon, Search, Trash, } from 'lucide-react'
 import AddButton from '../../../components/ui/AddButton'
 import StudentModel from '../../../components/models/Student/AddModel'
 import ViewModel from '../../../components/models/Student/ViewModel'
+import EditModel from '../../../components/models/Student/EditModel'
 
 export type Student = {
   id: string
   name: string
   email: string
+  phone: string
   country: string
   status: 'Active' | 'Inactive' | 'Pending'
   joined: string
   courses: number
   progress: number
+  notes:string
 }
 
 const mockData: Student[] = [
-  { id: '1', name: 'Sarah Johnson', email: 'sarah.j@gmail.com', country: 'United States', status: 'Active', joined: 'Jan 15, 2024', courses: 3, progress: 78 },
-  { id: '2', name: 'James Wilson', email: 'james.w@email.com', country: 'Canada', status: 'Active', joined: 'Feb 3, 2024', courses: 5, progress: 92 },
-  { id: '3', name: 'Emma Rodriguez', email: 'emma.r@mail.com', country: 'Spain', status: 'Inactive', joined: 'Dec 20, 2023', courses: 1, progress: 23 },
-  { id: '4', name: 'Liam Thompson', email: 'liam.t@email.com', country: 'UK', status: 'Active', joined: 'Mar 8, 2024', courses: 4, progress: 65 },
-  { id: '5', name: 'Olivia Martinez', email: 'olivia.m@email.com', country: 'Mexico', status: 'Active', joined: 'Jan 22, 2024', courses: 2, progress: 88 },
-  { id: '6', name: 'Noah Davis', email: 'noah.d@email.com', country: 'Australia', status: 'Pending', joined: 'Apr 1, 2024', courses: 0, progress: 0 },
+  { id: '1', name: 'Sarah Johnson', email: 'sarah.j@gmail.com', country: 'United States', status: 'Active', joined: 'Jan 15, 2024', courses: 3, progress: 78 , notes:'good student', phone:"0115469852"},
+  { id: '2', name: 'James Wilson', email: 'james.w@email.com', country: 'Canada', status: 'Active', joined: 'Feb 3, 2024', courses: 5, progress: 92 , notes:'good student', phone:"0115469852"},
+  { id: '3', name: 'Emma Rodriguez', email: 'emma.r@mail.com', country: 'Spain', status: 'Inactive', joined: 'Dec 20, 2023', courses: 1, progress: 23 , notes:'good student', phone:"0115469852"},
+  { id: '4', name: 'Liam Thompson', email: 'liam.t@email.com', country: 'UK', status: 'Active', joined: 'Mar 8, 2024', courses: 4, progress: 65 , notes:'good student', phone:"0115469852"},
+  { id: '5', name: 'Olivia Martinez', email: 'olivia.m@email.com', country: 'Mexico', status: 'Active', joined: 'Jan 22, 2024', courses: 2, progress: 88 , notes:'good student', phone:"0115469852"},
+  { id: '6', name: 'Noah Davis', email: 'noah.d@email.com', country: 'Australia', status: 'Pending', joined: 'Apr 1, 2024', courses: 0, progress: 0 , notes:'good student', phone:"0115469852"},
 ]
 
 const columnHelper = createColumnHelper<Student>()
@@ -54,6 +57,7 @@ export default function Students() {
   const [isAddModelOpen, setIsAddModelOpen] = useState(false)
   const [isViewModelOpen, setIsViewModelOpen] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
+  const [isEditModelOpen, setIsEditModelOpen] = useState(false)
 
   const columns: any = useMemo(() => [
     columnHelper.accessor('name', {
@@ -128,7 +132,12 @@ export default function Students() {
           >
             <EyeIcon className='w-4 h-4 hover:cursor-pointer' />
           </button>
-          <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
+          <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit"
+            onClick={() => {
+              setIsEditModelOpen(true);
+              setSelectedStudent(info.row.original);
+            }}
+          >
             <Edit className='w-4 h-4 hover:cursor-pointer' />
           </button>
           <button className="hover:text-red-500 transition-colors" aria-label="Delete">
@@ -138,7 +147,7 @@ export default function Students() {
       ),
     })
   ], []);
-  
+
   return (
     <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
       {/* Header */}
@@ -189,7 +198,8 @@ export default function Students() {
       </div>
 
       <StudentModel isOpen={isAddModelOpen} onClose={() => setIsAddModelOpen(false)} />
-        <ViewModel isOpen={isViewModelOpen} onClose={()=>setIsViewModelOpen(false)}student={selectedStudent}/>
+      <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} student={selectedStudent} />
+      <EditModel isOpen={isEditModelOpen} onClose={() => setIsEditModelOpen(false)} student={selectedStudent} />
     </div>
   )
 }
