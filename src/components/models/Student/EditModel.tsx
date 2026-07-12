@@ -1,7 +1,8 @@
-import { User, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Student } from '../../../features/admin/pages/Students'
-import { useEffect, useState } from 'react';
-
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { StudentSchema, type StudentFormValue } from '../../../lib/schema/StudentSchema';
 
 interface EditModelProps {
     isOpen: boolean;
@@ -10,73 +11,28 @@ interface EditModelProps {
 }
 
 
-
 export default function EditModel({ isOpen, onClose, student }: EditModelProps) {
-    const [errors, setErrors] = useState<Record<string, string>>({})
-    const [formData, setFormData] = useState({
-        Fname: student?.name?.split(' ')[0] || '',
-        Lname: student?.name?.split(' ').slice(1).join(' ') || '',
-        email: student?.email || '',
-        phone: student?.phone || '',
-        country: student?.country || '',
-        status: student?.status || '',
-        joined: student?.joined || '',
-        courses: student?.courses || '',
-        progress: student?.progress || '',
-        id: student?.id || '',
-        notes: student?.notes || ''
-    })
-
-    useEffect(() => {
-        if (student && isOpen) {
-            setFormData({
-                Fname: student.name?.split(' ')[0] || '',
-                Lname: student.name?.split(' ').slice(1).join(' ') || '',
-                email: student.email || '',
-                phone: student.phone || '',
-                country: student.country || '',
-                status: student.status || '',
-                joined: student.joined || '',
-                courses: student.courses || '',
-                progress: student.progress || '',
-                id: student.id || '',
-                notes: student.notes || ''
-            })
+    const {
+        register,
+        handleSubmit,
+        formState: { errors }
+    } = useForm<StudentFormValue>({
+        resolver: zodResolver(StudentSchema),
+        values: {
+            Fname: student?.name?.split(' ')[0] || '',
+            Lname: student?.name?.split(' ').slice(1).join(' ') || '',
+            email: student?.email || '',
+            phone: student?.phone || '',
+            country: student?.country || '',
+            status: (student?.status as any) || 'Active',
+            joined: student?.joined || '',
+            courses: student?.courses || 0,
+            notes: student?.notes || ''
         }
-    }, [student, isOpen])
+    });
 
-    const handleChange = (e: any) => {
-        const { name, value } = e.target;
-        setFormData(prevData => ({
-            ...prevData,
-            [name]: value
-        }))
-        if (errors[name]) {
-            setErrors(prev => ({ ...prev, [name]: '' }))
-        }
-    }
-
-    const validate = () => {
-        const newErrors: Record<string, string> = {};
-        if (!formData.Fname.trim()) newErrors.Fname = "First name is required";
-        if (!formData.Lname.trim()) newErrors.Lname = "Last name is required";
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!formData.email.trim()) newErrors.email = "Email is required";
-        else if (!emailRegex.test(formData.email)) newErrors.email = "Invalid email format";
-
-        if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
-        if (!formData.country.trim()) newErrors.country = "Country is required";
-        if (!formData.joined.trim()) newErrors.joined = "Join date is required";
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    }
-
-    const handleValidate = () => {
-        if (validate()) {
-            console.log("Data is valid!", formData);
-        }
+    const onSubmit = (data: StudentFormValue) => {
+        console.log("Data is valid!", data);
     }
 
     const getInitials = (name: string) => {
@@ -115,7 +71,7 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
 
 
 
-                <form className="flex flex-col min-h-0">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col min-h-0">
                     {/* Scrollable Fields Area */}
                     <div className="flex flex-col gap-5 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         <div className='flex justify-start items-start pb-5 bg-[#163F5F]/0 p-3 rounded-xl w-full'>
@@ -139,71 +95,57 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">First Name <span className="text-red-500">*</span></label>
                                 <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.Fname ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="Enter first name"
-                                    value={formData.Fname}
-                                    onChange={handleChange}
-                                    name='Fname'
+                                    {...register("Fname")}
                                 />
-                                {errors.Fname && <span className="text-xs text-red-500 mt-1 block">{errors.Fname}</span>}
+                                {errors.Fname && <span className="text-xs text-red-500 mt-1 block">{errors.Fname.message}</span>}
                             </div>
                             <div className='w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Last Name <span className="text-red-500">*</span></label>
                                 <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.Lname ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="Enter last name"
-                                    value={formData.Lname}
-                                    onChange={handleChange}
-                                    name='Lname'
+                                    {...register("Lname")}
                                 />
-                                {errors.Lname && <span className="text-xs text-red-500 mt-1 block">{errors.Lname}</span>}
+                                {errors.Lname && <span className="text-xs text-red-500 mt-1 block">{errors.Lname.message}</span>}
                             </div>
 
 
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>
                             <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.email ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="student@example.com"
-                                value={formData.email}
-                                onChange={handleChange}
-                                name='email'
+                                {...register("email")}
                             />
-                            {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email}</span>}
+                            {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email.message}</span>}
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number <span className="text-red-500">*</span></label>
                                 <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.phone ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="+1 (555) 000-0000"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    name='phone'
+                                    {...register("phone")}
                                 />
-                                {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone}</span>}
+                                {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone.message}</span>}
                             </div>
                             <div className="w-full">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Country <span className="text-red-500">*</span></label>
                                 <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.country ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="Enter country"
-                                    value={formData.country}
-                                    onChange={handleChange}
-                                    name='country'
+                                    {...register("country")}
                                 />
-                                {errors.country && <span className="text-xs text-red-500 mt-1 block">{errors.country}</span>}
+                                {errors.country && <span className="text-xs text-red-500 mt-1 block">{errors.country.message}</span>}
                             </div>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col gap-1 w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Date Of Birth</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Date Of Birth <span className="text-red-500">*</span></label>
                                 <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.joined ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="dd/mm/yyyy"
-                                    value={formData.joined}
-                                    onChange={handleChange}
-                                    name='joined'
+                                    {...register("joined")}
                                 />
-                                {errors.joined && <span className="text-xs text-red-500 mt-1 block">{errors.joined}</span>}
+                                {errors.joined && <span className="text-xs text-red-500 mt-1 block">{errors.joined.message}</span>}
                             </div>
                             <div className='flex flex-col gap-1 w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                                <select className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm text-black" defaultValue="Active"
-                                    value={formData.status}
-                                    onChange={handleChange}
-                                    name='status'>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Status <span className="text-red-500">*</span></label>
+                                <select className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm text-black"
+                                    {...register("status")}>
                                     <option value="Active">Active</option>
                                     <option value="Inactive">Inactive</option>
                                     <option value="Pending">Pending</option>
@@ -213,18 +155,16 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
 
                         </div>
                         <div className='flex flex-col gap-1 w-full'>
-                            <label className='block text-sm font-medium text-gray-700 mb-1'>Assign Courses</label>
-                            <textarea className='w-full h-24 px-3 py-2 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm resize-none text-black' placeholder='Enter assigned courses'
-                                value={formData.courses}
-                                onChange={handleChange}
-                                name='courses'></textarea>
+                            <label className='block text-sm font-medium text-gray-700 mb-1'>Assign Courses <span className="text-red-500">*</span></label>
+                            <input type="number" className={`w-full px-3 py-2 rounded-lg border ${errors.courses ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm resize-none text-black`} placeholder='Enter assigned courses'
+                                {...register("courses", { valueAsNumber: true })} />
+                            {errors.courses && <span className="text-xs text-red-500 mt-1 block">{errors.courses.message}</span>}
                         </div>
                         <div className='flex flex-col gap-1 w-full'>
                             <label className='block text-sm font-medium text-gray-700 mb-1'>Notes</label>
-                            <textarea className='w-full h-24 px-3 py-2 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm resize-none text-black' placeholder='Any notes about this student'
-                                value={formData.notes}
-                                onChange={handleChange}
-                                name='notes'></textarea>
+                            <textarea className={`w-full h-24 px-3 py-2 rounded-lg border ${errors.notes ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm resize-none text-black`} placeholder='Any notes about this student'
+                                {...register("notes")}></textarea>
+                            {errors.notes && <span className="text-xs text-red-500 mt-1 block">{errors.notes.message}</span>}
                         </div>
                     </div>
 
@@ -238,8 +178,7 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
                             Cancel
                         </button>
                         <button
-                            type="button"
-                            onClick={handleValidate}
+                            type="submit"
                             className="px-4 py-2 text-sm font-medium text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-lg transition-colors cursor-pointer shadow-sm"
                         >
                             Save Student

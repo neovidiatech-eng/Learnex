@@ -1,4 +1,8 @@
 import { X, User } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { type TeacherFormValue, TeacherSchema } from '../../../lib/schema/TeacherSchema';
+
 
 interface TeacherModelProps {
     isOpen: boolean;
@@ -6,6 +10,32 @@ interface TeacherModelProps {
 }
 
 export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
+    const {
+        register,
+        handleSubmit,
+        formState: { errors }
+    } = useForm<TeacherFormValue>({
+        resolver: zodResolver(TeacherSchema),
+        defaultValues: {
+            Fname: '',
+            Lname: '',
+            email: '',
+            phone: '',
+            country: '',
+            subject: 'Maths',
+            experience: 0,
+            coursesCount: '0',
+            joined: '',
+            status: 'Active',
+            bio: '',
+            linkedin: ''
+        }
+    });
+
+    const onSubmit = (data: TeacherFormValue) => {
+        console.log("Data is valid!", data);
+    };
+
     if (!isOpen) return null
 
     return (
@@ -24,7 +54,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                         <X onClick={onClose} className='hover:cursor-pointer hover:scale-110 transition-colors' />
                     </button>
                 </div>
-                <form className='flex flex-col min-h-0'>
+                <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col min-h-0'>
                     {/* Scrollable Fields Area */}
                     <div className="flex flex-col gap-5 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         <div className='flex justify-center items-center'>
@@ -34,44 +64,61 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
-                                <input type="text" className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" placeholder="Enter first name" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">First Name <span className="text-red-500">*</span></label>
+                                <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.Fname ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="Enter first name"
+                                    {...register("Fname")}
+                                />
+                                {errors.Fname && <span className="text-xs text-red-500 mt-1 block">{errors.Fname.message}</span>}
                             </div>
                             <div className='w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
-                                <input type="text" className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" placeholder="Enter last name" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Last Name <span className="text-red-500">*</span></label>
+                                <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.Lname ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="Enter last name"
+                                    {...register("Lname")}
+                                />
+                                {errors.Lname && <span className="text-xs text-red-500 mt-1 block">{errors.Lname.message}</span>}
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                            <input type="email" className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" placeholder="teacher@example.com" />
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address <span className="text-red-500">*</span></label>
+                            <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.email ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="teacher@example.com"
+                                {...register("email")}
+                            />
+                            {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email.message}</span>}
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                                <input type="text" className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" placeholder="+1 (555) 000-0000" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number <span className="text-red-500">*</span></label>
+                                <input type="text" className={`w-full h-10 px-3 rounded-lg border ${errors.phone ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="+1 (555) 000-0000"
+                                    {...register("phone")}
+                                />
+                                {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone.message}</span>}
                             </div>
                             <div className="w-full">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Subject/Expertise</label>
-                                <select className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" defaultValue="Maths" >
-                                    <option value="">Maths</option>
-                                    <option value="">Science</option>
-                                    <option value="">History</option>
-                                    <option value="">Computer Science</option>
-                                    <option value="">English</option>
-                                    <option value="">Chemistry</option>
-                                    <option value="">Physics</option>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Subject/Expertise <span className="text-red-500">*</span></label>
+                                <select className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm text-black"
+                                    {...register("subject")}>
+                                    <option value="Maths">Maths</option>
+                                    <option value="Science">Science</option>
+                                    <option value="History">History</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="English">English</option>
+                                    <option value="Chemistry">Chemistry</option>
+                                    <option value="Physics">Physics</option>
                                 </select>
                             </div>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col gap-1 w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Experience (Years)</label>
-                                <input type="number" className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" placeholder="5" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Experience (Years) <span className="text-red-500">*</span></label>
+                                <input type="number" className={`w-full h-10 px-3 rounded-lg border ${errors.experience ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black focus:ring-1`} placeholder="5"
+                                    {...register("experience", { valueAsNumber: true })}
+                                />
+                                {errors.experience && <span className="text-xs text-red-500 mt-1 block">{errors.experience.message}</span>}
                             </div>
                             <div className='flex flex-col gap-1 w-full'>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                                <select className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm" defaultValue="Active">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Status <span className="text-red-500">*</span></label>
+                                <select className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm text-black"
+                                    {...register("status")}>
                                     <option value="Active">Active</option>
                                     <option value="Inactive">Inactive</option>
                                     <option value="Pending">Pending</option>
@@ -82,11 +129,15 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                         </div>
                         <div className='flex flex-col gap-1 w-full'>
                             <label className='block text-sm font-medium text-gray-700 mb-1'>Bio</label>
-                            <textarea className='w-full h-24 px-3 py-2 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm resize-none' placeholder='Brief biography and teaching philosphy'></textarea>
+                            <textarea className={`w-full h-24 px-3 py-2 rounded-lg border ${errors.bio ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm resize-none text-black`} placeholder='Brief biography and teaching philosphy'
+                                {...register("bio")}></textarea>
+                            {errors.bio && <span className="text-xs text-red-500 mt-1 block">{errors.bio.message}</span>}
                         </div>
                         <div className='flex flex-col gap-1 w-full'>
                             <label className='block text-sm font-medium text-gray-700 mb-1'>LinkedIn URL</label>
-                            <input type='url' className='w-full h-10 px-3 py-2 rounded-lg border border-gray-200 focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] outline-none transition-all text-sm' placeholder='https://www.linkedin.com/in/teacher'></input>
+                            <input type='text' className={`w-full h-10 px-3 py-2 rounded-lg border ${errors.linkedin ? 'border-red-500 focus:border-red-500' : 'border-gray-200 focus:border-[#163f5f]'} outline-none transition-all text-sm text-black`} placeholder='https://www.linkedin.com/in/teacher'
+                                {...register("linkedin")}></input>
+                            {errors.linkedin && <span className="text-xs text-red-500 mt-1 block">{errors.linkedin.message}</span>}
                         </div>
                     </div>
 
@@ -100,7 +151,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                             Cancel
                         </button>
                         <button
-                            type="button"
+                            type="submit"
                             className="px-4 py-2 text-sm font-medium text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-lg transition-colors cursor-pointer shadow-sm"
                         >
                             Save Teacher

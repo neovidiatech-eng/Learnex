@@ -1,6 +1,11 @@
-import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon } from "lucide-react";
+import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Eye, Edit } from "lucide-react";
+import EditModal from "../../../../components/models/Category/EditModal";
+import { useState } from "react";
+import EditModel from "../../../../components/models/Student/EditModel";
+import Categories from "./Categories";
 
-export interface CatCard {
+export interface CategoryCard {
+    id: string;
     title: string;
     coursesNum: number;
     studentsNum: number;
@@ -8,16 +13,19 @@ export interface CatCard {
     bgColor: string;
     iconColor: string;
 }
-const data: CatCard[] = [
+const data: CategoryCard[] = [
     {
+        id: "cat-1",
         title: "Technology",
         coursesNum: 6,
         studentsNum: 1500,
         icon: ComputerIcon,
         bgColor: "bg-indigo-100",
         iconColor: "text-indigo-600",
+
     },
     {
+        id: "cat-2",
         title: "Business",
         coursesNum: 12,
         studentsNum: 800,
@@ -26,6 +34,7 @@ const data: CatCard[] = [
         iconColor: "text-blue-600",
     },
     {
+        id: "cat-3",
         title: "Design",
         coursesNum: 8,
         studentsNum: 600,
@@ -34,6 +43,7 @@ const data: CatCard[] = [
         iconColor: "text-pink-600",
     },
     {
+        id: "cat-4",
         title: "Marketing",
         coursesNum: 9,
         studentsNum: 1200,
@@ -42,6 +52,7 @@ const data: CatCard[] = [
         iconColor: "text-orange-600",
     },
     {
+        id: "cat-5",
         title: "Science",
         coursesNum: 5,
         studentsNum: 400,
@@ -51,7 +62,11 @@ const data: CatCard[] = [
     },
 ]
 
+
 function CatCard() {
+    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [selectedCategory, setSelectedCategory] = useState<CategoryCard | null>(null);
+
     return (
         <div className="p-1">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -61,7 +76,20 @@ function CatCard() {
                             <item.icon className={`${item.iconColor} w-8 h-8`} />
                         </div>
                         <div className="flex flex-col gap-1">
-                            <h1 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{item.title}</h1>
+                            <div className="flex flex-row justify-between items-center">
+                                <h1 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{item.title}</h1>
+                                <div className="flex gap-2 pb-6">
+                                    <button>
+                                        <Eye className="w-4 h-4 text-gray-500 hover:text-blue-600 cursor-pointer" />
+                                    </button>
+                                    <button onClick={() => {
+                                        setSelectedCategory(item);
+                                        setIsEditOpen(true);
+                                    }}>
+                                        <Edit className="w-4 h-4 text-gray-500 hover:text-blue-600 cursor-pointer" />
+                                    </button>
+                                </div>
+                            </div>
                             <div className="flex flex-row gap-3 items-center">
                                 <p className="text-xs text-gray-600 font-semibold bg-gray-50 px-2.5 py-1 rounded-md">{item.coursesNum} courses</p>
                                 <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
@@ -71,7 +99,9 @@ function CatCard() {
                     </div>
                 ))}
             </div>
+            <EditModal isOpen={isEditOpen} onClose={()=>setIsEditOpen(false)} category={selectedCategory} />
         </div>
+        
     )
 }
 
