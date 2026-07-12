@@ -1,8 +1,7 @@
 import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Eye, Edit } from "lucide-react";
 import EditModal from "../../../../components/models/Category/EditModal";
 import { useState } from "react";
-import EditModel from "../../../../components/models/Student/EditModel";
-import Categories from "./Categories";
+
 
 export interface CategoryCard {
     id: string;
