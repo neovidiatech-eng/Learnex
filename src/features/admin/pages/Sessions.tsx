@@ -8,6 +8,7 @@ import type { Teacher } from "./Teachers";
 import AddSessionodal from "../../../components/models/Session/AddSessionodal";
 import ViewSessionModal from "../../../components/models/Session/ViewSessionModal";
 import { useNavigate } from "react-router-dom";
+import DeleteModal from "../../../components/models/DeleteModal";
 
 type Sessions = {
     id: string;
@@ -60,8 +61,8 @@ function Sessions() {
     const [currentTab, setCurrentTab] = useState("Today");
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-    const [editingSession, setEditingSession] = useState<Sessions | undefined>(undefined);
-    const [viewingSession, setViewingSession] = useState<Sessions | undefined>(undefined);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedSession, setSelectedSession] = useState<Sessions | undefined>(undefined);
     const navigate = useNavigate()
 
     const columns: any[] = useMemo(() => [
@@ -100,7 +101,7 @@ function Sessions() {
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
                     <button 
                     onClick={() => {
-                        setViewingSession(info.row.original);
+                        setSelectedSession(info.row.original);
                         setIsViewModalOpen(true);
                     }}
                     className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
@@ -108,13 +109,18 @@ function Sessions() {
                     </button>
                     <button 
                     onClick={() => {
-                        setEditingSession(info.row.original);
+                        setSelectedSession(info.row.original);
                         setIsAddModalOpen(true);
                     }}
                     className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Edit">
                         <EditIcon className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Delete">
+                    <button
+                    onClick={() => {
+                        setSelectedSession(info.row.original);
+                        setIsDeleteModalOpen(true);
+                    }}
+                    className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Delete">
                         <Trash className='w-4 h-4' />
                     </button>
                 </div>
@@ -131,7 +137,7 @@ function Sessions() {
                 </div>
                 <div className="flex flex-col gap-4">
                     <div className="flex bg-slate-100/80 p-1.5 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar items-center justify-center">
-                        <div onClick={() => { setEditingSession(undefined); setIsAddModalOpen(true); }}>
+                        <div onClick={() => { setSelectedSession(undefined); setIsAddModalOpen(true); }}>
                             <AddButton>Add Session</AddButton>
                         </div>
                     </div>
@@ -194,14 +200,20 @@ function Sessions() {
             
             <AddSessionodal 
                 isOpen={isAddModalOpen} 
-                onClose={() => { setIsAddModalOpen(false); setEditingSession(undefined); }} 
-                sessionToEdit={editingSession}
+                onClose={() => { setIsAddModalOpen(false); setSelectedSession(undefined); }} 
+                sessionToEdit={selectedSession}
             />
 
             <ViewSessionModal
                 isOpen={isViewModalOpen}
-                onClose={() => { setIsViewModalOpen(false); setViewingSession(undefined); }}
-                sessionData={viewingSession}
+                onClose={() => { setIsViewModalOpen(false); setSelectedSession(undefined); }}
+                sessionData={selectedSession}
+            />
+
+            <DeleteModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => { setIsDeleteModalOpen(false); setSelectedSession(undefined); }}
+                name={selectedSession?.title || ''}
             />
         </div>
     )

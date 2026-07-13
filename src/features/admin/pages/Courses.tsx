@@ -75,6 +75,8 @@ const mockCourses: Course[] = [
 
 export default function Courses() {
   const navigate = useNavigate();
+
+
   const handleAddCourse = () => {
     navigate('/courses/addcourse');
   }

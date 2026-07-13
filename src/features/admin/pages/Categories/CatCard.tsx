@@ -1,6 +1,7 @@
-import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Eye, Edit } from "lucide-react";
+import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Eye, Edit, Trash } from "lucide-react";
 import EditModal from "../../../../components/models/Category/EditModal";
 import { useState } from "react";
+import DeleteModal from "../../../../components/models/DeleteModal";
 
 
 export interface CategoryCard {
@@ -64,7 +65,10 @@ const data: CategoryCard[] = [
 
 function CatCard() {
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<CategoryCard | null>(null);
+
+
 
     return (
         <div className="p-1">
@@ -87,6 +91,14 @@ function CatCard() {
                                     }}>
                                         <Edit className="w-4 h-4 text-gray-500 hover:text-blue-600 cursor-pointer" />
                                     </button>
+                                    <button
+                                        onClick={() => {
+                                            setIsDeleteOpen(true);
+                                            setSelectedCategory(item);
+                                        }}
+                                    >
+                                        <Trash className="w-4 h-4  text-gray-500 hover:text-red-600 cursor-pointer" />
+                                    </button>
                                 </div>
                             </div>
                             <div className="flex flex-row gap-3 items-center">
@@ -98,6 +110,7 @@ function CatCard() {
                     </div>
                 ))}
             </div>
+            <DeleteModal isOpen={isDeleteOpen} onClose={()=>{setIsDeleteOpen(false)}} name={selectedCategory?.title || ""} />
             <EditModal isOpen={isEditOpen} onClose={()=>setIsEditOpen(false)} category={selectedCategory} />
         </div>
         

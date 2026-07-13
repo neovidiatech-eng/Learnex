@@ -6,6 +6,7 @@ import AddButton from '../../../components/ui/AddButton'
 import StudentModel from '../../../components/models/Student/AddModel'
 import ViewModel from '../../../components/models/Student/ViewModel'
 import EditModel from '../../../components/models/Student/EditModel'
+import DeleteModal from '../../../components/models/DeleteModal'
 
 export type Student = {
   id: string
@@ -58,6 +59,7 @@ export default function Students() {
   const [isViewModelOpen, setIsViewModelOpen] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
+  const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false) 
 
   const columns: any = useMemo(() => [
     columnHelper.accessor('name', {
@@ -141,7 +143,12 @@ export default function Students() {
             <Edit className='w-4 h-4 hover:cursor-pointer' />
           </button>
           <button className="hover:text-red-500 transition-colors" aria-label="Delete">
-            <Trash className='w-4 h-4 hover:cursor-pointer' />
+            <Trash className='w-4 h-4 hover:cursor-pointer'
+            onClick={() => {
+              setIsDeleteModelOpen(true);
+              setSelectedStudent(info.row.original);
+            }}
+            />
           </button>
         </div>
       ),
@@ -198,6 +205,7 @@ export default function Students() {
       </div>
 
       <StudentModel isOpen={isAddModelOpen} onClose={() => setIsAddModelOpen(false)} />
+      <DeleteModal isOpen={isDeleteModelOpen} onClose={() => setIsDeleteModelOpen(false)} name={selectedStudent?.name || ''} />
       <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} student={selectedStudent} />
       <EditModel isOpen={isEditModelOpen} onClose={() => setIsEditModelOpen(false)} student={selectedStudent} />
     </div>
