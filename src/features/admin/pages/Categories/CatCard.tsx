@@ -1,7 +1,8 @@
 import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Edit, Trash } from "lucide-react";
 import EditModal from "../../../../components/models/Category/EditModal";
-import { useState } from "react";
 import ViewModal from "../../../../components/models/Category/ViewModal";
+import DeleteModal from "../../../../components/models/DeleteModal";
+import { useState } from "react";
 
 
 export interface CategoryCard {
@@ -71,8 +72,10 @@ const data: CategoryCard[] = [
 
 function CatCard() {
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<CategoryCard | null>(null);
-    const [isViewOpen, setIsViewOpen] = useState(false)
+
     return (
         <div className="p-1">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -104,6 +107,8 @@ function CatCard() {
                                         className="text-gray-500 hover:text-red-600 transition-colors cursor-pointer p-1"
                                         onClick={(e) => {
                                             e.stopPropagation();
+                                            setSelectedCategory(item);
+                                            setIsDeleteOpen(true);
                                         }}
                                     >
                                         <Trash className="w-4 h-4" />
@@ -119,8 +124,9 @@ function CatCard() {
                     </div>
                 ))}
             </div>
-            <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} category={selectedCategory} />
-            <ViewModal isOpen={isViewOpen} onClose={() => { setIsViewOpen(false) }} category={selectedCategory} />
+            <EditModal isOpen={isEditOpen} onClose={()=>setIsEditOpen(false)} category={selectedCategory} />
+            <ViewModal isOpen={isViewOpen} onClose={()=>setIsViewOpen(false)} category={selectedCategory} />
+            <DeleteModal isOpen={isDeleteOpen} onClose={()=>setIsDeleteOpen(false)} name={selectedCategory?.title || ''} />
         </div>
 
     )

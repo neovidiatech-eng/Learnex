@@ -3,6 +3,8 @@ import TransicationStats from "./components/TransicationStats";
 import { Table } from "../../../../components/ui/Table";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Select, DatePicker } from 'antd';
+import { useState, useMemo } from "react";
+import ViewTransicationModal from "../../../../components/models/ViewTransicationModal";
 
 const currencies = [
     { code: "EGP", symbol: "LE", name: "Egyptian Pound" },
@@ -11,7 +13,7 @@ const currencies = [
     { code: "GBP", symbol: "£", name: "British Pound" },
 ];
 
-type TransactionData = {
+export type TransactionData = {
   type: string;
   description: string;
   amount: string;
@@ -87,57 +89,66 @@ const mockData: TransactionData[] = [
 
 const columnHelper = createColumnHelper<TransactionData>();
 
-const columns: any = [
-  columnHelper.accessor("type", {
-    header: "Type",
-    cell: (info) => (
-      <span className={`text-[13px] font-medium ${info.row.original.typeColor || 'text-gray-700'}`}>
-        {info.getValue()}
-      </span>
-    )
-  }),
-  columnHelper.accessor("description", {
-    header: "Description",
-    cell: (info) => (
-      <span className="text-[13px] text-gray-700 font-medium">{info.getValue()}</span>
-    )
-  }),
-  columnHelper.accessor("amount", {
-    header: "Amount",
-    cell: (info) => (
-      <span className={`text-[13px] font-bold ${info.row.original.amountColor || 'text-gray-700'}`}>
-        {info.getValue()} <span className="text-[10px] font-medium text-gray-400">{info.row.original.currency}</span>
-      </span>
-    )
-  }),
-  columnHelper.accessor("date", {
-    header: "Date",
-    cell: (info) => (
-      <span className="text-[13px] text-gray-700 font-medium">{info.getValue()}</span>
-    )
-  }),
-  columnHelper.accessor("status", {
-    header: "Status",
-    cell: (info) => (
-      <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
-        {info.getValue()}
-      </span>
-    )
-  }),
-  columnHelper.display({
-    id: 'actions',
-    header: 'Actions',
-    cell: () => (
-      <div className="flex items-center gap-3 text-gray-400">
-        <button className="hover:text-[#163f5f] transition-colors" aria-label="View">
-          <EyeIcon className='w-4 h-4' />
-        </button>
-      </div>
-    ),
-  }),
-];
-
 export default function Transaction() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selected , setSelected] =useState<TransactionData | null>(null)
+
+  const handleViewTransaction = (transaction : TransactionData) =>{
+    setSelected(transaction)
+    setIsOpen(true)
+  }
+
+  const columns: any = useMemo(() => [
+    columnHelper.accessor("type", {
+      header: "Type",
+      cell: (info) => (
+        <span className={`text-[13px] font-medium ${info.row.original.typeColor || 'text-gray-700'}`}>
+          {info.getValue()}
+        </span>
+      )
+    }),
+    columnHelper.accessor("description", {
+      header: "Description",
+      cell: (info) => (
+        <span className="text-[13px] text-gray-700 font-medium">{info.getValue()}</span>
+      )
+    }),
+    columnHelper.accessor("amount", {
+      header: "Amount",
+      cell: (info) => (
+        <span className={`text-[13px] font-bold ${info.row.original.amountColor || 'text-gray-700'}`}>
+          {info.getValue()} <span className="text-[10px] font-medium text-gray-400">{info.row.original.currency}</span>
+        </span>
+      )
+    }),
+    columnHelper.accessor("date", {
+      header: "Date",
+      cell: (info) => (
+        <span className="text-[13px] text-gray-700 font-medium">{info.getValue()}</span>
+      )
+    }),
+    columnHelper.accessor("status", {
+      header: "Status",
+      cell: (info) => (
+        <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+          {info.getValue()}
+        </span>
+      )
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: 'Actions',
+      cell: (info) => (
+        <div className="flex items-center gap-3 text-gray-400">
+          <button className="hover:text-[#163f5f] transition-colors" aria-label="View" 
+            onClick={() => handleViewTransaction(info.row.original)}
+          >
+            <EyeIcon className='w-4 h-4' />
+          </button>
+        </div>
+      ),
+    }),
+  ], []);
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Header */}
@@ -224,7 +235,7 @@ export default function Transaction() {
           className="border-none shadow-none rounded-none"
         />
       </div>
-
+      <ViewTransicationModal isOpen={isOpen} onClose={() => setIsOpen(false)} transaction={selected} />
     </div>
   )
 }

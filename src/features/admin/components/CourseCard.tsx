@@ -1,5 +1,7 @@
 import { BookOpen, Edit2, Eye, Trash, User, Users } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import DeleteModal from "../../../components/models/DeleteModal";
 
 export type Course = {
     id: string;
@@ -14,7 +16,14 @@ export type Course = {
 }
 
 export default function CourseCard({ course }: { course: Course }) {
+    const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
+
+  const handleDeleteCourse = () => {
+    setIsDeleteModelOpen(true);
+  }
+
   const navigate = useNavigate()
+  
   return (
     <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)]  transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
       
@@ -84,12 +93,13 @@ export default function CourseCard({ course }: { course: Course }) {
           >
             <Edit2 className="w-4 h-4" />
           </button>
-          <button className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors" aria-label="Delete course">
+          <button className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors" aria-label="Delete course" onClick={handleDeleteCourse}>
+            
             <Trash className="w-4 h-4" />
           </button>
         </div>
       </div>
-
+      <DeleteModal isOpen={isDeleteModelOpen} onClose={() => setIsDeleteModelOpen(false)} name={course.name} />
     </div>
   )
 }

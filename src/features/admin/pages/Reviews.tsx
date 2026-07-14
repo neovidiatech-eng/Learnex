@@ -3,6 +3,7 @@ import { Search, Star, EyeIcon,Trash } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
 import { useState, useMemo } from "react";
 import ViewReviewModal from "../../../components/models/Reviews/ViewReviewModal";
+import DeleteModal from "../../../components/models/DeleteModal";
 
 
 
@@ -40,9 +41,16 @@ const columnHelper = createColumnHelper<Review>();
 
 export default function Reviews() {
     const [view, setView] = useState(false);
+    const [selected , setSelected] = useState<Review | null>(null);
+    const [deleteModal,setDeleteModal] = useState(false);
 
     const handleViewClick = () => {
         setView(true);
+    };
+
+    const handleDeleteClick = (review: Review) => {
+        setSelected(review);
+        setDeleteModal(true);
     };
 
     const columns: any[] = useMemo(() => [
@@ -111,12 +119,12 @@ export default function Reviews() {
         columnHelper.display({
             id: 'actions',
             header: 'ACTIONS',
-            cell: () => (
+            cell: (info) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
                     <button onClick={handleViewClick} className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
                         <EyeIcon className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-red-500 transition-colors hover:cursor-pointer" aria-label="Delete">
+                    <button onClick={() => handleDeleteClick(info.row.original)} className="hover:text-red-500 transition-colors hover:cursor-pointer" aria-label="Delete">
                         <Trash className='w-4 h-4' />
                     </button>
                 </div>
@@ -159,6 +167,7 @@ export default function Reviews() {
                     </div>
                 </div>
             )}
+            <DeleteModal isOpen={deleteModal} onClose={() => setDeleteModal(false)}  name={selected?.name || ''} />
         </div>
     )
 }

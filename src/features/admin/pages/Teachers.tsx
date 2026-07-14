@@ -6,6 +6,7 @@ import AddButton from '../../../components/ui/AddButton'
 import TeacherModel from '../../../components/models/Teacher/AddModel'
 import ViewModel from '../../../components/models/Teacher/ViewModel'
 import EditModel from '../../../components/models/Teacher/EditModel'
+import DeleteModal from '../../../components/models/DeleteModal'
 
 export type Teacher = {
   id: string
@@ -49,6 +50,7 @@ const columnHelper = createColumnHelper<Teacher>()
 
 const ActionMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
+  
 
   return (
     <div className="relative">
@@ -89,6 +91,7 @@ export default function Teachers() {
   const [isViewModelOpen, setIsViewModelOpen] = useState(false)
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null)
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
+  const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false)
 
 
   const columns: any = [
@@ -162,7 +165,12 @@ export default function Teachers() {
           >
             <Edit className='w-4 h-4 hover:cursor-pointer' />
           </button>
-          <button className="hover:text-red-500 transition-colors" aria-label="Delete">
+          <button className="hover:text-red-500 transition-colors" aria-label="Delete"
+            onClick={() => {
+              setIsDeleteModelOpen(true)
+              setSelectedTeacher(info.row.original)
+            }}
+          >
             <Trash className='w-4 h-4 hover:cursor-pointer' />
           </button>
           <ActionMenu />
@@ -220,6 +228,7 @@ export default function Teachers() {
         <Table data={data} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
       </div>
       <TeacherModel isOpen={isModelOpen} onClose={() => { setIsModelOpen(false) }} />
+      <DeleteModal isOpen={isDeleteModelOpen} onClose={() => { setIsDeleteModelOpen(false) }} name={selectedTeacher?.name || ''} />
       <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} teacher={selectedTeacher} />
       <EditModel isOpen={isEditModelOpen} onClose={() => { setIsEditModelOpen(false) }} teacher={selectedTeacher} />
     </div>
