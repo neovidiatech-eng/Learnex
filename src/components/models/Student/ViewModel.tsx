@@ -1,4 +1,4 @@
-import { X, MapPin, BookOpen, Activity, Clock } from 'lucide-react';
+import { X, MapPin, BookOpen, Activity, Clock, User } from 'lucide-react';
 import type { Student } from '../../../features/admin/pages/Students';
 
 interface ViewModelProps {
@@ -23,26 +23,35 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
         <div className="fixed inset-0 z-50 flex items-center justify-center ">
             {/* Backdrop */}
             <div
-                className="fixed inset-0 bg-[#0f293e]/60 backdrop-blur-sm transition-opacity"
+                className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
                 onClick={onClose}
             >
             </div>
 
             {/* Model Content */}
-            <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 p-6 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
-                <div className="flex items-center justify-between mb-6 shrink-0">
-                    <h2 className="text-xl font-bold text-[#163f5f]">Student Details</h2>
+            <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-[#163f5f]/10 flex items-center justify-center text-[#163f5f]">
+                            <User className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h2 className="text-[16px] font-bold text-slate-900">Student Details</h2>
+                            <p className="text-[13px] font-medium text-slate-500">View student information below.</p>
+                        </div>
+                    </div>
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="text-gray-400 hover:text-red-500 transition-colors p-1 rounded-lg hover:bg-red-50 cursor-pointer"
+                        className="text-slate-400 hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="flex flex-col flex-1 min-h-0">
+                <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         
                         {/* Top Profile Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
@@ -148,11 +157,11 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
                     </div>
 
                     {/* Fixed Footer Buttons */}
-                    <div className="flex items-center justify-end gap-3 mt-4 pt-4 border-t border-gray-100 shrink-0">
+                    <div className="p-4 border-t border-slate-100 flex justify-end gap-3 bg-white mt-auto shrink-0">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 text-sm font-medium text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-lg transition-colors cursor-pointer shadow-sm"
+                            className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
                             Close
                         </button>

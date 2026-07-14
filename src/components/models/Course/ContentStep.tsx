@@ -16,7 +16,7 @@ export default function ContentStep() {
           <p className="text-sm text-[#163f5f] font-medium">Upload thumbnail</p>
           <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
           <p className="text-xs text-gray-400">PNG, JPG - 1280x720 recommended</p>
-          <button type="button" className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none">Browse Files</button>
+          <button type="button" className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer">Browse Files</button>
         </div>
       </div>
 
@@ -28,7 +28,7 @@ export default function ContentStep() {
           <p className="text-sm text-[#163f5f] font-medium">Upload intro video</p>
           <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
           <p className="text-xs text-gray-400">MP4, MOV up to 500MB</p>
-          <button type="button" className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none">Browse Files</button>
+          <button type="button" className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer">Browse Files</button>
         </div>
       </div>
 

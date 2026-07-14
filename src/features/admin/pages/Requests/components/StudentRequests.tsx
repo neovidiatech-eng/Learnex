@@ -1,8 +1,10 @@
-import { CheckCircle, Clock, File, XCircle, Search, ChevronDown, EyeIcon, Check, X, UserPlus } from "lucide-react"
+import { CheckCircle, Clock, File, XCircle, Search, ChevronDown, EyeIcon, Check, X } from "lucide-react"
 import type { RequestCardProps } from "../../../components/RequestCard"
 import RequestCard from "../../../components/RequestCard"
 import { createColumnHelper } from "@tanstack/react-table";
 import { Table } from "../../../../../components/ui/Table";
+import { useState } from "react";
+import ViewModal from "../../../../../components/models/Requests/ViewModal";
 
 const studentRequests: RequestCardProps[] = [
     {
@@ -80,79 +82,89 @@ const getPriorityColor = (priority: string) => {
 
 const columnHelper = createColumnHelper<Request>();
 
-const columns: any[] = [
-    columnHelper.accessor('id', {
-        header: 'REQUEST ID',
-        cell: (info) => (
-            <span className="text-[#163f5f] font-medium text-[13px]">{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('student', {
-        header: 'STUDENT',
-        cell: (info) => (
-            <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
-                    {getInitials(info.getValue())}
-                </div>
-                <span className="font-medium text-xs text-[#1a1a2e]">{info.getValue()}</span>
-            </div>
-        )
-    }),
-    columnHelper.accessor('type', {
-        header: 'TYPE',
-        cell: (info) => (
-            <span className="text-[#4a6680] text-xs" >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('priority', {
-        header: 'PRIORITY',
-        cell: (info) => (
-            <span className={`px-2 py-1 rounded-md text-xs font-medium ${getPriorityColor(info.getValue())}`} >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('status', {
-        header: "STATUS",
-        cell: (info) => (
-            <span className={`px-2 py-1 rounded-md text-xs font-medium ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('created', {
-        header: "CREATED",
-        cell: (info) => (
-            <span className="text-[#4a6680]">{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('assignedTo', {
-        header: "ASSIGNED TO",
-        cell: (info) => (
-            <span className="text-[#4a6680]">{info.getValue()}</span>
-        )
-    }),
-    columnHelper.display({
-        id: 'actions',
-        header: 'ACTIONS',
-        cell: () => (
-            <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
-                    <EyeIcon className='w-4 h-4' />
-                </button>
-                <button className="hover:text-[#1aa06d] transition-colors hover:cursor-pointer" aria-label="Approve">
-                    <Check className='w-4 h-4' />
-                </button>
-                <button className="hover:text-[#e53935] transition-colors hover:cursor-pointer" aria-label="Reject">
-                    <X className='w-4 h-4' />
-                </button>
-                <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Assign">
-                    <UserPlus className='w-4 h-4' />
-                </button>
-            </div>
-        )
-    })
-]
+
 
 export default function StudentRequests() {
+
+
+    const [isViewOpen, setIsViewOpen] = useState(false);
+    const [selectedRequest, setSelectedRequest] = useState<Request | null>(null);
+
+    const columns: any[] = [
+        columnHelper.accessor('id', {
+            header: 'REQUEST ID',
+            cell: (info) => (
+                <span className="text-[#163f5f] font-medium text-[13px]">{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('student', {
+            header: 'STUDENT',
+            cell: (info) => (
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+                        {getInitials(info.getValue())}
+                    </div>
+                    <span className="font-medium text-xs text-[#1a1a2e]">{info.getValue()}</span>
+                </div>
+            )
+        }),
+        columnHelper.accessor('type', {
+            header: 'TYPE',
+            cell: (info) => (
+                <span className="text-[#4a6680] text-xs" >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('priority', {
+            header: 'PRIORITY',
+            cell: (info) => (
+                <span className={`px-2 py-1 rounded-md text-xs font-medium ${getPriorityColor(info.getValue())}`} >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('status', {
+            header: "STATUS",
+            cell: (info) => (
+                <span className={`px-2 py-1 rounded-md text-xs font-medium ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('created', {
+            header: "CREATED",
+            cell: (info) => (
+                <span className="text-[#4a6680]">{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('assignedTo', {
+            header: "ASSIGNED TO",
+            cell: (info) => (
+                <span className="text-[#4a6680]">{info.getValue()}</span>
+            )
+        }),
+        columnHelper.display({
+            id: 'actions',
+            header: 'ACTIONS',
+            cell: (request) => (
+                <div className="flex items-center gap-3 text-[#b0c0d0]">
+                    <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View"
+                        onClick={() => {
+                            setIsViewOpen(true);
+                            setSelectedRequest(request.row.original)
+                        }}
+                    >
+                        <EyeIcon className='w-4 h-4' />
+                    </button>
+                    <button className="hover:text-[#1aa06d] transition-colors hover:cursor-pointer" aria-label="Approve">
+                        <Check className='w-4 h-4' />
+                    </button>
+                    <button className="hover:text-[#e53935] transition-colors hover:cursor-pointer" aria-label="Reject">
+                        <X className='w-4 h-4' />
+                    </button>
+
+                </div>
+            )
+        })
+    ]
+
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 ">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 w-full">
                 {studentRequests.map((request, index) => (
                     <RequestCard key={index} {...request} />
@@ -196,7 +208,9 @@ export default function StudentRequests() {
 
                 {/* Table */}
                 <Table data={mockData} columns={columns} pagination={true} pageSize={6} />
+                {/*View Modal*/ }
+                <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} requestedData={selectedRequest} />
             </div>
         </div>
-    )
+    )   
 }

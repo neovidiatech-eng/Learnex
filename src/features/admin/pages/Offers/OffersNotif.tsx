@@ -3,6 +3,7 @@ import Offers from "./components/Offers";
 import { mockData } from "./components/Offers";
 import AddButton from "../../../../components/ui/AddButton";
 import Notifications from "./components/Notifications";
+import AddModal from "../../../../components/models/Offers/AddModal"
 
 
 
@@ -13,6 +14,7 @@ const Tabs = ["Offers", "Notifications"]
 
 function OffersNotif() {
     const [activeTab, setActiveTab] = useState("Offers")
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
     return (
         <div className="mt-6">
@@ -21,11 +23,15 @@ function OffersNotif() {
                     <h1 className='text-[#163f5f] text-2xl font-bold m-0'>Offers & Notifications</h1>
                     <p className='text-[#8b9ab0] text-sm font-medium m-0'>{mockData.length} Offers & Notifications found</p>
                 </div>
-                <div className='flex items-end'>
+                <button className='flex items-end'
+                    onClick={() => {
+                        setIsAddModalOpen(true);
+                    }}
+                >
                     <AddButton>
                         {activeTab === "Offers" ? "Add Offer" : "Add Notification"}
                     </AddButton>
-                </div>
+                </button>
             </div>
             <div className="flex border-b border-gray-200 mb-3 ml-3">
                 {Tabs.map((tab) => (
@@ -40,6 +46,11 @@ function OffersNotif() {
             </div>
             {activeTab === "Offers" && <Offers />}
             {activeTab === "Notifications" && <Notifications />}
+
+            <AddModal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+            />
 
 
         </div>

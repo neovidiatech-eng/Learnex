@@ -3,6 +3,8 @@ import { Table } from "../../../../../components/ui/Table";
 import type { RequestCardProps } from "../../../components/RequestCard"
 import { createColumnHelper } from "@tanstack/react-table";
 import RequestCard from "../../../components/RequestCard";
+import { useState } from "react";
+import ViewModal from "../../../../../components/models/Requests/ViewModal";
 
 const withdrawalRequests: RequestCardProps[] = [
     {
@@ -39,18 +41,18 @@ type WithdrawalRequest = {
     method: string;
     account: string;
     date: string;
+    description: string;
     status: 'Pending' | 'Approved' | 'Rejected';
 }
 
 const mockData: WithdrawalRequest[] = [
-    { id: "1", teacher: "Dr. Emily Carter", amount: "$1,850", method: "Bank Transfer", account: "", date: "Apr 10, 2024", status: "Pending" },
-    { id: "2", teacher: "Prof. Marcus Lee", amount: "$920", method: "PayPal", account: "", date: "Apr 9, 2024", status: "Approved" },
-    { id: "3", teacher: "Dr. Sophia Patel", amount: "$2,340", method: "Bank Transfer", account: "", date: "Apr 8, 2024", status: "Approved" },
-    { id: "4", teacher: "Prof. James Turner", amount: "$560", method: "Stripe", account: "", date: "Apr 7, 2024", status: "Rejected" },
-    { id: "5", teacher: "Dr. Amelia Scott", amount: "$3,200", method: "Bank Transfer", account: "", date: "Apr 6, 2024", status: "Approved" },
-    { id: "6", teacher: "Prof. David Kim", amount: "$780", method: "PayPal", account: "", date: "Apr 5, 2024", status: "Pending" },
-    { id: "7", teacher: "Prof. David Kim", amount: "$780", method: "PayPal", account: "", date: "Apr 5, 2024", status: "Pending" },
-
+    { id: "REQ-0001", teacher: "Dr. Emily Carter", amount: "$1,850", method: "Bank Transfer", account: "xxxx-xxxx-1234", date: "Apr 10, 2024", status: "Pending", description: "-" },
+    { id: "REQ-0002", teacher: "Prof. Marcus Lee", amount: "$920", method: "PayPal", account: "marcus@paypal.com", date: "Apr 9, 2024", status: "Approved", description: "-" },
+    { id: "REQ-0003", teacher: "Dr. Sophia Patel", amount: "$2,340", method: "Bank Transfer", account: "xxxx-xxxx-5678", date: "Apr 8, 2024", status: "Approved", description: "-" },
+    { id: "REQ-0004", teacher: "Prof. James Turner", amount: "$560", method: "Stripe", account: "acct_1Hxyz", date: "Apr 7, 2024", status: "Rejected", description: "-" },
+    { id: "REQ-0005", teacher: "Dr. Amelia Scott", amount: "$3,200", method: "Bank Transfer", account: "xxxx-xxxx-9012", date: "Apr 6, 2024", status: "Approved", description: "-" },
+    { id: "REQ-0006", teacher: "Prof. David Kim", amount: "$780", method: "PayPal", account: "david@paypal.com", date: "Apr 5, 2024", status: "Pending", description: "-" },
+    { id: "REQ-0007", teacher: "Prof. David Kim", amount: "$780", method: "PayPal", account: "david@paypal.com", date: "Apr 5, 2024", status: "Pending", description: "-" },
 ]
 
 const getInitials = (name: string) => {
@@ -68,68 +70,88 @@ const getStatusColor = (status: string) => {
 
 const columnHelper = createColumnHelper<WithdrawalRequest>();
 
-const columns: any[] = [
-    columnHelper.accessor('teacher', {
-        header: 'TEACHER',
-        cell: (info) => (
-            <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
-                    {getInitials(info.getValue())}
-                </div>
-                <span className="text-[13px] font-medium text-[#1a1a2e]">{info.getValue()}</span>
-            </div>
-        )
-    }),
-    columnHelper.accessor('amount', {
-        header: 'AMOUNT',
-        cell: (info) => (
-            <span className="text-[#1a1a2e] font-semibold text-[13px]">{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('method', {
-        header: 'METHOD',
-        cell: (info) => (
-            <span className="text-[#4a6680] text-[13px]" >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('account', {
-        header: 'WALLET / ACCOUNT',
-        cell: (info) => (
-            <span className="text-[#4a6680] text-[13px]" >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('date', {
-        header: "REQUEST DATE",
-        cell: (info) => (
-            <span className="text-[#4a6680] text-[13px]">{info.getValue()}</span>
-        )
-    }),
-    columnHelper.accessor('status', {
-        header: "STATUS",
-        cell: (info) => (
-            <span className={`px-3 py-1.5 rounded-full text-[11px] font-medium ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
-        )
-    }),
-    columnHelper.display({
-        id: 'actions',
-        header: 'ACTIONS',
-        cell: () => (
-            <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
-                    <EyeIcon className='w-4 h-4' />
-                </button>
-                <button className="hover:text-[#1aa06d] transition-colors hover:cursor-pointer" aria-label="Approve">
-                    <Check className='w-4 h-4' />
-                </button>
-                <button className="hover:text-[#e53935] transition-colors hover:cursor-pointer" aria-label="Reject">
-                    <X className='w-4 h-4' />
-                </button>
-            </div>
-        )
-    })
-];
 
 export default function WithdrawRequests() {
+
+    const [isViewOpen, setIsViewOpen] = useState(false)
+    const [selectedData, setSelectedData] = useState<WithdrawalRequest | null>(null)
+
+    const columns: any[] = [
+        columnHelper.accessor('id', {
+            header: 'Request ID',
+            cell: (info) => (
+                <div className="flex items-center gap-3">
+                    <span className="text-[13px] font-medium text-[#1a1a2e]">{info.getValue()}</span>
+                </div>
+            )
+        }),
+
+        columnHelper.accessor('teacher', {
+            header: 'TEACHER',
+            cell: (info) => (
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+                        {getInitials(info.getValue())}
+                    </div>
+                    <span className="text-[13px] font-medium text-[#1a1a2e]">{info.getValue()}</span>
+                </div>
+            )
+        }),
+        columnHelper.accessor('amount', {
+            header: 'AMOUNT',
+            cell: (info) => (
+                <span className="text-[#1a1a2e] font-semibold text-[13px]">{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('method', {
+            header: 'METHOD',
+            cell: (info) => (
+                <span className="text-[#4a6680] text-[13px]" >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('account', {
+            header: 'WALLET / ACCOUNT',
+            cell: (info) => (
+                <span className="text-[#4a6680] text-[13px]" >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('date', {
+            header: "REQUEST DATE",
+            cell: (info) => (
+                <span className="text-[#4a6680] text-[13px]">{info.getValue()}</span>
+            )
+        }),
+        columnHelper.accessor('status', {
+            header: "STATUS",
+            cell: (info) => (
+                <span className={`px-3 py-1.5 rounded-full text-[11px] font-medium ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
+            )
+        }),
+        columnHelper.display({
+            id: 'actions',
+            header: 'ACTIONS',
+            cell: (info) => (
+                <div className="flex items-center gap-3 text-[#b0c0d0]">
+                    <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View"
+                        onClick={() => {
+
+                            setIsViewOpen(true);
+                            setSelectedData(info.row.original)
+                        }}
+                    >
+                        <EyeIcon className='w-4 h-4' />
+                    </button>
+                    <button className="hover:text-[#1aa06d] transition-colors hover:cursor-pointer" aria-label="Approve">
+                        <Check className='w-4 h-4' />
+                    </button>
+                    <button className="hover:text-[#e53935] transition-colors hover:cursor-pointer" aria-label="Reject">
+                        <X className='w-4 h-4' />
+                    </button>
+                </div>
+            )
+        })
+    ];
+
     return (
         <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 w-full">
@@ -176,6 +198,8 @@ export default function WithdrawRequests() {
 
                 {/* Table */}
                 <Table data={mockData} columns={columns} pagination={true} pageSize={6} />
+                {/* View Modal */}
+                <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} requestedData={selectedData} />
             </div>
         </div>
     )

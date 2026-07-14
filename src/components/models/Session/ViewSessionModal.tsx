@@ -33,7 +33,7 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
             <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[11px] font-bold rounded-lg tracking-wider uppercase">
               {sessionData?.status || 'SCHEDULED'}
             </span>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100">
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -50,7 +50,7 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
         <div className="p-4 border-t border-slate-100 bg-white">
           <button 
             onClick={onClose} 
-            className="w-full py-3.5 bg-[#0f172a] hover:bg-slate-800 text-white text-[14px] font-bold rounded-xl transition-colors"
+            className="w-full py-3.5 bg-[#0f172a] hover:bg-slate-800 text-white text-[14px] font-bold rounded-xl transition-colors cursor-pointer"
           >
             Close
           </button>

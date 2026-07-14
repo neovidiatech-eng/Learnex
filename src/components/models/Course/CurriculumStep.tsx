@@ -45,7 +45,7 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
           </div>
         </div>
 
-        <button type="button" onClick={() => removeLesson(lessonIndex)} className="text-gray-400 hover:text-red-500 transition-colors p-1" title="Delete Lesson">
+        <button type="button" onClick={() => removeLesson(lessonIndex)} className="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer" title="Delete Lesson">
           <Trash2 size={16} />
         </button>
       </div>
@@ -96,10 +96,10 @@ function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; re
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => removeSection(sectionIndex)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Delete Section">
+          <button type="button" onClick={() => removeSection(sectionIndex)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors cursor-pointer" title="Delete Section">
             <Trash2 size={18} />
           </button>
-          <button type="button" onClick={() => setIsExpanded(!isExpanded)} className="p-1.5 text-gray-400 hover:text-[#163f5f] hover:bg-gray-200 rounded-md transition-colors">
+          <button type="button" onClick={() => setIsExpanded(!isExpanded)} className="p-1.5 text-gray-400 hover:text-[#163f5f] hover:bg-gray-200 rounded-md transition-colors cursor-pointer">
             {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </button>
         </div>
@@ -120,7 +120,7 @@ function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; re
           <button 
             type="button" 
             onClick={() => appendLesson({ title: "", duration: 0, type: "video" })}
-            className="flex items-center gap-1.5 text-sm font-semibold text-[#163f5f] hover:text-[#1a4d74] mt-2 px-2 py-1.5 rounded-md hover:bg-[#f0f4f8] transition-colors"
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#163f5f] hover:text-[#1a4d74] mt-2 px-2 py-1.5 rounded-md hover:bg-[#f0f4f8] transition-colors cursor-pointer"
           >
             <Plus size={16} />
             Add Lesson
@@ -148,7 +148,7 @@ export default function CurriculumStep() {
         <button 
           type="button"
           onClick={() => appendSection({ title: "", lessons: [{ title: "", duration: 0, type: "video" }] })}
-          className="flex items-center gap-2 bg-[#f0f4f8] text-[#163f5f] font-semibold px-4 py-2 rounded-lg hover:bg-[#e2e8f0] transition-colors text-sm"
+          className="flex items-center gap-2 bg-[#f0f4f8] text-[#163f5f] font-semibold px-4 py-2 rounded-lg hover:bg-[#e2e8f0] transition-colors text-sm cursor-pointer"
         >
           <Plus size={16} />
           New Section
@@ -167,7 +167,7 @@ export default function CurriculumStep() {
           <button 
             type="button"
             onClick={() => appendSection({ title: "", lessons: [{ title: "", duration: 0, type: "video" }] })}
-            className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm shadow-sm"
+            className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm shadow-sm cursor-pointer"
           >
             <Plus size={16} />
             Add Your First Section
