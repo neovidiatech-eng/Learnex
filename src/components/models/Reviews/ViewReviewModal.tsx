@@ -64,7 +64,7 @@ export default function ViewReviewModal({ onClose }: { onClose?: () => void }) {
             <div className="p-4 border-t border-slate-100 flex justify-end">
                 <button 
                     onClick={onClose}
-                    className="px-5 py-2 text-[13px] font-bold text-[#4a6680] hover:bg-slate-50 rounded-xl transition-colors"
+                    className="px-5 py-2 text-[13px] font-bold text-[#4a6680] hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
                 >
                     Close
                 </button>

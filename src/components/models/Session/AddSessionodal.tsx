@@ -130,7 +130,7 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
               <p className="text-[13px] font-medium text-slate-500">{isEditing ? "Update your session details." : "Configure and schedule sessions."}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -198,13 +198,13 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
         <div className="p-4 border-t border-slate-100 flex justify-end gap-3 bg-white mt-auto">
           <button 
             onClick={onClose}
-            className="px-6 py-2.5 text-[13px] font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200"
+            className="px-6 py-2.5 text-[13px] font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
           >
             Cancel
           </button>
           <button 
             onClick={handleSubmit(onSubmit)}
-            className="px-6 py-2.5 text-[13px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm"
+            className="px-6 py-2.5 text-[13px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm cursor-pointer"
           >
             {isEditing ? "Update Session" : "Schedule Session"}
           </button>

@@ -66,7 +66,7 @@ export function ViewSessionDetails({ sessionData }: ViewSessionDetailsProps) {
       <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 space-y-3">
         <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Meeting Link</p>
         <div className="flex items-center gap-4">
-          <button className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-[13px] font-bold hover:bg-indigo-700 transition-colors shrink-0">
+          <button className="flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-[13px] font-bold hover:bg-indigo-700 transition-colors shrink-0 cursor-pointer">
             <Video className="w-4 h-4" /> Join Session
           </button>
           <a href="#" className="text-[13px] text-slate-400 font-medium truncate hover:text-indigo-600 transition-colors">
