@@ -1,5 +1,7 @@
-import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Eye, Edit } from "lucide-react";
+import { ComputerIcon, ChartColumnBig, Palette, Globe, Microscope, type LucideIcon, Edit, Trash } from "lucide-react";
 import EditModal from "../../../../components/models/Category/EditModal";
+import ViewModal from "../../../../components/models/Category/ViewModal";
+import DeleteModal from "../../../../components/models/DeleteModal";
 import { useState } from "react";
 
 
@@ -71,6 +73,7 @@ const data: CategoryCard[] = [
 function CatCard() {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<CategoryCard | null>(null);
 
     return (
@@ -104,17 +107,11 @@ function CatCard() {
                                         className="text-gray-500 hover:text-red-600 transition-colors cursor-pointer p-1"
                                         onClick={(e) => {
                                             e.stopPropagation();
+                                            setSelectedCategory(item);
+                                            setIsDeleteOpen(true);
                                         }}
                                     >
                                         <Trash className="w-4 h-4" />
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setIsDeleteOpen(true);
-                                            setSelectedCategory(item);
-                                        }}
-                                    >
-                                        <Trash className="w-4 h-4  text-gray-500 hover:text-red-600 cursor-pointer" />
                                     </button>
                                 </div>
                             </div>
@@ -128,6 +125,8 @@ function CatCard() {
                 ))}
             </div>
             <EditModal isOpen={isEditOpen} onClose={()=>setIsEditOpen(false)} category={selectedCategory} />
+            <ViewModal isOpen={isViewOpen} onClose={()=>setIsViewOpen(false)} category={selectedCategory} />
+            <DeleteModal isOpen={isDeleteOpen} onClose={()=>setIsDeleteOpen(false)} name={selectedCategory?.title || ''} />
         </div>
 
     )
