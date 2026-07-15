@@ -60,7 +60,7 @@ export default function ViewModal({ isOpen, onClose, notification }: ViewModalPr
 
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
                         {/* Top Details Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
