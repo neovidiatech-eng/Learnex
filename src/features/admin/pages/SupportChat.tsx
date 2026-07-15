@@ -167,11 +167,11 @@ export default function SupportChat() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`pb-2 md:pb-3 text-[12px] md:text-[13px] font-bold transition-colors relative cursor-pointer whitespace-nowrap ${activeTab === tab ? "text-[#163f5f]" : "text-gray-400 hover:text-gray-600"}`}
+                className={`pb-2 md:pb-3 text-[12px] md:text-[13px] font-bold transition-colors relative cursor-pointer whitespace-nowrap ${activeTab === tab ? "text-active" : "text-gray-400 hover:text-gray-600"}`}
               >
                 {tab}
                 {activeTab === tab && (
-                  <div className="absolute bottom-0 left-0 w-full h-[3px] bg-[#163f5f] rounded-t-full" />
+                  <div className="absolute bottom-0 left-0 w-full h-[3px] bg-active rounded-t-full" />
                 )}
               </button>
             ))}

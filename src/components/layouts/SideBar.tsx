@@ -78,7 +78,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
     const navigate = useNavigate();
   return (
     <aside
-      className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col  transition-[transform,width] duration-280 ease-in-out z-40 
+      className={`fixed top-0 bottom-0 bg-linear-to-b from-primary from-75% to-primary/80 text-white border-r border-primary flex flex-col  transition-[transform,width] duration-280 ease-in-out z-40 
         w-70 ${collapsed ? 'lg:w-17' : 'lg:w-62.5'}
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 left-0`}
     >
@@ -133,7 +133,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
                       className={({ isActive }) =>
                         `flex items-center py-1.5 rounded-lg text-[13px] font-medium cursor-pointer transition-all duration-200 truncate ${collapsed ? 'justify-center px-0' : 'justify-start px-3 gap-3'
                         } ${isActive
-                          ? 'text-white bg-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.1)]'
+                          ? 'text-white bg-active opacity-80 ]'
                           : 'text-[#a5b4cb] hover:text-white hover:bg-white/10'
                         }`
                       }
@@ -154,7 +154,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
       <hr className="border-t border-white/10 mx-4 mb-2 mt-2" />
 
       {/* Footer user card */}
-      <div className={`mx-2 mb-2 p-1 hover:cursor-pointer rounded-xl border border-[#163f5f]/12 bg-[#163f5f]/6 flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'}`}>
+      <div className={`mx-2 mb-2 p-1 hover:cursor-pointer rounded-xl border border-primary/12 bg-primary/6 flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'}`}>
         <div className="w-8.5 h-8.5 rounded-[9px] flex items-center justify-center text-white text-xs font-bold shrink-0"
           style={{ background: 'linear-gradient(135deg,#163f5f 0%,#2a6b9e 100%)' }}>
           AD

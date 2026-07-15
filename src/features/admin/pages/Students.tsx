@@ -66,7 +66,7 @@ export default function Students() {
       header: 'STUDENT',
       cell: (info) => (
         <div className="flex items-center gap-3 min-w-32.5">
-          <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+          <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold ">
             {getInitials(info.getValue())}
           </div>
           <div className="flex flex-col leading-tight">
@@ -126,7 +126,7 @@ export default function Students() {
       header: 'ACTIONS',
       cell: (info) => (
         <div className="flex items-center gap-3 text-[#b0c0d0]">
-          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="View"
+          <button className="hover:text-primary transition-colors cursor-pointer" aria-label="View"
             onClick={() => {
               setIsViewModelOpen(true);
               setSelectedStudent(info.row.original);
@@ -134,7 +134,7 @@ export default function Students() {
           >
             <EyeIcon className='w-4 h-4 hover:cursor-pointer' />
           </button>
-          <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit"
+          <button className="hover:text-primary transition-colors" aria-label="Edit"
             onClick={() => {
               setIsEditModelOpen(true);
               setSelectedStudent(info.row.original);
@@ -160,29 +160,29 @@ export default function Students() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-bold text-[#163f5f] ">Students</h1>
+          <h1 className="page-title">Students</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} students found</p>
         </div>
         <AddButton onClick={() => setIsAddModelOpen(true)}>Add Student</AddButton>
       </div>
 
       {/* Main Card */}
-      <div className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
+      <div className="bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
 
         {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-primary/5 gap-4">
           <div className="relative w-full sm:max-w-100">
             <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3.5 top-1/2 -translate-y-1/2 ' />
             <input
               type="text"
               placeholder="Search students..."
-              className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
+              className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/20 focus:bg-white transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
-              <select className="h-9.5 bg-white border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
+              <select className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
                 <option>All Status</option>
                 <option>Active</option>
                 <option>Inactive</option>
@@ -193,7 +193,7 @@ export default function Students() {
               </svg>
             </div>
 
-            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
+            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
               <Download className='w-4 h-4' />
               Export
             </button>

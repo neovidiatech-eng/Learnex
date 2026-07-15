@@ -209,7 +209,7 @@ const columns: any[] = [
     header: "Actions",
     cell: () => (
       <div className="flex justify-center">
-        <button className="hover:text-[#163f5f] hover:cursor-pointer transition-colors" aria-label="View">
+        <button className="hover:text-primary hover:cursor-pointer transition-colors" aria-label="View">
           <EyeIcon className='w-4 h-4' />
         </button>
       </div>
@@ -226,7 +226,7 @@ function ActivityLogs() {
   return (
     <div className="p-4 md:p-1 w-full max-w-full ">
       <div className="flex flex-col justify-between items-start mb-4">
-        <h1 className="text-2xl font-bold text-[#163f5f] m-0">Activity Logs</h1>
+        <h1 className="page-title">Activity Logs</h1>
         <span className="text-sm text-gray-500 ">{filteredData.length} activities found</span>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 w-full">
@@ -241,8 +241,8 @@ function ActivityLogs() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`whitespace-nowrap text-xs font-semibold border rounded-full hover:cursor-pointer px-4 py-1.5 transition-all duration-200 ${activeTab === tab
-                  ? "bg-[#163f5f] text-white border-[#163f5f] shadow-md shadow-[#163f5f]/10"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-[#163f5f] hover:border-gray-300"
+                  ? "bg-active text-white border-active shadow-md shadow-active/10"
+                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-active hover:border-gray-300"
                 }`}
             >
               {tab}

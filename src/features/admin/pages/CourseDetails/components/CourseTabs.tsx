@@ -57,8 +57,8 @@ export default function CourseTabs() {
             onClick={() => setActiveTab(tab)}
             className={`pb-3 text-[14px] transition-colors whitespace-nowrap ${
               activeTab === tab
-                ? 'font-bold text-[#163f5f] border-b-2 border-[#163f5f]'
-                : 'font-medium text-[#8b9ab0] hover:text-[#163f5f] border-b-2 border-transparent'
+                ? 'font-bold text-active border-b-2 border-active'
+                : 'font-medium text-[#8b9ab0] hover:text-active border-b-2 border-transparent'
             }`}
           >
             {tab}

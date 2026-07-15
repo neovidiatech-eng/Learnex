@@ -110,10 +110,10 @@ const columns: any[] = [
         header: 'ACTIONS',
         cell: () => (
             <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <button className="hover:text-[#163f5f] transition-colors" aria-label="View">
+                <button className="hover:text-primary transition-colors" aria-label="View">
                     <EyeIcon className='w-4 h-4' />
                 </button>
-                <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
+                <button className="hover:text-primary transition-colors" aria-label="Edit">
                     <Edit className='w-4 h-4' />
                 </button>
                 <button className="hover:text-red-500 transition-colors" aria-label="Delete">
@@ -130,22 +130,22 @@ function Coupons() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-[24px] font-bold text-[#163f5f]">Coupons</h1>
+                    <h1 className="page-title">Coupons</h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockData.length} coupons found</p>
                 </div>
                 <AddButton>Add Coupon</AddButton>
             </div>
 
             {/* Table Container */}
-            <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] mt-2">
+            <div className="flex flex-col bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] mt-2">
                 {/* Toolbar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-[#163f5f]/10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
                         <Search className="w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             placeholder="Search coupons..."
-                            className="w-full h-10 bg-[#f8fafc] border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 focus:bg-white transition-colors"
+                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
                 </div>
