@@ -41,28 +41,28 @@ const columns: any[] = [
     columnHelper.accessor("name", {
         header: "Name",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
         )
     }),
 
     columnHelper.accessor("code", {
         header: "Code",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
         )
     }),
 
     columnHelper.accessor("discountType", {
         header: "Discount Type",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
         )
     }
     ),
     columnHelper.accessor("discountValue", {
         header: "Discount Value",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
         )
     }
     ),
@@ -80,28 +80,28 @@ const columns: any[] = [
     columnHelper.accessor("startingDay", {
         header: "Starting Day",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
         )
     }
     ),
     columnHelper.accessor("expirationDate", {
         header: "Expiration Date",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
         )
     }
     ),
     columnHelper.accessor("usageLimit", {
         header: "Usage Limit",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
         )
     }
     ),
     columnHelper.accessor("usedCount", {
         header: "Used Count",
         cell: (info) => (
-            <div>{info.getValue()}</div>
+            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
         )
     }
     ),
@@ -124,34 +124,35 @@ const columns: any[] = [
     }),
 ]
 
-
-
 function Coupons() {
-
-
     return (
-        <div className='flex flex-col gap-4'>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className='flex flex-col'>
-                    <h1 className='text-[#163f5f] text-2xl font-bold m-0'>Coupons</h1>
-                    <p className='text-[#8b9ab0] text-sm font-medium m-0'>{mockData.length} coupons found</p>
+        <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-[24px] font-bold text-[#163f5f]">Coupons</h1>
+                    <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockData.length} coupons found</p>
                 </div>
-                <div className='flex items-end'>
-                    <AddButton>Add Coupon</AddButton>
-                </div>
-            </div>
-            <div className='bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] '>
-                <div className="relative w-full sm:max-w-100 p-3">
-                    <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3.5 ml-2 top-1/2 -translate-y-1/2 ' />
-                    <input
-                        type="text"
-                        placeholder="Search Courses..."
-                        className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
-                    />
-                </div>
-                <Table data={mockData} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
+                <AddButton>Add Coupon</AddButton>
             </div>
 
+            {/* Table Container */}
+            <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] mt-2">
+                {/* Toolbar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-[#163f5f]/10">
+                    <div className="relative w-full sm:max-w-200">
+                        <Search className="w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                            type="text"
+                            placeholder="Search coupons..."
+                            className="w-full h-10 bg-[#f8fafc] border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 focus:bg-white transition-colors"
+                        />
+                    </div>
+                </div>
+                
+                {/* Table */}
+                <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
+            </div>
         </div>
     )
 }

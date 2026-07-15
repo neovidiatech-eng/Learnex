@@ -2,8 +2,6 @@ import { X, Globe, Edit, Folder, BookOpen, Users, AlignLeft, Palette } from 'luc
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type CategoryForm, CategoriesSchema } from "../../../lib/schema/CateogriesSchema";
-
-
 import type { CategoryCard } from '../../../features/admin/pages/Categories/CatCard';
 
 const THEMES = [
