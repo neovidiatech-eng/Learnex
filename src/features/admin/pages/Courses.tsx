@@ -85,7 +85,7 @@ export default function Courses() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-bold text-[#163f5f]">Courses</h1>
+          <h1 className="page-title">Courses</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockCourses.length} courses</p>
         </div>
         <AddButton onClick={handleAddCourse}>Add Course</AddButton>
@@ -98,13 +98,13 @@ export default function Courses() {
           <input
             type="text"
             placeholder="Search courses..."
-            className="w-full h-9.5 bg-white border border-[#163f5f]/15 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 transition-colors shadow-[0_2px_10px_rgba(22,63,95,0.02)]"
+            className="w-full h-9.5 bg-white border border-primary/15 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 transition-colors shadow-[0_2px_10px_rgba(22,63,95,0.02)]"
           />
         </div>
         
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="relative">
-            <select className="h-9.5 bg-white border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer shadow-[0_2px_10px_rgba(22,63,95,0.02)]">
+            <select className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer shadow-[0_2px_10px_rgba(22,63,95,0.02)]">
               <option>All Categories</option>
               <option>Technology</option>
               <option>Business</option>
@@ -116,7 +116,7 @@ export default function Courses() {
           </div>
 
           <div className="relative">
-            <select className="h-9.5 bg-white border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer shadow-[0_2px_10px_rgba(22,63,95,0.02)]">
+            <select className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer shadow-[0_2px_10px_rgba(22,63,95,0.02)]">
               <option>All Status</option>
               <option>Published</option>
               <option>Draft</option>

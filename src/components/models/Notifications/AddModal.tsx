@@ -15,7 +15,8 @@ export default function AddModal({ isOpen, onClose }: NotificationProps) {
     const {
         register,
         handleSubmit,
-        formState: { errors }
+        formState: { errors },
+        reset
 
 
     } = useForm<NotificationFormValues>({
@@ -29,8 +30,8 @@ export default function AddModal({ isOpen, onClose }: NotificationProps) {
 
     const onSubmit = (data: NotificationFormValues) => {
         console.log("Data is valid", data);
+        reset();
         onClose();
-
     }
 
     if (!isOpen) return null;
@@ -67,7 +68,7 @@ export default function AddModal({ isOpen, onClose }: NotificationProps) {
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-none">
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><ChartNoAxesGantt className="w-3.5 h-3.5" />

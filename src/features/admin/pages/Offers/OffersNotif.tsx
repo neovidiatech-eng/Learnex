@@ -18,7 +18,7 @@ function OffersNotif() {
         <div className="mt-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
                 <div className='flex flex-col'>
-                    <h1 className='text-[#163f5f] text-2xl font-bold m-0'>Offers & Notifications</h1>
+                    <h1 className="page-title">Offers & Notifications</h1>
                     <p className='text-[#8b9ab0] text-sm font-medium m-0'>{mockData.length} Offers & Notifications found</p>
                 </div>
                 <div className='flex items-end'>
@@ -40,7 +40,7 @@ function OffersNotif() {
                     <button
                         key={tab}
                         onClick={() => { setActiveTab(tab) }}
-                        className={`px-4 py-2 text-[13px] ${activeTab === tab ? "text-[#163f5f] font-semibold border-b-2 border-[#163f5f] hover:cursor-pointer" : "text-gray-500 hover:cursor-pointer"}`}
+                        className={`px-4 py-2 text-[13px] ${activeTab === tab ? "text-active font-semibold border-b-2 border-active hover:cursor-pointer" : "text-gray-500 hover:cursor-pointer"}`}
                     >{tab}
                     </button>
 

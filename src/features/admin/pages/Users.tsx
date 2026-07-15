@@ -114,7 +114,6 @@ const getStatusColor = (status: string) => {
 
 
 
-
 export default function Users() {
 
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -190,7 +189,7 @@ export default function Users() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-bold text-[#163f5f]">Users</h1>
+          <h1 className="page-title">Users</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockData.length} users found</p>
         </div>
         <button onClick={() => {
@@ -201,21 +200,21 @@ export default function Users() {
       </div>
 
       {/* Main Card */}
-      <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-sm ">
+      <div className="bg-white rounded-2xl border border-primary/10 shadow-sm ">
 
         {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-[#163f5f]/5 gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-primary/5 gap-4">
           <div className="relative w-full sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search users..."
-              className="w-full pl-10 pr-4 py-2 border border-[#163f5f]/10 rounded-lg focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f]/20 outline-none transition-all text-sm"
+              className="w-full pl-10 pr-4 py-2 border border-primary/10 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all text-sm"
             />
           </div>
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
-              <select className="h-9.5 bg-white border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-[#163f5f]/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
+              <select className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
                 <option>All Roles</option>
                 <option>Admin</option>
                 <option>Teacher</option>
@@ -225,8 +224,7 @@ export default function Users() {
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </div>
-
-            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-[#163f5f]/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
+            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
               <Download className='w-4 h-4' />
               Export
             </button>
