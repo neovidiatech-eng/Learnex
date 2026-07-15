@@ -1,6 +1,6 @@
 import { useState } from "react";
 import RequestCard from "../components/RequestCard"
-import { Activity, AlertCircle, EyeIcon, Edit, User } from 'lucide-react';
+import { Activity, AlertCircle, Edit, EyeIcon, User } from 'lucide-react';
 import { Table } from "../../../components/ui/Table";
 import { createColumnHelper } from "@tanstack/react-table";
 
@@ -241,8 +241,8 @@ function ActivityLogs() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`whitespace-nowrap text-xs font-semibold border rounded-full hover:cursor-pointer px-4 py-1.5 transition-all duration-200 ${activeTab === tab
-                  ? "bg-active text-white border-active shadow-md shadow-active/10"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-active hover:border-gray-300"
+                ? "bg-active text-white border-active shadow-md shadow-active/10"
+                : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-active hover:border-gray-300"
                 }`}
             >
               {tab}

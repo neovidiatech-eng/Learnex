@@ -1,4 +1,4 @@
-import { ArrowLeftIcon  } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import CourseHeader from "./components/CourseHeader";
 import StatsCard from "./components/StatsCard";
@@ -6,12 +6,12 @@ import CourseTabs from "./components/CourseTabs";
 
 export default function CourseDetails() {
     const navigate = useNavigate();
-    
+
     return (
         <div className="flex flex-col gap-2 max-w-350 w-full animate-in fade-in duration-500">
             <div>
-                <button 
-                    className="flex items-center gap-2 text-[#4a6680] hover:text-[#163f5f] text-[13px] font-medium transition-colors" 
+                <button
+                    className="flex items-center gap-2 text-[#4a6680] hover:text-[#163f5f] text-[13px] font-medium transition-colors"
                     onClick={() => navigate('/courses')}
                 >
                     <ArrowLeftIcon className="w-4 h-4" />
@@ -27,7 +27,7 @@ export default function CourseDetails() {
 
                     {/* Tabs */}
                     <CourseTabs />
-                </div> 
+                </div>
 
                 {/* Right Column */}
                 <div className="grid gap-3 auto-rows-max">
@@ -43,7 +43,7 @@ export default function CourseDetails() {
                     </div>
 
                     {/* Stats Card */}
-<StatsCard />
+                    <StatsCard />
                 </div>
             </div>
         </div>

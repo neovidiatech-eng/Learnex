@@ -62,8 +62,20 @@ export default function ViewModal({ isOpen, onClose, offers }: ViewModalProps) {
                         {/* Top Details Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
 
-                            <div className="flex flex-row items-center gap-3 ">
+                            <div className="flex flex-col items-start gap-1 ">
                                 <h3 className="text-lg font-bold text-[#1a1a2e]">{offers.name}</h3>
+                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                                    <span className="text-xs">{offers.startDate} - {offers.endDate}</span>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-">
+                                <span className={`px-3 py-1 rounded-full text-xs font-semibold
+                                        ${offers.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
+                                        offers.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
+                                            'bg-[#fff8e6] text-[#f2a71b]'}`}
+                                >
+                                    {offers.status}
+                                </span>
                             </div>
                         </div>
 
