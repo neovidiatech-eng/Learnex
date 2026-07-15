@@ -1,11 +1,12 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { Edit, EyeIcon, Trash } from "lucide-react";
-// import AddButton from "../../../../../components/ui/AddButton";
 import { Table } from "../../../../../components/ui/Table";
 import { Search, Tag, Percent, Clock, CheckCircle } from "lucide-react";
 import OffersNotifCard, { type OffersNotifCardProps } from "./OffersNotifCard";
 import { useState } from "react";
 import ViewModal from "../../../../../components/models/Offers/ViewModel";
+import EditModal from "../../../../../components/models/Offers/EditModal";
+import DeleteModal from "../../../../../components/models/DeleteModal";
 
 export type OffersData = {
     id: string;
@@ -76,6 +77,8 @@ export default function Offers() {
 
     const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedOffer, setSelectedOffer] = useState<OffersData | null>(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
     const columns: any[] = [
         columnHelper.accessor("name", {
@@ -137,10 +140,20 @@ export default function Offers() {
                     >
                         <EyeIcon className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
+                    <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="Edit"
+                        onClick={() => {
+                            setIsEditOpen(true);
+                            setSelectedOffer(info.row.original)
+                        }}
+                    >
                         <Edit className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-red-500 transition-colors" aria-label="Delete">
+                    <button className="hover:text-red-500 cursor-pointer transition-colors" aria-label="Delete"
+                        onClick={() => {
+                            setIsDeleteOpen(true);
+                            setSelectedOffer(info.row.original)
+                        }}
+                    >
                         <Trash className='w-4 h-4' />
                     </button>
                 </div>
@@ -172,8 +185,10 @@ export default function Offers() {
                 {/* Table */}
                 <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
                 <ViewModal isOpen={isViewOpen} onClose={() => { setIsViewOpen(false) }} offers={selectedOffer} />
+                <EditModal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false) }} offer={selectedOffer} />
+                <DeleteModal isOpen={isDeleteOpen} onClose={() => { setIsDeleteOpen(false) }} name={selectedOffer?.name || ''} />
             </div>
 
         </div>
     )
-} 
+}

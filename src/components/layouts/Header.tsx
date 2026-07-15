@@ -26,7 +26,7 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
   }
 
   return (
-    <header className={`fixed top-0 right-0 h-16 bg-white border-b border-[#163f5f]/10 flex items-center px-4 lg:px-6 gap-3 lg:gap-4 z-40 transition-[left] duration-280 ease-in-out left-0 ${sidebarCollapsed ? 'lg:left-17' : 'lg:left-62.5'}`}
+    <header className={`fixed top-0 right-0 h-16 bg-white border-b border-[#163f5f]/10 flex items-center px-4 lg:px-6 gap-3 lg:gap-4 z-20 transition-[left] duration-280 ease-in-out left-0 ${sidebarCollapsed ? 'lg:left-17' : 'lg:left-62.5'}`}
       style={{ boxShadow: '0 1px 12px rgba(22,63,95,0.07)' }}>
       
       {/* Mobile Hamburger */}

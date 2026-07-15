@@ -18,7 +18,7 @@ const DashboardLayout = () => {
       {/* Mobile Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-[#0f293e]/60 backdrop-blur-sm z-55 lg:hidden transition-all duration-300"
+          className="fixed inset-0 bg-[#0f293e]/60 backdrop-blur-sm z-30 lg:hidden transition-all duration-300"
           onClick={() => setMobileOpen(false)}
         />
       )}

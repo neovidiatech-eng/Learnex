@@ -78,7 +78,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
     const navigate = useNavigate();
   return (
     <aside
-      className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col  transition-[transform,width] duration-280 ease-in-out z-60 
+      className={`fixed top-0 bottom-0 bg-linear-to-b from-[#163f5f] from-75% to-[#163f5f]/80 text-white border-r border-[#163f5f] flex flex-col  transition-[transform,width] duration-280 ease-in-out z-40 
         w-70 ${collapsed ? 'lg:w-17' : 'lg:w-62.5'}
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 left-0`}
     >

@@ -10,6 +10,7 @@ const getStatusIconInfo = (status: string) => {
         case 'rejected':
             return { Icon: XCircle, bg: 'bg-red-50', text: 'text-red-500' };
         case 'pending':
+        case 'schedule':
             return { Icon: Clock, bg: 'bg-orange-50', text: 'text-orange-500' };
         default:
             return { Icon: Activity, bg: 'bg-[#F4F7FA]', text: 'text-[#8b9ab0]' };

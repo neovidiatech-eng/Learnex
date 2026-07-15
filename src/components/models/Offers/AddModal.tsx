@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import type { OfferFormValues } from "../../../lib/schema/OffersSchema";
 import OfferSchema from "../../../lib/schema/OffersSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Activity, Calendar, MapPin, Percent, TicketPercent, User, Users, X } from "lucide-react";
+import { Activity, Calendar, ChartNoAxesGantt, ListSortDescending, Percent, User, Users, X } from "lucide-react";
 
 
 
@@ -68,7 +68,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                     <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><TicketPercent className="w-3.5 h-3.5" />
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><ChartNoAxesGantt className="w-3.5 h-3.5" />
                                     Title
                                     <span className="text-red-500">*</span>
                                 </label>
@@ -95,7 +95,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         <div className='flex flex-col sm:flex-row gap-5'>
 
                             <div className="w-full">
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><MapPin className="w-3.5 h-3.5" /> Description <span className="text-red-500">*</span></label>
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><ListSortDescending className="w-3.5 h-3.5" /> Description <span className="text-red-500">*</span></label>
                                 <textarea className={`w-full max-h-40 min-h-12 rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.offerDesc ? 'border-red-500' : 'border-slate-200'}`} placeholder="e.g. 10% off on all courses"
                                     {...register("offerDesc")}
                                 ></textarea>
