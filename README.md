@@ -1,75 +1,105 @@
-# React + TypeScript + Vite
+# 🌐 Learnix | منصة تعليم اللغات الذكية
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Learnix** هي منصة ويب حديثة ومتكاملة لتعليم اللغات، تم تصميمها لتقديم تجربة تعليمية تفاعلية وممتازة لكل من الطلاب، المعلمين، ومديري النظام. تهدف المنصة إلى تسهيل إدارة الكورسات، الحصص المباشرة، والتقارير المالية والتعليمية بكفاءة عالية.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ أبرز المميزات (Features)
 
-## React Compiler
+تتكون المنصة من ثلاثة أقسام رئيسية مخصصة لتلبية احتياجات جميع أطراف العملية التعليمية:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. لوحة تحكم الإدارة (Admin Portal)
+*   **لوحة تحكم تفاعلية (Dashboard):** عرض إحصائيات سريعة ورسوم بيانية لأداء المنصة المالي والتعليمي باستخدام Recharts.
+*   **إدارة المستخدمين والأدوار:** التحكم الكامل في حسابات الطلاب، المعلمين، المديرين، وتحديد الصلاحيات والأدوار (Roles).
+*   **إدارة الكورسات والمستويات:** إضافة وتعديل الكورسات وتفاصيلها، وتصنيفها حسب اللغات والمستويات.
+*   **إدارة الحصص (Sessions):** جدولة الحصص المباشرة ومتابعتها.
+*   **الإدارة المالية (Finance & Transactions):** تتبع الإيرادات، المدفوعات، وإصدار كوبونات الخصم (Coupons).
+*   **الدعم الفني المباشر (Support Chat):** نظام دردشة متكامل لتقديم المساعدة الفورية للمستخدمين.
+*   **سجلات النشاط (Activity Logs):** مراقبة وتتبع العمليات التي تتم على النظام لضمان الأمان والشفافية.
 
-## Expanding the ESLint configuration
+### 2. بوابة المعلم (Teacher Portal)
+*   جدولة الحصص الدراسية وإدارة المواعيد عبر التقويم (Calendar).
+*   متابعة حضور الطلاب وتقديم التقييمات والملاحظات.
+*   مشاركة الملفات والوسائط التعليمية.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 3. بوابة الطالب (Student Portal)
+*   تصفح الكورسات المتاحة والتسجيل فيها.
+*   حضور الحصص التفاعلية والتواصل مع المعلمين.
+*   تتبع التقدم الدراسي والدرجات والمستويات التعليمية.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🛠️ التقنيات المستخدمة (Tech Stack)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+تم بناء المنصة باستخدام أحدث التقنيات لضمان السرعة، الأمان، وسهولة التطوير:
 
+*   **React 19 & TypeScript:** لبناء واجهات مستخدم تفاعلية وقوية مع كتابة كود آمن ونظيف.
+*   **Vite:** كأداة تجميع وتطوير سريعة جداً.
+*   **Tailwind CSS v4:** لتصميم واجهات مستخدم عصرية ومتجاوبة (Responsive) بكل سهولة.
+*   **Ant Design (antd):** للاستفادة من مكونات جاهزة واحترافية للواجهات والجداول والمودالات.
+*   **React Router Dom v7:** لإدارة مسارات التنقل داخل المنصة بسلاسة.
+*   **TanStack Table (@tanstack/react-table):** لبناء جداول بيانات ذكية وقابلة للفرز والترشيح والتصفح (Pagination).
+*   **Recharts:** لإنشاء رسوم بيانية وتوضيحية رائعة ومتحركة.
+*   **React Hook Form & Zod:** لإدارة النماذج (Forms) والتحقق من صحة البيانات (Validation).
+
+---
+
+## 📂 هيكلية المشروع (Project Structure)
+
+```text
+src/
+├── components/      # المكونات العامة والمشتركة (جداول، مودالات، أزرار)
+├── features/        # الخصائص الرئيسية مقسمة حسب الأدوار
+│   ├── admin/       # صفحات ومكونات لوحة تحكم المسؤول
+│   ├── teacher/     # صفحات ومكونات لوحة تحكم المعلم
+│   └── student/     # صفحات ومكونات بوابة الطالب
+├── hooks/           # الخطافات المخصصة (Custom Hooks)
+├── lib/             # إعدادات المكتبات الخارجية والمخططات (Schemas)
+├── routes/          # إعدادات وتوجيه المسارات داخل التطبيق
+├── services/        # الاتصال بالخلفية وجلب البيانات (API Services)
+├── types/           # تعريفات الأنواع (TypeScript Interfaces)
+└── utils/           # دوال مساعدة عامة (Helper Functions)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🚀 التشغيل والتثبيت محلياً (Getting Started)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+لتشغيل المشروع على جهازك المحلي، اتبع الخطوات التالية:
 
-```
+### المتطلبات الأساسية
+*   تثبيت **Node.js** (يفضل إصدار v18 أو أعلى)
+*   مدير حزم مثل **npm** أو **yarn**
+
+### خطوات التثبيت
+
+1. قم بنسخ المستودع (Clone):
+   ```bash
+   git clone https://github.com/neovidiatech-eng/Learnix.git
+   ```
+
+2. انتقل إلى مجلد المشروع:
+   ```bash
+   cd Learnix
+   ```
+
+3. قم بتثبيت الحزم والاعتماديات:
+   ```bash
+   npm install
+   ```
+
+4. تشغيل المشروع في بيئة التطوير المحلية:
+   ```bash
+   npm run dev
+   ```
+
+5. افتح المتصفح على الرابط التالي:
+   ```text
+   http://localhost:5173
+   ```
+
+---
+
+## 📝 الترخيص (License)
+
+هذا المشروع خاص وغير متاح للاستخدام التجاري العام دون إذن مسبق.
