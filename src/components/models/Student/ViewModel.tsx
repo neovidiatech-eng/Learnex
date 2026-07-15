@@ -10,7 +10,7 @@ interface ViewModelProps {
 export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) {
     if (!isOpen || !student) return null;
 
- const getInitials = (name: string) => {
+    const getInitials = (name: string) => {
         return name
             .split(' ')
             .map(n => n[0])
@@ -20,7 +20,7 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center ">
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
@@ -29,7 +29,7 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
             </div>
 
             {/* Model Content */}
-            <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200  p-4">
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#163f5f]/10 flex items-center justify-center text-[#163f5f]">
@@ -53,7 +53,7 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
                     {/* Scrollable Fields Area */}
                     <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
-                        
+
                         {/* Top Profile Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
                             <div className="w-16 h-16 rounded-full bg-[#163F5F] flex items-center justify-center text-white text-xl font-bold shrink-0">
@@ -64,9 +64,9 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
                                 <p className="text-sm text-gray-500 mb-3">{student.email}</p>
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                                     <span className={`px-3 py-1 rounded-full text-xs font-semibold
-                                        ${student.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' : 
-                                          student.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' : 
-                                          'bg-[#fff8e6] text-[#f2a71b]'}`}
+                                        ${student.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
+                                            student.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
+                                                'bg-[#fff8e6] text-[#f2a71b]'}`}
                                     >
                                         {student.status}
                                     </span>
@@ -125,12 +125,11 @@ export default function ViewModel({ isOpen, onClose, student }: ViewModelProps) 
                                 <span className="text-[13px] font-medium text-gray-500">{student.progress}%</span>
                             </div>
                             <div className="w-full h-2 bg-[#f4f7fa] rounded-full overflow-hidden">
-                                <div 
-                                    className={`h-full rounded-full transition-all duration-500 ${
-                                        student.status === 'Inactive' ? 'bg-[#ff4d4f]' : 
-                                        student.status === 'Pending' ? 'bg-[#e2e8f0]' : 
-                                        student.progress < 70 ? 'bg-[#1aa06d]' : 'bg-[#1aa06d]'
-                                    }`}
+                                <div
+                                    className={`h-full rounded-full transition-all duration-500 ${student.status === 'Inactive' ? 'bg-[#ff4d4f]' :
+                                            student.status === 'Pending' ? 'bg-[#e2e8f0]' :
+                                                student.progress < 70 ? 'bg-[#1aa06d]' : 'bg-[#1aa06d]'
+                                        }`}
                                     style={{ width: `${student.progress}%` }}
                                 />
                             </div>

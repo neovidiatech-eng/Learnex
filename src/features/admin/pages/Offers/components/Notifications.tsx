@@ -3,8 +3,10 @@ import { Edit, EyeIcon, Trash, Search } from "lucide-react";
 import { Table } from "../../../../../components/ui/Table";
 import OffersNotifCard, { type OffersNotifCardProps } from "./OffersNotifCard";
 import { Bell, AlertTriangle, MessageSquare, Mail } from "lucide-react";
-import ViewModal  from "../../../../../components/models/Notifications/ViewModal";
+import ViewModal from "../../../../../components/models/Notifications/ViewModal";
 import { useState } from "react";
+import EditModal from "../../../../../components/models/Notifications/EditModal";
+import DeleteModal from "../../../../../components/models/DeleteModal";
 
 
 export type NotificationItem = {
@@ -63,7 +65,8 @@ const notificationCardData: OffersNotifCardProps[] = [
 function Notifications() {
   const [isViewOpen, setisViewOpen] = useState(false);
   const [selectedNotfication, setSelectedNotification] = useState<NotificationItem | null>(null);
-
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const columns: any = [
     columnHelper.accessor("title", {
       header: "Title",
@@ -88,7 +91,7 @@ function Notifications() {
       header: 'ACTIONS',
       cell: (info) => (
         <div className="flex items-center gap-3 text-[#b0c0d0]">
-          <button className="hover:text-[#163f5f] transition-colors" aria-label="View"
+          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="View"
             onClick={() => {
               setisViewOpen(true);
               setSelectedNotification(info.row.original);
@@ -96,10 +99,19 @@ function Notifications() {
           >
             <EyeIcon className='w-4 h-4' />
           </button>
-          <button className="hover:text-[#163f5f] transition-colors" aria-label="Edit">
+          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="Edit"
+            onClick={() => {
+              setIsEditOpen(true);
+              setSelectedNotification(info.row.original)
+            }}>
             <Edit className='w-4 h-4' />
           </button>
-          <button className="hover:text-red-500 transition-colors" aria-label="Delete">
+          <button className="hover:text-red-500 transition-colors cursor-pointer" aria-label="Delete"
+            onClick={() => {
+              setIsDeleteOpen(true);
+              setSelectedNotification(info.row.original)
+            }}
+          >
             <Trash className='w-4 h-4' />
           </button>
         </div>
@@ -129,6 +141,8 @@ function Notifications() {
         {/* Table */}
         <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
         <ViewModal isOpen={isViewOpen} onClose={() => { setisViewOpen(false) }} notification={selectedNotfication} />
+        <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} notification={selectedNotfication} />
+        <DeleteModal isOpen={isDeleteOpen} onClose={() => { setIsDeleteOpen(false) }} name={selectedNotfication?.title || ""} />
       </div>
 
     </div>)
