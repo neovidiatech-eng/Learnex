@@ -1,6 +1,6 @@
 import { useState } from "react";
 import RequestCard from "../components/RequestCard"
-import { Activity, AlertCircle, EyeIcon, Edit, User } from 'lucide-react';
+import { Activity, AlertCircle, Edit, User } from 'lucide-react';
 import { Table } from "../../../components/ui/Table";
 import { createColumnHelper } from "@tanstack/react-table";
 
@@ -203,18 +203,6 @@ const columns: any[] = [
       <span className="text-sm text-gray-500">{info.getValue()}</span>
     )
   }),
-
-  columnHelper.display({
-    id: "actions",
-    header: "Actions",
-    cell: () => (
-      <div className="flex justify-center">
-        <button className="hover:text-[#163f5f] hover:cursor-pointer transition-colors" aria-label="View">
-          <EyeIcon className='w-4 h-4' />
-        </button>
-      </div>
-    )
-  })
 ]
 function ActivityLogs() {
 
@@ -241,8 +229,8 @@ function ActivityLogs() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`whitespace-nowrap text-xs font-semibold border rounded-full hover:cursor-pointer px-4 py-1.5 transition-all duration-200 ${activeTab === tab
-                  ? "bg-[#163f5f] text-white border-[#163f5f] shadow-md shadow-[#163f5f]/10"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-[#163f5f] hover:border-gray-300"
+                ? "bg-[#163f5f] text-white border-[#163f5f] shadow-md shadow-[#163f5f]/10"
+                : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-[#163f5f] hover:border-gray-300"
                 }`}
             >
               {tab}

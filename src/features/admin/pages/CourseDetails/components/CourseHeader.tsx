@@ -1,6 +1,10 @@
 import { BookOpen, Clock, Edit2, Users } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
 
 export default function CourseHeader() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
   return (
                     <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ">
                         <div className="w-full h-60 bg-[#1a1a2e] rounded-xl mb-6  relative">
@@ -16,7 +20,10 @@ export default function CourseHeader() {
                                 <span className="px-3 py-1 bg-[#e2f5ed] text-[#1aa06d] text-[12px] font-semibold rounded-full border border-[#1aa06d]/20">
                                     Published
                                 </span>
-                                <button className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] transition-colors rounded-md hover:bg-[#f4f7fa]">
+                                <button 
+                                    onClick={() => navigate(`/courses/edit/${id}`)}
+                                    className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] transition-colors rounded-md hover:bg-[#f4f7fa] cursor-pointer"
+                                >
                                     <Edit2 className="w-4 h-4" />
                                 </button>
                             </div>
