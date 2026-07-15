@@ -1,5 +1,5 @@
 import type { Users } from "../../../features/admin/pages/Users";
-import { X, Mail, ShieldUser, Activity, User, Clock, XCircle } from "lucide-react";
+import { X, Mail, ShieldUser, Activity, Clock, XCircle } from "lucide-react";
 
 interface ViewModalProps {
     isOpen: boolean;
