@@ -11,7 +11,7 @@ type TopSellingCourse = {
 
 }
 
-const mockData:TopSellingCourse[]=[{
+export const mockTopCoursesData:TopSellingCourse[]=[{
   course:"web Development",
   instructor:"John Doe",
   renvue:"$1000",
@@ -95,7 +95,7 @@ export default function TopSellingCourses() {
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow duration-200">
     <h3 className="text-md font-semibold text-black">Top Selling Courses</h3>
     <p className="text-xs text-gray-500 pb-3">Top 5 courses with highest enrollment</p>
-    <Table columns={columns} data={mockData}  />  
+    <Table columns={columns} data={mockTopCoursesData}  />  
     </div>
   )
 }

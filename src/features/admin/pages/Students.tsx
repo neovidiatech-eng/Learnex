@@ -7,6 +7,7 @@ import StudentModel from '../../../components/models/Student/AddModel'
 import ViewModel from '../../../components/models/Student/ViewModel'
 import EditModel from '../../../components/models/Student/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
+import { useExcel } from '../../../hooks/useExcel'
 
 export type Student = {
   id: string
@@ -54,6 +55,7 @@ const getProgressColor = (progress: number, status: string) => {
 
 
 export default function Students() {
+  const { exportToExcel } = useExcel()
   const [data] = useState(mockData)
   const [isAddModelOpen, setIsAddModelOpen] = useState(false)
   const [isViewModelOpen, setIsViewModelOpen] = useState(false)
@@ -193,7 +195,10 @@ export default function Students() {
               </svg>
             </div>
 
-            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
+            <button 
+              onClick={() => exportToExcel(data, "StudentsList", "Students")}
+              className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer"
+            >
               <Download className='w-4 h-4' />
               Export
             </button>

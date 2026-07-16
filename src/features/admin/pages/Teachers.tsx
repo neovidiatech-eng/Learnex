@@ -7,6 +7,7 @@ import TeacherModel from '../../../components/models/Teacher/AddModel'
 import ViewModel from '../../../components/models/Teacher/ViewModel'
 import EditModel from '../../../components/models/Teacher/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
+import { useExcel } from '../../../hooks/useExcel'
 
 export type Teacher = {
   id: string
@@ -86,6 +87,7 @@ const getInitials = (name: string) => {
 
 
 export default function Teachers() {
+  const { exportToExcel } = useExcel()
   const [data] = useState(mockData)
   const [isModelOpen, setIsModelOpen] = useState(false)
   const [isViewModelOpen, setIsViewModelOpen] = useState(false)
@@ -217,7 +219,10 @@ export default function Teachers() {
               </svg>
             </div>
 
-            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
+            <button 
+              onClick={() => exportToExcel(data, "TeachersList", "Teachers")}
+              className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer"
+            >
               <Download className='w-4 h-4' />
               Export
             </button>

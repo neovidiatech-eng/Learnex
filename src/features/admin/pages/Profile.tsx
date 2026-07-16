@@ -9,18 +9,67 @@ import {
   EyeOutlined,
   EyeInvisibleOutlined
 } from "@ant-design/icons";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { PersonalInfoSchema, ChangePasswordSchema, type PersonalInfoFormValues, type ChangePasswordFormValues } from "../../../lib/schema/ProfileSchema";
 
 export default function Profile() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [firstName, setFirstName] = useState("Admin");
-  const [lastName, setLastName] = useState("User");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const {
+    register: registerPersonal,
+    handleSubmit: handleSubmitPersonal,
+    formState: { errors: errorsPersonal },
+    watch: watchPersonal,
+  } = useForm<PersonalInfoFormValues>({
+    resolver: zodResolver(PersonalInfoSchema),
+    defaultValues: {
+      firstName: "Admin",
+      lastName: "User",
+      email: "admin@preplypery.com",
+      phone: "+1 (555) 000-1234",
+      location: "San Francisco, CA",
+      role: "Super Administrator",
+    },
+  });
+
+  const {
+    register: registerPassword,
+    handleSubmit: handleSubmitPassword,
+    formState: { errors: errorsPassword },
+    reset: resetPassword,
+  } = useForm<ChangePasswordFormValues>({
+    resolver: zodResolver(ChangePasswordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
+
+  const firstName = watchPersonal("firstName") || "";
+  const lastName = watchPersonal("lastName") || "";
+  const email = watchPersonal("email") || "admin@preplypery.com";
+  const phone = watchPersonal("phone") || "+1 (555) 000-1234";
+  const location = watchPersonal("location") || "San Francisco, CA";
+
   const initials = `${firstName.charAt(0) || ""}${lastName.charAt(0) || ""}`.toUpperCase() || "AD";
+
+  const onSubmitPersonal = (data: PersonalInfoFormValues) => {
+    console.log("Personal Info Updated", data);
+    // Add logic to save changes
+  };
+
+  const onSubmitPassword = (data: ChangePasswordFormValues) => {
+    console.log("Password Updated", data);
+    // Add logic to update password
+    resetPassword();
+  };
 
   return (
     <div className="p-1">
@@ -68,15 +117,15 @@ export default function Profile() {
             <ul className="space-y-4 text-sm text-gray-600">
               <li className="flex items-center gap-3">
                 <MailOutlined className="text-gray-400 text-lg" />
-                <span>admin@preplypery.com</span>
+                <span>{email}</span>
               </li>
               <li className="flex items-center gap-3">
                 <PhoneOutlined className="text-gray-400 text-lg" />
-                <span>+1 (555) 000-1234</span>
+                <span>{phone}</span>
               </li>
               <li className="flex items-center gap-3">
                 <EnvironmentOutlined className="text-gray-400 text-lg" />
-                <span>San Francisco, CA</span>
+                <span>{location}</span>
               </li>
               <li className="flex items-center gap-3">
                 <GlobalOutlined className="text-gray-400 text-lg" />
@@ -93,35 +142,40 @@ export default function Profile() {
           <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
             <h3 className="text-lg font-bold text-gray-800 mb-6">Personal Information</h3>
             
-            <form className="space-y-5">
+            <form onSubmit={handleSubmitPersonal(onSubmitPersonal)} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">First Name</label>
-                  <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                  <input type="text" {...registerPersonal("firstName")} className={`w-full px-4 py-2 border ${errorsPersonal.firstName ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm`} />
+                  {errorsPersonal.firstName && <p className="text-red-500 text-xs">{errorsPersonal.firstName.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Last Name</label>
-                  <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                  <input type="text" {...registerPersonal("lastName")} className={`w-full px-4 py-2 border ${errorsPersonal.lastName ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm`} />
+                  {errorsPersonal.lastName && <p className="text-red-500 text-xs">{errorsPersonal.lastName.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Email</label>
-                  <input type="email" defaultValue="admin@preplypery.com" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                  <input type="email" {...registerPersonal("email")} className={`w-full px-4 py-2 border ${errorsPersonal.email ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm`} />
+                  {errorsPersonal.email && <p className="text-red-500 text-xs">{errorsPersonal.email.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Phone</label>
-                  <input type="text" defaultValue="+1 (555) 000-1234" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                  <input type="text" {...registerPersonal("phone")} className={`w-full px-4 py-2 border ${errorsPersonal.phone ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm`} />
+                  {errorsPersonal.phone && <p className="text-red-500 text-xs">{errorsPersonal.phone.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Location</label>
-                  <input type="text" defaultValue="San Francisco, CA" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm" />
+                  <input type="text" {...registerPersonal("location")} className={`w-full px-4 py-2 border ${errorsPersonal.location ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm`} />
+                  {errorsPersonal.location && <p className="text-red-500 text-xs">{errorsPersonal.location.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Role</label>
-                  <input type="text" defaultValue="Super Administrator" readOnly className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-600 focus:outline-none text-sm" />
+                  <input type="text" {...registerPersonal("role")} readOnly className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-600 focus:outline-none text-sm" />
                 </div>
               </div>
               <div className="pt-2">
-                <button type="button" className="bg-[#1e4663] hover:bg-[#16354b] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors">
+                <button type="submit" className="bg-[#1e4663] hover:bg-[#16354b] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors">
                   Save Changes
                 </button>
               </div>
@@ -132,37 +186,40 @@ export default function Profile() {
           <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
             <h3 className="text-lg font-bold text-gray-800 mb-6">Change Password</h3>
             
-            <form className="space-y-5">
+            <form onSubmit={handleSubmitPassword(onSubmitPassword)} className="space-y-5">
               <div className="flex flex-col gap-1.5 max-w-md">
                 <label className="text-[13px] font-medium text-gray-700">Current Password</label>
                 <div className="relative">
-                  <input type={showCurrentPassword ? "text" : "password"} defaultValue="123456" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10" />
+                  <input type={showCurrentPassword ? "text" : "password"} {...registerPassword("currentPassword")} className={`w-full px-4 py-2 border ${errorsPassword.currentPassword ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10`} />
                   <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
                     {showCurrentPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
                   </button>
                 </div>
+                {errorsPassword.currentPassword && <p className="text-red-500 text-xs">{errorsPassword.currentPassword.message}</p>}
               </div>
               <div className="flex flex-col gap-1.5 max-w-md">
                 <label className="text-[13px] font-medium text-gray-700">New Password</label>
                 <div className="relative">
-                  <input type={showNewPassword ? "text" : "password"} defaultValue="1234567" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10" />
+                  <input type={showNewPassword ? "text" : "password"} {...registerPassword("newPassword")} className={`w-full px-4 py-2 border ${errorsPassword.newPassword ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10`} />
                   <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
                     {showNewPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
                   </button>
                 </div>
+                {errorsPassword.newPassword && <p className="text-red-500 text-xs">{errorsPassword.newPassword.message}</p>}
               </div>
               <div className="flex flex-col gap-1.5 max-w-md">
                 <label className="text-[13px] font-medium text-gray-700">Confirm New Password</label>
                 <div className="relative">
-                  <input type={showConfirmPassword ? "text" : "password"} defaultValue="1234567" className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10" />
+                  <input type={showConfirmPassword ? "text" : "password"} {...registerPassword("confirmPassword")} className={`w-full px-4 py-2 border ${errorsPassword.confirmPassword ? 'border-red-500' : 'border-gray-200'} rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1e4663] text-sm text-gray-500 pr-10`} />
                   <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
                     {showConfirmPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
                   </button>
                 </div>
+                {errorsPassword.confirmPassword && <p className="text-red-500 text-xs">{errorsPassword.confirmPassword.message}</p>}
               </div>
               
               <div className="pt-2">
-                <button type="button" className="bg-[#1e4663] hover:bg-[#16354b] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                <button type="submit" className="bg-[#1e4663] hover:bg-[#16354b] text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
                   <KeyOutlined />
                   <span>Update Password</span>
                 </button>

@@ -7,6 +7,7 @@ import AddModal from "../../../components/models/Users/AddModal";
 import ViewModal from "../../../components/models/Users/ViewModal";
 import EditModal from "../../../components/models/Users/EditModal";
 import DeleteModal from "../../../components/models/DeleteModal";
+import { useExcel } from "../../../hooks/useExcel";
 
 export type Users = {
   id: string;
@@ -116,6 +117,7 @@ const getStatusColor = (status: string) => {
 
 export default function Users() {
 
+  const { exportToExcel } = useExcel();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState<Users | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
@@ -154,7 +156,7 @@ export default function Users() {
       header: 'ACTIONS',
       cell: (info) => (
         <div className="flex items-center gap-3 text-[#b0c0d0]">
-          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="View"
+          <button className="hover:text-primary transition-colors cursor-pointer" aria-label="View"
             onClick={() => {
               setIsViewOpen(true)
               setSelectedRow(info.row.original)
@@ -163,7 +165,7 @@ export default function Users() {
           >
             <EyeIcon className='w-4 h-4' />
           </button>
-          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="Edit"
+          <button className="hover:text-primary transition-colors cursor-pointer" aria-label="Edit"
             onClick={() => {
               setIsEditOpen(true);
               setSelectedRow(info.row.original)
@@ -224,7 +226,10 @@ export default function Users() {
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </div>
-            <button className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2">
+            <button 
+              onClick={() => exportToExcel(mockData, "UsersList", "Users")}
+              className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer"
+            >
               <Download className='w-4 h-4' />
               Export
             </button>
