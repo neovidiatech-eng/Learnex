@@ -94,7 +94,7 @@ export default function SchedualeModal({
                   <DatePicker
                     {...field}
                     value={field.value ? dayjs(field.value) : null}
-                    onChange={(date, dateString) => field.onChange(dateString)}
+                    onChange={(_, dateString) => field.onChange(dateString)}
                     className="w-full h-10.5 rounded-xl border border-slate-200 text-[13px] text-slate-800 font-medium hover:border-primary focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer"
                     format="YYYY-MM-DD"
                   />
@@ -113,7 +113,7 @@ export default function SchedualeModal({
                   <TimePicker
                     {...field}
                     value={field.value ? dayjs(field.value, "HH:mm") : null}
-                    onChange={(time, timeString) => field.onChange(timeString)}
+                    onChange={(_, timeString) => field.onChange(timeString)}
                     className="w-full h-10.5 rounded-xl border border-slate-200 text-[13px] text-slate-800 font-medium hover:border-primary focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer"
                     format="HH:mm"
                   />
