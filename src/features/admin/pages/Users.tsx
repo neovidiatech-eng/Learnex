@@ -154,7 +154,7 @@ export default function Users() {
       header: 'ACTIONS',
       cell: (info) => (
         <div className="flex items-center gap-3 text-[#b0c0d0]">
-          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="View"
+          <button className="hover:text-primary transition-colors cursor-pointer" aria-label="View"
             onClick={() => {
               setIsViewOpen(true)
               setSelectedRow(info.row.original)
@@ -163,7 +163,7 @@ export default function Users() {
           >
             <EyeIcon className='w-4 h-4' />
           </button>
-          <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="Edit"
+          <button className="hover:text-primary transition-colors cursor-pointer" aria-label="Edit"
             onClick={() => {
               setIsEditOpen(true);
               setSelectedRow(info.row.original)

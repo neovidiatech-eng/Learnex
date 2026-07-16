@@ -1,7 +1,9 @@
 
+import  { useState } from "react";
 import NotifCard from "./NotifCard";
 import { Bell, CircleCheckBig, CircleAlert, Clock, Send, type LucideIcon } from "lucide-react"
-
+import SendNotification from "../../../../components/models/SendNotification";
+import SchedualeModal from "../../../../components/models/SchedualeModal";
 
 type NotifInfo = {
     title: string;
@@ -22,6 +24,8 @@ const notifData: NotifInfo[] = [
 ]
 
 function NotificationsPage() {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isSchdualeOpen , setIsSchdualeOpen] = useState(false);
 
     return (
         <div className="flex flex-col gap-6 w-full">
@@ -36,17 +40,23 @@ function NotificationsPage() {
                         <span className="font-medium text-sm whitespace-nowrap">Mark all read</span>
                     </button>
                     
-                    <button className="flex items-center gap-2 cursor-pointer bg-[#e2e8f0] hover:bg-[# px-4 py-2.5 rounded-xl transition-colors text-primary">
+                    <button
+                    onClick={()=> setIsSchdualeOpen(true) }
+                    className="flex items-center gap-2 cursor-pointer bg-[#e2e8f0] hover:bg-[#cbd5e1] px-4 py-2.5 rounded-xl transition-colors text-primary">
                         <Clock className="w-5 h-5" />
                         <span className="font-medium text-sm whitespace-nowrap">Schedule</span>
                     </button>
 
-                    <button className="flex items-center gap-2 cursor-pointer bg-primary hover:bg-[#0f293e] px-5 py-2.5 rounded-xl transition-colors text-white shadow-md">
+                    <button 
+                        onClick={() => setIsModalOpen(true)}
+                        className="flex items-center gap-2 cursor-pointer bg-primary hover:bg-[#0f293e] px-5 py-2.5 rounded-xl transition-colors text-white shadow-md"
+                    >
                         <Send className="w-4 h-4" />
                         <span className="font-medium text-sm whitespace-nowrap">Create</span>
                     </button>
                 </div>
             </div>
+
 
             <div className="flex flex-col lg:flex-row gap-6 w-full">
                 <div className="flex flex-col gap-3 w-full lg:w-[70%]">
@@ -71,6 +81,8 @@ function NotificationsPage() {
                     <NotifCard />
                 </div>
             </div>
+            <SendNotification isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+            <SchedualeModal isOpen={isSchdualeOpen} onClose={() => setIsSchdualeOpen(false)} />
         </div>
     )
 }

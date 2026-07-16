@@ -1,13 +1,24 @@
 import { LockOutlined, MailOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { LoginSchema, type LoginFormValues } from '../../lib/schema/LoginSchema';
 
 export default function Login() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
+    resolver: zodResolver(LoginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    }
+  });
+
+  const onSubmit = (data: LoginFormValues) => {
+    console.log(data);
     // Add authentication logic here
     navigate('/dashboard');
   };
@@ -17,7 +28,7 @@ export default function Login() {
         <h1 className="text-[28px] font-bold mb-1 text-[#0A3565]">Welcome back</h1>
         <p className="text-gray-500 pb-5 text-[15px]">Sign in to your admin dashboard</p>
         
-        <form onSubmit={handleSubmit} className="w-full">
+        <form onSubmit={handleSubmit(onSubmit)} className="w-full">
           {/* Email Input */}
           <div className="flex flex-col mb-5">
             <label className="text-[#1a1a2e] font-semibold text-[13.5px] mb-1">Email address</label>
@@ -27,11 +38,12 @@ export default function Login() {
               </div>
               <input 
                 type="email"
-                required
-                className="w-full pl-11 pr-4 py-2 bg-white border border-gray-200 rounded-[14px] outline-none focus:border-[#0A3565] focus:ring-1 focus:ring-[#0A3565] transition-all text-[14.5px] placeholder:text-gray-400"
+                {...register("email")}
+                className={`w-full pl-11 pr-4 py-2 bg-white border ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-[#0A3565] focus:ring-[#0A3565]'} rounded-[14px] outline-none focus:ring-1 transition-all text-[14.5px] placeholder:text-gray-400`}
                 placeholder="admin@learnix.com"
               />
             </div>
+            {errors.email && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.email.message}</p>}
           </div>
           
           {/* Password Input */}
@@ -43,8 +55,8 @@ export default function Login() {
               </div>
               <input 
                 type={showPassword ? "text" : "password"}
-                required
-                className="w-full pl-11 pr-11 py-2 bg-white border border-gray-200 rounded-[14px] outline-none focus:border-[#0A3565] focus:ring-1 focus:ring-[#0A3565] transition-all text-[14.5px] placeholder:text-gray-400 tracking-widest"
+                {...register("password")}
+                className={`w-full pl-11 pr-11 py-2 bg-white border ${errors.password ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-200 focus:border-[#0A3565] focus:ring-[#0A3565]'} rounded-[14px] outline-none focus:ring-1 transition-all text-[14.5px] placeholder:text-gray-400 tracking-widest`}
                 placeholder="••••••••••"
               />
               <button 
@@ -55,6 +67,7 @@ export default function Login() {
                 {showPassword ? <EyeOutlined className="text-[17px]" /> : <EyeInvisibleOutlined className="text-[17px]" />}
               </button>
             </div>
+            {errors.password && <p className="text-red-500 text-xs mt-1.5 ml-1">{errors.password.message}</p>}
           </div>
           
           {/* Remember Me & Forgot Password */}
