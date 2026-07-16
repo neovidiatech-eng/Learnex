@@ -3,6 +3,7 @@ import StatCard from "../../../components/ui/Card"
 import Chart from "../components/Chart"
 import { Table } from "../../../components/ui/Table"
 import { createColumnHelper } from "@tanstack/react-table"
+import { useExcel } from "../../../hooks/useExcel"
 
 interface financeChart {
     name: string;
@@ -120,11 +121,15 @@ const columns: any[] = [
 ];
 
 export default function Finance() {
+    const { exportToExcel } = useExcel()
     return (
         <div className="flex flex-col gap-4 p-4 md:p-6 max-w-full">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <h1 className="page-title">Finance Dashboard</h1>
-                <button className="bg-[#2c3e50] h-7 px-4 rounded-lg text-white text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start">
+                <button 
+                  onClick={() => exportToExcel(RecentTrans, "TransactionsList", "Transactions")}
+                  className="bg-[#2c3e50] h-7 px-4 rounded-lg text-white text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start"
+                >
                     <FileDown className="w-4 h-4" />
                     Export
                 </button>
