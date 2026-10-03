@@ -3,6 +3,7 @@ import StatCard from "../../../components/ui/Card"
 import Chart from "../components/Chart"
 import { Table } from "../../../components/ui/Table"
 import { createColumnHelper } from "@tanstack/react-table"
+import { useExcel } from "../../../hooks/useExcel"
 
 interface financeChart {
     name: string;
@@ -74,7 +75,7 @@ const columns: any[] = [
     columnHelper.accessor("id", {
         header: "TRANSACTION ID",
         cell: (info) => (
-            <span className="text-[#163f5f]">TXN-{info.getValue()}</span>
+            <span className="text-primary">TXN-{info.getValue()}</span>
         )
     }),
     columnHelper.accessor("user", {
@@ -87,7 +88,7 @@ const columns: any[] = [
     }),
     columnHelper.accessor("amount", {
         header: "AMOUNT",
-        cell: (info) => <span className="font-semibold text-[#163f5f]">{info.getValue()}</span>
+        cell: (info) => <span className="font-semibold text-primary">{info.getValue()}</span>
     }),
     columnHelper.accessor("date", {
         header: "DATE",
@@ -112,19 +113,23 @@ const columns: any[] = [
         header: "ACTIONS",
         cell: () => (
             <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <Receipt className="w-4 h-4 cursor-pointer hover:text-[#163f5f]" />
-                <RefreshCw className="w-4 h-4 cursor-pointer hover:text-[#163f5f]" />
+                <Receipt className="w-4 h-4 cursor-pointer hover:text-primary" />
+                <RefreshCw className="w-4 h-4 cursor-pointer hover:text-primary" />
             </div>
         )
     })
 ];
 
 export default function Finance() {
+    const { exportToExcel } = useExcel()
     return (
         <div className="flex flex-col gap-4 p-4 md:p-6 max-w-full">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <h1 className="text-2xl font-bold text-[#163f5f]">Finance Dashboard</h1>
-                <button className="bg-[#2c3e50] h-7 px-4 rounded-lg text-white text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start">
+                <h1 className="page-title">Finance Dashboard</h1>
+                <button 
+                  onClick={() => exportToExcel(RecentTrans, "TransactionsList", "Transactions")}
+                  className="bg-[#2c3e50] h-7 px-4 rounded-lg text-white text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start"
+                >
                     <FileDown className="w-4 h-4" />
                     Export
                 </button>
@@ -155,20 +160,20 @@ export default function Finance() {
                     />
                 </div>
                 <div className="flex flex-col gap-4 w-full lg:w-1/2 h-120 bg-white p-6 pt-10 rounded-2xl shadow-sm border border-gray-100">
-                    <h2 className="text-[#163f5f] font-bold text-xl">Revenue Breakdown</h2>
+                    <h2 className="text-primary font-bold text-xl">Revenue Breakdown</h2>
                     <div className="flex flex-col gap-4 mt-2">
                         {BreakDownData.map((item, index) => (
                             <div key={index} className="flex flex-row items-center justify-between gap-4">
                                 <div className="flex flex-row items-center gap-4 flex-1">
-                                    <div className="rounded-full h-2 w-2 bg-[#163f5f] shrink-0"></div>
+                                    <div className="rounded-full h-2 w-2 bg-primary shrink-0"></div>
                                     <h3 className="text-[#4b5563] font-medium text-[15px] truncate">{item.title}</h3>
                                 </div>
 
                                 <div className="w-24 h-1.5 bg-gray-100 rounded-full  shrink-0">
-                                    <div className="h-full bg-[#163f5f] rounded-full" style={{ width: `${item.progress}%` }}></div>
+                                    <div className="h-full bg-primary rounded-full" style={{ width: `${item.progress}%` }}></div>
                                 </div>
 
-                                <h3 className="text-[#163f5f] font-bold text-[15px] w-16 text-right shrink-0">{item.value}</h3>
+                                <h3 className="text-primary font-bold text-[15px] w-16 text-right shrink-0">{item.value}</h3>
                             </div>
                         ))}
                     </div>
@@ -178,7 +183,7 @@ export default function Finance() {
             {/* Recent Transactions Table */}
             <div className="bg-white rounded-lg shadow-lg w-full">
                 <div className="flex justify-between p-5">
-                    <h2 className="text-[#163f5f] font-bold text-xl">Recent Transactions</h2>
+                    <h2 className="text-primary font-bold text-xl">Recent Transactions</h2>
                 </div>
                 <Table data={RecentTrans} columns={columns} pagination={true} />
             </div>

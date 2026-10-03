@@ -15,7 +15,7 @@ export default function RequestsTabs() {
                 <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-[13px] cursor-pointer ${activeTab === tab ? "text-[#163f5f] font-semibold border-b-2 border-[#163f5f]" : "text-gray-500"}`}
+              className={`px-4 py-2 text-[13px] cursor-pointer ${activeTab === tab ? "text-active font-semibold border-b-2 border-active" : "text-gray-500"}`}
                 >
                 {tab}
                 </button>

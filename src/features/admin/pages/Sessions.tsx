@@ -71,7 +71,7 @@ function Sessions() {
                 header: 'SESSION',
                 cell: (info) => (
                     <div className="flex items-center gap-3 min-w-32.5">
-                        <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold ">
                             {getInitials(info.getValue())}
                         </div>
                         <div className="flex flex-col leading-tight">
@@ -104,7 +104,7 @@ function Sessions() {
                         setSelectedSession(info.row.original);
                         setIsViewModalOpen(true);
                     }}
-                    className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View">
+                    className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="View">
                         <EyeIcon className='w-4 h-4' />
                     </button>
                     <button 
@@ -112,7 +112,7 @@ function Sessions() {
                         setSelectedSession(info.row.original);
                         setIsAddModalOpen(true);
                     }}
-                    className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Edit">
+                    className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="Edit">
                         <EditIcon className='w-4 h-4' />
                     </button>
                     <button
@@ -120,7 +120,7 @@ function Sessions() {
                         setSelectedSession(info.row.original);
                         setIsDeleteModalOpen(true);
                     }}
-                    className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="Delete">
+                    className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="Delete">
                         <Trash className='w-4 h-4' />
                     </button>
                 </div>
@@ -132,7 +132,7 @@ function Sessions() {
         <div className="flex flex-col  gap-6 w-full pt-4 ">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
                 <div>
-                    <h1 className="text-[24px] font-bold text-[#163f5f]">Sessions</h1>
+                    <h1 className="page-title">Sessions</h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} sessions found</p>
                 </div>
                 <div className="flex flex-col gap-4">
@@ -151,7 +151,7 @@ function Sessions() {
                             <input
                                 type="text"
                                 placeholder="Search sessions..."
-                                className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/20 focus:bg-white transition-colors"
+                                className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/20 focus:bg-white transition-colors"
                             />
                         </div>
                         <div className="flex w-full sm:w-auto overflow-x-auto no-scrollbar h-full bg-slate-100/80 p-1.5 rounded-lg">
@@ -169,12 +169,12 @@ function Sessions() {
                 </div>
                 <Table data={data} columns={columns} pagination={true} pageSize={8} />
             </div>
-            <div className="flex flex-col bg-white p-3 rounded-xl w-full lg:w-[40%] h-95 shadow-sm border border-[#163f5f]/10 mt-6 lg:mt-0">
+            <div className="flex flex-col bg-white p-3 rounded-xl w-full lg:w-[40%] h-95 shadow-sm border border-primary/10 mt-6 lg:mt-0">
                 <div className="flex flex-row justify-between p-3 shrink-0">
-                    <div className="text-sm font-semibold text-[#163f5f] pb-3">Instructor Availability</div>
+                    <div className="text-sm font-semibold text-primary pb-3">Instructor Availability</div>
                     <button
                     onClick={()=>(navigate('/calender'))}
-                    className="text-xs font-bold text-[#163f5f] hover:text-[#163f5f] hover:cursor-pointer transition-colors">View Calendar</button>
+                    className="text-xs font-bold text-primary hover:text-primary hover:cursor-pointer transition-colors">View Calendar</button>
                 </div>
 
                 <div className="flex flex-col overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
@@ -182,13 +182,13 @@ function Sessions() {
                         <div className="p-4 flex flex-row gap-3" key={index}>
                             <div className="flex flex-col gap-2">
                                 <div className="flex flex-row gap-3">
-                                    <div className="rounded-full w-8 h-8 bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold shrink-0">{getInitials(item.name)}</div>
+                                    <div className="rounded-full w-8 h-8 bg-primary text-white flex items-center justify-center text-xs font-semibold shrink-0">{getInitials(item.name)}</div>
                                     <div className="flex flex-col">
                                         <h2 className="text-md font-semibold text-sm text-black">{item.name}</h2>
                                         <div className="flex flex-row justify-between items-center gap-2">
                                             <p className="text-xs text-lime-600 font-bold">Avalible</p>
-                                            <div className="w-1 h-1 rounded-full bg-[#163f5f]"></div>
-                                            <p className="text-xs text-[#163f5f] font-bold">112$/HR</p>
+                                            <div className="w-1 h-1 rounded-full bg-primary"></div>
+                                            <p className="text-xs text-primary font-bold">112$/HR</p>
                                         </div>
                                     </div>
                                 </div>

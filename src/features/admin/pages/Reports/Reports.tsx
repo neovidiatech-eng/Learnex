@@ -2,9 +2,11 @@ import { Download, FileDownIcon, Filter } from "lucide-react";
 import ReportStats from "./components/ReportStats";
 import RevenueBar from "./components/RevenueBar";
 import StudentBar from "./components/StudentBar";
-import TopSellingCourses from "./components/TopSellingCourses";
+import TopSellingCourses, { mockTopCoursesData } from "./components/TopSellingCourses";
+import { useExcel } from "../../../../hooks/useExcel";
 
 export default function Reports() {
+  const { exportToExcel } = useExcel();
   return (
     <>
 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -21,7 +23,10 @@ export default function Reports() {
             <FileDownIcon className="w-4 h-4"/>             Export PDF
 
             </button>
-             <button className="bg-white h-7 px-4 rounded-lg text-[#2c3e50] text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap">
+             <button 
+              onClick={() => exportToExcel(mockTopCoursesData, "TopSellingCourses", "Courses")}
+              className="bg-white h-7 px-4 rounded-lg text-[#2c3e50] text-xs flex gap-2 items-center hover:cursor-pointer whitespace-nowrap"
+             >
             <Download className="w-4 h-4"/>             Export Excel
             </button>
         </div>
