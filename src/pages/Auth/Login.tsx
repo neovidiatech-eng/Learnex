@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LoginInput, getLoginSchema } from '../../lib/schema/LoginSchema';
+import { getLoginSchema } from '../../lib/schema/LoginSchema';
+import type { LoginInput } from "../../lib/schema/LoginSchema";
 import { useTranslation } from 'react-i18next';
 import { login } from '../../services/AuthService';
 
