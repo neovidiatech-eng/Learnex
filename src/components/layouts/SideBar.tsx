@@ -2,9 +2,11 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked , Award,
   Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings, 
-  LogOut,
+  LogOut, ChevronRight,
   Calendar
 } from 'lucide-react';
+
+import { logOut } from '../../services/AuthService';
 
 export interface NavItem {
   label: string
@@ -73,9 +75,28 @@ interface SidebarProps {
   mobileOpen?: boolean
   onMobileClose?: () => void
 }
-
 const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: SidebarProps) => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logOut();
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      sessionStorage.removeItem("access_token");
+      sessionStorage.removeItem("refresh_token");
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+      // Logout locally even if the API call fails
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      sessionStorage.removeItem("access_token");
+      sessionStorage.removeItem("refresh_token");
+      navigate("/");
+    }
+  };
+
   return (
     <aside
       className={`fixed top-0 bottom-0 bg-linear-to-b from-primary from-75% to-primary/80 text-white border-r border-primary flex flex-col  transition-[transform,width] duration-280 ease-in-out z-40 
@@ -166,7 +187,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
               <span className="text-[11px] text-white/60 truncate">admin@learnix.com</span>
             </div>
             <button 
-            onClick={()=>navigate('/')}
+            onClick={handleLogout}
             className="w-7.5 h-7.5 flex items-center justify-center rounded-[7px] border-none bg-transparent text-[#8b9ab0] hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0">
             <LogOut size={18} />
             </button>
@@ -182,9 +203,7 @@ const Sidebar = ({ collapsed, onMenuToggle, mobileOpen, onMobileClose }: Sidebar
             aria-label="Expand sidebar"
             className="w-10 h-10 flex items-center justify-center rounded-lg text-white/60 hover:cursor-pointer hover:text-white hover:bg-white/10 transition-colors"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
+            <ChevronRight size={20} />
           </button>
         </div>
       )}
