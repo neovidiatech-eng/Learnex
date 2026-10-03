@@ -159,21 +159,21 @@ export default function Finance() {
                         dataKey="revenue"
                     />
                 </div>
-                <div className="flex flex-col gap-4 w-full lg:w-1/2 h-120 bg-white p-6 pt-10 rounded-2xl shadow-sm border border-gray-100">
+                <div className="flex flex-col gap-4 w-full lg:w-1/2 bg-white p-6 pt-10 rounded-2xl shadow-sm border border-gray-100">
                     <h2 className="text-primary font-bold text-xl">Revenue Breakdown</h2>
                     <div className="flex flex-col gap-4 mt-2">
                         {BreakDownData.map((item, index) => (
-                            <div key={index} className="flex flex-row items-center justify-between gap-4">
-                                <div className="flex flex-row items-center gap-4 flex-1">
+                            <div key={index} className="flex flex-row items-center justify-between gap-2">
+                                <div className="flex flex-row items-center gap-3 flex-1 min-w-0">
                                     <div className="rounded-full h-2 w-2 bg-primary shrink-0"></div>
                                     <h3 className="text-[#4b5563] font-medium text-[15px] truncate">{item.title}</h3>
                                 </div>
 
-                                <div className="w-24 h-1.5 bg-gray-100 rounded-full  shrink-0">
+                                <div className="w-20 h-1.5 bg-gray-100 rounded-full shrink-0">
                                     <div className="h-full bg-primary rounded-full" style={{ width: `${item.progress}%` }}></div>
                                 </div>
 
-                                <h3 className="text-primary font-bold text-[15px] w-16 text-right shrink-0">{item.value}</h3>
+                                <h3 className="text-primary font-bold text-[15px] w-20 text-right shrink-0">{item.value}</h3>
                             </div>
                         ))}
                     </div>
