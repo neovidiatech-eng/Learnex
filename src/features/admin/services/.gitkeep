@@ -1,1 +1,1 @@
-// Admin feature services — add admin API calls and services here
+// Global services (API clients, axios instance, etc.) — add shared services here

@@ -1,10 +1,23 @@
-import { z } from "zod";
+import {z} from 'zod';
 
-const LoginSchema = z.object({
-  email: z.string().min(1, "Email is required").email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
 
-export type LoginFormValues = z.infer<typeof LoginSchema>;
+export const getLoginSchema = (t:(key:string, options?:any)=>string)=>z.object({
+    email:z.string()
+    .min(1,t("validation.required"))
+    .email(t("validation.emailOrPhoneInvalid")).or(
+        z.string()
+        .min(7,t("validation.phoneLength",{count:7}))
+        .max(15,t("validation.phoneLength",{count:15}))
+        .regex(/^[0-9]+$/,t("validation.emailOrPhoneInvalid"))
+    ),
+password:z.string()
+.min(8,t("validation.passwordLength",{count:8}))
+.regex(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#])[A-Za-z\d@$!%*?&^#]+$/,
+        t("validation.passwordComplex")
 
-export { LoginSchema };
+),
+  rememberMe: z.boolean().optional(),
+    
+})
+export type LoginInput = z.infer<ReturnType<typeof getLoginSchema>>;

@@ -1,0 +1,1 @@
+export const baseURL="https://learnx.agro-plus.net/"
