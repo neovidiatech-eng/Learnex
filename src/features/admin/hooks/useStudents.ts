@@ -1,0 +1,66 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { createStudent, deleteStudent, exportStudents, getStudentById, getStudents, updateStudent, updateStudentStatus } from "../services/studentsServices"
+import type { CreateStudent } from "../../../types/student"
+
+export const useStudents = (page: string, limit: string, search?: string) => {
+    return useQuery({
+        queryKey: ["students", page, limit, search],
+        queryFn: () => getStudents(page, limit, search),
+    })
+}
+
+export const useStudentById = (studentId:string , enabled: boolean) => {
+    return useQuery({
+        queryKey: ["student", studentId],
+        queryFn: () => getStudentById(studentId),
+        enabled : !!studentId && enabled
+    })
+}
+
+export const useExportStudents = () => {
+    return useMutation({
+        mutationFn: () => exportStudents(),
+    })
+}
+
+export const useCreateStudent = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: CreateStudent) => createStudent(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+        }
+    })
+}
+
+export const useUpdateStudent = (studentId:string) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: CreateStudent) => updateStudent(studentId, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+            queryClient.invalidateQueries({ queryKey: ["student", studentId] });
+        }
+    })
+}
+
+export const useDeleteStudent = (studentId:string) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => deleteStudent(studentId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+        }
+    })
+}
+
+export const useUpdateStudentStatus = (studentId:string) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => updateStudentStatus(studentId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+            queryClient.invalidateQueries({ queryKey: ["student", studentId] });
+        }
+    })
+}

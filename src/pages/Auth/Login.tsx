@@ -22,7 +22,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
 
   const {
+    register,
     handleSubmit: handleFormSubmit,
+    formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(getLoginSchema(t)),
     defaultValues: {
@@ -35,8 +37,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
   const onSubmit = handleFormSubmit(async (data: LoginInput) => {
     try {
       const result = await login({ email: data.email, password: data.password });
+      console.log('Login result:', result);
 
-      const token = result.data?.accessToken || result.accessToken;
+      const token = result.data?.credentials?.access_token;
 
       if (token) {
         localStorage.removeItem("token");
@@ -71,11 +74,12 @@ export default function Login({ onLoginSuccess }: LoginProps) {
             </div>
             <input
               type="email"
-              required
+              {...register("email")}
               className="w-full pl-11 pr-4 py-2 bg-white border border-gray-200 rounded-[14px] outline-none focus:border-[#0A3565] focus:ring-1 focus:ring-[#0A3565] transition-all text-[14.5px] placeholder:text-gray-400"
               placeholder="admin@learnix.com"
             />
           </div>
+          {errors.email && <span className="text-red-500 text-xs mt-1">{errors.email.message}</span>}
         </div>
 
         {/* Password Input */}
@@ -87,7 +91,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
             </div>
             <input
               type={showPassword ? "text" : "password"}
-              required
+              {...register("password")}
               className="w-full pl-11 pr-11 py-2 bg-white border border-gray-200 rounded-[14px] outline-none focus:border-[#0A3565] focus:ring-1 focus:ring-[#0A3565] transition-all text-[14.5px] placeholder:text-gray-400 tracking-widest"
               placeholder="••••••••••"
             />
@@ -99,6 +103,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               {showPassword ? <EyeOutlined className="text-[17px]" /> : <EyeInvisibleOutlined className="text-[17px]" />}
             </button>
           </div>
+          {errors.password && <span className="text-red-500 text-xs mt-1">{errors.password.message}</span>}
         </div>
 
         {/* Remember Me & Forgot Password */}
@@ -106,7 +111,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
           <label className="flex items-center gap-2.5 cursor-pointer group">
             <input
               type="checkbox"
-              defaultChecked
+              {...register("rememberMe")}
               className="w-4 h-4 rounded border-gray-300 text-[#0A3565] focus:ring-[#0A3565] cursor-pointer accent-[#0A3565]"
             />
             <span className="text-gray-600 text-[14px] font-medium group-hover:text-gray-800 transition-colors">Remember me</span>
