@@ -11,7 +11,7 @@ import { login } from '../../services/AuthService';
 
 
 interface LoginProps {
-  onLoginSuccess: () => void
+  onLoginSuccess?: () => void
 }
 
 export default function Login({ onLoginSuccess }: LoginProps) {
@@ -22,9 +22,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
 
   const {
-    register,
     handleSubmit: handleFormSubmit,
-    formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(getLoginSchema(t)),
     defaultValues: {
@@ -50,7 +48,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
           sessionStorage.setItem("token", token);
         }
 
-        onLoginSuccess();
+        onLoginSuccess?.();
         navigate('/dashboard');
       }
     } catch (error) {
