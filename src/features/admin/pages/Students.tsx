@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
 import { Download, Edit, EyeIcon, Search, Trash, } from 'lucide-react'
@@ -7,29 +7,11 @@ import StudentModel from '../../../components/models/Student/AddModel'
 import ViewModel from '../../../components/models/Student/ViewModel'
 import EditModel from '../../../components/models/Student/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
-import { useExcel } from '../../../hooks/useExcel'
 
-export type Student = {
-  id: string
-  name: string
-  email: string
-  phone: string
-  country: string
-  status: 'Active' | 'Inactive' | 'Pending'
-  joined: string
-  courses: number
-  progress: number
-  notes:string
-}
+import { useDeleteStudent, useExportStudents, useStudentById, useStudents } from '../hooks/useStudents'
+import type { Student } from '../../../types/student'
 
-const mockData: Student[] = [
-  { id: '1', name: 'Sarah Johnson', email: 'sarah.j@gmail.com', country: 'United States', status: 'Active', joined: 'Jan 15, 2024', courses: 3, progress: 78 , notes:'good student', phone:"0115469852"},
-  { id: '2', name: 'James Wilson', email: 'james.w@email.com', country: 'Canada', status: 'Active', joined: 'Feb 3, 2024', courses: 5, progress: 92 , notes:'good student', phone:"0115469852"},
-  { id: '3', name: 'Emma Rodriguez', email: 'emma.r@mail.com', country: 'Spain', status: 'Inactive', joined: 'Dec 20, 2023', courses: 1, progress: 23 , notes:'good student', phone:"0115469852"},
-  { id: '4', name: 'Liam Thompson', email: 'liam.t@email.com', country: 'UK', status: 'Active', joined: 'Mar 8, 2024', courses: 4, progress: 65 , notes:'good student', phone:"0115469852"},
-  { id: '5', name: 'Olivia Martinez', email: 'olivia.m@email.com', country: 'Mexico', status: 'Active', joined: 'Jan 22, 2024', courses: 2, progress: 88 , notes:'good student', phone:"0115469852"},
-  { id: '6', name: 'Noah Davis', email: 'noah.d@email.com', country: 'Australia', status: 'Pending', joined: 'Apr 1, 2024', courses: 0, progress: 0 , notes:'good student', phone:"0115469852"},
-]
+
 
 const columnHelper = createColumnHelper<Student>()
 
@@ -46,116 +28,191 @@ const getStatusColor = (status: string) => {
   }
 }
 
-const getProgressColor = (progress: number, status: string) => {
-  if (status === 'Inactive') return 'bg-[#ff4d4f]'
-  if (status === 'Pending') return 'bg-[#e2e8f0]'
-  if (progress < 70) return 'bg-[#f2a71b]'
-  return 'bg-[#1aa06d]'
-}
 
+const TableSkeleton = () => (
+  <div className="p-5 w-full">
+    <div className="animate-pulse flex flex-col gap-6">
+      {/* Header Skeleton */}
+      <div className="flex gap-4 border-b border-slate-100 pb-4 mb-4">
+        <div className="h-4 bg-slate-200 rounded w-1/4"></div>
+        <div className="h-4 bg-slate-200 rounded w-1/5"></div>
+        <div className="h-4 bg-slate-200 rounded w-1/6"></div>
+        <div className="h-4 bg-slate-200 rounded w-1/6"></div>
+      </div>
+      {/* Row Skeletons */}
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="flex items-center justify-between py-2">
+          <div className="flex items-center gap-3 w-1/4">
+            <div className="w-8 h-8 rounded-full bg-slate-200 shrink-0"></div>
+            <div className="h-4 bg-slate-200 rounded w-full"></div>
+          </div>
+          <div className="h-4 bg-slate-200 rounded w-1/5"></div>
+          <div className="h-4 bg-slate-200 rounded w-1/6"></div>
+          <div className="h-6 bg-slate-200 rounded-full w-16"></div>
+        </div>
+      ))}
+    </div>
+  </div>
+)
 
 export default function Students() {
-  const { exportToExcel } = useExcel()
-  const [data] = useState(mockData)
   const [isAddModelOpen, setIsAddModelOpen] = useState(false)
   const [isViewModelOpen, setIsViewModelOpen] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false) 
 
-  const columns: any = useMemo(() => [
-    columnHelper.accessor('name', {
+  const [page] = useState<string>("1")
+  const [limit] = useState<string>("10")
+  const [searchTerm, setSearchTerm] = useState<string>("")
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("")
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm)
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  const {data:studentsData,isLoading , error ,isError}=useStudents(page,limit,debouncedSearch);
+const {
+   data: studentDetails,
+  isLoading: isStudentLoading,
+} = useStudentById(selectedStudent?.id || "" , isViewModelOpen)
+
+const { mutate: exportStudents, isPending, isLoading: isExportingLoading } = useExportStudents() as any;
+const isExporting = isPending || isExportingLoading;
+
+const {mutate: deleteStudentMutation}=useDeleteStudent(selectedStudent?.id || "")
+
+ const students = studentsData?.data.students ?? []
+
+const columns = useMemo(
+  () => [
+    columnHelper.accessor('user.fullName', {
       header: 'STUDENT',
       cell: (info) => (
         <div className="flex items-center gap-3 min-w-32.5">
-          <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold ">
-            {getInitials(info.getValue())}
+          <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold">
+            {getInitials(info.getValue() || '')}
           </div>
+
           <div className="flex flex-col leading-tight">
-            {info.getValue().split(' ').map((word, i) => (
-              <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
-            ))}
+            {info.getValue()}
           </div>
         </div>
       ),
     }),
-    columnHelper.accessor('email', {
+
+    columnHelper.accessor('user.email', {
       header: 'EMAIL',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-    }),
-    columnHelper.accessor('country', {
-      header: 'COUNTRY',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-    }),
-    columnHelper.accessor('status', {
-      header: 'STATUS',
       cell: (info) => (
-        <div className="flex items-center">
-          <span className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue())}`}>
-            {info.getValue()}
-          </span>
-        </div>
+        <span className="text-[#4a6680]">
+          {info.getValue()}
+        </span>
       ),
     }),
-    columnHelper.accessor('joined', {
-      header: 'JOINED',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+
+    columnHelper.accessor('user.country', {
+      header: 'COUNTRY',
+      cell: (info) => (
+        <span className="text-[#4a6680]">
+          {info.getValue() || '-'}
+        </span>
+      ),
     }),
-    columnHelper.accessor('courses', {
-      header: 'COURSES',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
-    }),
-    columnHelper.accessor('progress', {
-      header: 'PROGRESS',
+
+    columnHelper.accessor('user.status', {
+      header: 'STATUS',
       cell: (info) => {
-        const progress = info.getValue();
-        const status = info.row.original.status;
+        const status = info.getValue()
+
         return (
-          <div className="flex items-center gap-2">
-            <div className="w-12 h-1.5 bg-[#f4f7fa] rounded-full ">
-              <div
-                className={`h-full ${getProgressColor(progress, status)} rounded-full`}
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <span className="text-xs text-[#4a6680] font-medium w-8">{progress}%</span>
+          <div className="flex items-center">
+            <span
+              className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(status)}`}
+            >
+              {status}
+            </span>
           </div>
         )
       },
     }),
+
+    columnHelper.accessor('createdAt', {
+      header: 'JOINED',
+      cell: (info) => (
+        <span className="text-[#4a6680]">
+          {info.getValue()
+            ? new Date(info.getValue()).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              })
+            : '-'}
+        </span>
+      ),
+    }),
+
+    columnHelper.accessor('user.courseEnrollments', {
+      header: 'COURSES',
+      cell: (info) => (
+        <span className="text-[#4a6680]">
+          {info.getValue()?.length ?? 0}
+        </span>
+      ),
+    }),
+
     columnHelper.display({
       id: 'actions',
       header: 'ACTIONS',
       cell: (info) => (
         <div className="flex items-center gap-3 text-[#b0c0d0]">
-          <button className="hover:text-primary transition-colors cursor-pointer" aria-label="View"
+          <button
+            className="hover:text-primary transition-colors cursor-pointer"
+            aria-label="View"
             onClick={() => {
-              setIsViewModelOpen(true);
-              setSelectedStudent(info.row.original);
+              setSelectedStudent(info.row.original)
+              setIsViewModelOpen(true)
             }}
           >
-            <EyeIcon className='w-4 h-4 hover:cursor-pointer' />
+            <EyeIcon className="w-4 h-4" />
           </button>
-          <button className="hover:text-primary transition-colors" aria-label="Edit"
+
+          <button
+            className="hover:text-primary transition-colors"
+            aria-label="Edit"
             onClick={() => {
-              setIsEditModelOpen(true);
-              setSelectedStudent(info.row.original);
+              setSelectedStudent(info.row.original)
+              setIsEditModelOpen(true)
             }}
           >
-            <Edit className='w-4 h-4 hover:cursor-pointer' />
+            <Edit className="w-4 h-4" />
           </button>
-          <button className="hover:text-red-500 transition-colors" aria-label="Delete">
-            <Trash className='w-4 h-4 hover:cursor-pointer'
+
+          <button
+            className="hover:text-red-500 transition-colors"
+            aria-label="Delete"
             onClick={() => {
-              setIsDeleteModelOpen(true);
-              setSelectedStudent(info.row.original);
+              setSelectedStudent(info.row.original)
+              setIsDeleteModelOpen(true)
             }}
-            />
+          >
+            <Trash className="w-4 h-4" />
           </button>
         </div>
       ),
-    })
-  ], []);
+    }),
+  ],
+  [],
+)
+
+
+
+  if(isError){
+    return <div>Error: {error?.message}</div>
+  }
 
   return (
     <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
@@ -163,7 +220,7 @@ export default function Students() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="page-title">Students</h1>
-          <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} students found</p>
+          <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{students?.length} students found</p>
         </div>
         <AddButton onClick={() => setIsAddModelOpen(true)}>Add Student</AddButton>
       </div>
@@ -178,6 +235,8 @@ export default function Students() {
             <input
               type="text"
               placeholder="Search students..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/20 focus:bg-white transition-colors"
             />
           </div>
@@ -195,23 +254,45 @@ export default function Students() {
               </svg>
             </div>
 
-            <button 
-              onClick={() => exportToExcel(data, "StudentsList", "Students")}
-              className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer"
-            >
-              <Download className='w-4 h-4' />
-              Export
-            </button>
+            <button
+  onClick={() => {
+    exportStudents(undefined, {
+      onSuccess: (blob: any) => {
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "StudentsList.xlsx";
+
+        document.body.appendChild(link);
+        link.click();
+
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      },
+    });
+  }}
+  disabled={isExporting}
+  className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+>
+  <Download className="w-4 h-4" />
+
+  {isExporting ? "Exporting..." : "Export"}
+</button>
           </div>
         </div>
 
         {/* Table */}
-        <Table data={data} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
+        {isLoading ? (
+          <TableSkeleton />
+        ) : (
+          <Table data={students} columns={columns as any} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
+        )}
       </div>
 
       <StudentModel isOpen={isAddModelOpen} onClose={() => setIsAddModelOpen(false)} />
-      <DeleteModal isOpen={isDeleteModelOpen} onClose={() => setIsDeleteModelOpen(false)} name={selectedStudent?.name || ''} />
-      <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} student={selectedStudent} />
+      <DeleteModal isOpen={isDeleteModelOpen} onClose={() => setIsDeleteModelOpen(false)} name={selectedStudent?.user?.fullName || ''} onDelete={() => { deleteStudentMutation(); setIsDeleteModelOpen(false); }} />
+      <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} student={studentDetails || null} isLoading={isStudentLoading} />
       <EditModel isOpen={isEditModelOpen} onClose={() => setIsEditModelOpen(false)} student={selectedStudent} />
     </div>
   )

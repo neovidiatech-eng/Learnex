@@ -17,11 +17,11 @@ export default function LoadingSpinner({ fullScreen = true }: LoadingSpinnerProp
       <div className="flex flex-col items-center gap-3">
         <div className="relative h-12 w-12">
           {/* Outer Ring */}
-          <div className="absolute inset-0 rounded-full border-4 border-[#163f5f]/20" />
+          <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
           {/* Spinning Ring */}
-          <div className="absolute inset-0 rounded-full border-4 border-t-[#163f5f] border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+          <div className="absolute inset-0 rounded-full border-4 border-t-primary border-r-transparent border-b-transparent border-l-transparent animate-spin" />
         </div>
-        <span className="text-sm font-medium text-[#163f5f] tracking-wide animate-pulse">
+        <span className="text-sm font-medium text-primary tracking-wide animate-pulse">
           {t("common.loading")}
         </span>
       </div>

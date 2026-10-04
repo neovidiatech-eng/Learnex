@@ -25,7 +25,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
 
   const {
+    register,
     handleSubmit: handleFormSubmit,
+    formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(getLoginSchema(t)),
     defaultValues: {
@@ -41,7 +43,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       setLoginError(null);
 
       const result = await login({ email: data.email, password: data.password });
-
+      console.log('Login result:', result);
       const accessToken = result.data?.credentials?.access_token;
 
       if (accessToken) {

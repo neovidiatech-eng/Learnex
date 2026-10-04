@@ -37,7 +37,7 @@ const Calender = lazy(() => import('../features/admin/pages/Calender'))
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
-    <h1 className="text-2xl font-bold text-[#163f5f] m-0">{title}</h1>
+    <h1 className="text-2xl font-bold text-primary m-0">{title}</h1>
     <p className="text-[#8b9ab0] text-sm m-0">This is the {title} page.</p>
   </div>
 )

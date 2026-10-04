@@ -5,9 +5,10 @@ interface DeleteModalProps {
     isOpen: boolean;
     onClose: () => void;
     name: string;
+    onDelete?: () => void;
 }
 
-export default function DeleteModal({isOpen, onClose, name}: DeleteModalProps) {
+export default function DeleteModal({isOpen, onClose, name, onDelete}: DeleteModalProps) {
     const [inputValue, setInputValue] = useState('');
 
     useEffect(() => {
@@ -20,6 +21,7 @@ export default function DeleteModal({isOpen, onClose, name}: DeleteModalProps) {
 
     const handleDelete = () => {
         if(inputValue === 'delete'){
+            if (onDelete) onDelete();
             onClose();
         }
     }
@@ -32,7 +34,7 @@ export default function DeleteModal({isOpen, onClose, name}: DeleteModalProps) {
             ></div>
             <div className="relative bg-white rounded-3xl shadow-xl w-full max-w-110 p-8 animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold text-[#163f5f]">Confirm Deletion</h2>
+                    <h2 className="text-xl font-bold text-primary">Confirm Deletion</h2>
                     <button
                         onClick={onClose}
                         className="text-gray-400 hover:text-red-500 transition-colors p-2 -mr-2 rounded-lg hover:bg-red-50"
