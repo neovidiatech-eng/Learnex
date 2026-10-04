@@ -52,7 +52,7 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
             delete payload.notes;
         }
 
-        createStudent(payload, {
+        createStudent(payload as any, {
             onSuccess: () => {
                 message.success('Student added successfully!');
                 onClose();
