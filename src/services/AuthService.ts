@@ -1,4 +1,6 @@
+import axios from "axios";
 import api from "../lib/axios";
+import { baseURL } from "../const";
 import type { LoginInput } from "../lib/schema/LoginSchema";
 
 export const login = async (data: LoginInput) => {
@@ -7,12 +9,20 @@ export const login = async (data: LoginInput) => {
 };
 
 export const refreshAccessToken = async () => {
-  const response = await api.get("/api/v1/admin/auth/refresh-token");
+  const response = await axios.get(`${baseURL}/api/v1/admin/auth/refresh-token`, {
+      withCredentials: true
+  });
   return response.data;
 }
 
 
 export const logOut = async ()=>{
-  const response = await api.post("/api/v1/admin/auth/logout")
-  return response.data
+  try {
+    const response = await api.post("/api/v1/admin/auth/logout")
+    return response.data
+  } finally {
+    localStorage.removeItem("access_token");
+    sessionStorage.removeItem("access_token");
+    window.location.href = "/login";
+  }
 }

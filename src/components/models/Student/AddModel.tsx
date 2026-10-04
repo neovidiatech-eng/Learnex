@@ -2,9 +2,12 @@
 import { X, User, Mail, Phone, MapPin, Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, Controller } from 'react-hook-form';
-import { DatePicker } from 'antd';
+import { DatePicker, Select, message } from 'antd';
 import dayjs from 'dayjs';
 import { StudentSchema, type StudentFormValue } from '../../../lib/schema/StudentSchema';
+import { useCourses } from '../../../features/admin/hooks/useCourses';
+import { useCreateStudent } from '../../../features/admin/hooks/useStudents';
+import { useState } from 'react';
 
 interface StudentModelProps {
     isOpen: boolean;
@@ -12,6 +15,16 @@ interface StudentModelProps {
 }
 
 export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
+    const [page] = useState("1")
+    const [limit] = useState("10")
+    const { data:courses } = useCourses(page, limit);
+    const { mutate: createStudent, isPending } = useCreateStudent();
+
+    const enrolledCourses = courses?.data?.courses?.map((course) => ({
+        value: course.id,
+        label: course.translations[0].title
+    }));
+
     const {
         register,
         control,
@@ -20,20 +33,35 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
     } = useForm<StudentFormValue>({
         resolver: zodResolver(StudentSchema),
         defaultValues: {
-            Fname: '',
-            Lname: '',
-            email: '',
-            phone: '',
-            country: '',
-            status: 'Active',
-            joined: '',
-            courses: 0,
-            notes: ''
-        }
+            firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  phone: "",
+  country: "",
+  dateOfBirth: "",
+  status: "ACTIVE",
+  notes: "",
+  courseIds: [],
+}
     });
 
     const onSubmit = (data: StudentFormValue) => {
-        console.log("Data is valid!", data);
+        const payload = { ...data };
+        if (!payload.notes || payload.notes.trim() === '') {
+            delete payload.notes;
+        }
+
+        createStudent(payload, {
+            onSuccess: () => {
+                message.success('Student added successfully!');
+                onClose();
+            },
+            onError: (error: any) => {
+                const errorMsg = error?.response?.data?.message || error?.response?.data?.error || 'Failed to add student';
+                message.error(errorMsg);
+            }
+        });
     };
 
     if (!isOpen) return null;
@@ -74,17 +102,17 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> First Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.Fname ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
-                                    {...register("Fname")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.firstName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
+                                    {...register("firstName")}
                                 />
-                                {errors.Fname && <span className="text-xs text-red-500 mt-1 block">{errors.Fname.message}</span>}
+                                {errors.firstName && <span className="text-xs text-red-500 mt-1 block">{errors.firstName.message}</span>}
                             </div>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> Last Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.Lname ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
-                                    {...register("Lname")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.lastName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
+                                    {...register("lastName")}
                                 />
-                                {errors.Lname && <span className="text-xs text-red-500 mt-1 block">{errors.Lname.message}</span>}
+                                {errors.lastName && <span className="text-xs text-red-500 mt-1 block">{errors.lastName.message}</span>}
                             </div>
                         </div>
                         <div>
@@ -93,6 +121,13 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
                                 {...register("email")}
                             />
                             {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email.message}</span>}
+                        </div>
+                        <div>
+                            <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Password <span className="text-red-500">*</span></label>
+                            <input type="password" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.password ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter password (min 8 characters)"
+                                {...register("password")}
+                            />
+                            {errors.password && <span className="text-xs text-red-500 mt-1 block">{errors.password.message}</span>}
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
@@ -114,35 +149,49 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Calendar className="w-3.5 h-3.5" /> Date Of Birth <span className="text-red-500">*</span></label>
                                 <Controller
-                                    name="joined"
+                                    name="dateOfBirth"
                                     control={control}
                                     render={({ field }) => (
                                         <DatePicker
                                             {...field}
                                             value={field.value ? dayjs(field.value) : null}
                                             onChange={(_, dateString) => field.onChange(dateString)}
-                                            className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer ${errors.joined ? 'border-red-500' : 'border-slate-200'}`}
+                                            className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer ${errors.dateOfBirth ? 'border-red-500' : 'border-slate-200'}`}
                                             format="YYYY-MM-DD"
                                         />
                                     )}
                                 />
-                                {errors.joined && <span className="text-xs text-red-500 mt-1 block">{errors.joined.message}</span>}
+                                {errors.dateOfBirth && <span className="text-xs text-red-500 mt-1 block">{errors.dateOfBirth.message}</span>}
                             </div>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Activity className="w-3.5 h-3.5" /> Status <span className="text-red-500">*</span></label>
                                 <select className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
                                     {...register("status")}>
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                    <option value="Pending">Pending</option>
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="PENDING_VERIFICATION">Pending Verification</option>
+                                    <option value="PENDING_REVIEW">Pending Review</option>
+                                    <option value="SUSPENDED">Suspended</option>
+                                    <option value="BLOCKED">Blocked</option>
                                 </select>
                             </div>
                         </div>
                         <div className='flex flex-col w-full'>
                             <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><BookOpen className="w-3.5 h-3.5" /> Assign Courses <span className="text-red-500">*</span></label>
-                            <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white resize-none ${errors.courses ? 'border-red-500' : 'border-slate-200'}`} placeholder='Enter assigned courses'
-                                {...register("courses", { valueAsNumber: true })} />
-                            {errors.courses && <span className="text-xs text-red-500 mt-1 block">{errors.courses.message}</span>}
+                            <Controller
+                                name="courseIds"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select
+                                        {...field}
+                                        mode="multiple"
+                                        placeholder="Select courses"
+                                        className="w-full custom-select"
+                                        options={enrolledCourses}
+                                        status={errors.courseIds ? 'error' : ''}
+                                    />
+                                )}
+                            />
+                            {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
                         </div>
                         <div className='flex flex-col w-full'>
                             <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><AlignLeft className="w-3.5 h-3.5" /> Notes</label>
@@ -163,9 +212,10 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
                         </button>
                         <button
                             type="submit"
-                            className="px-6 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer"
+                            disabled={isPending}
+                            className="px-6 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                            Save Student
+                            {isPending ? 'Saving...' : 'Save Student'}
                         </button>
                     </div>
                 </form>

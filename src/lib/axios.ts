@@ -83,7 +83,9 @@ api.interceptors.response.use(
             isRefreshing = true;
 
             try {
-                const response = await api.get("/api/v1/admin/auth/refresh-token");
+                const response = await axios.get(`${baseURL}/api/v1/admin/auth/refresh-token`, {
+                    withCredentials: true
+                });
                 const newAccessToken = response.data?.data?.credentials?.access_token
                     || response.data?.data?.access_token
                     || response.data?.access_token;
