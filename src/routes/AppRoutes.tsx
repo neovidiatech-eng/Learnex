@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import DashboardLayout from '../components/layouts/DashboardLayout'
 import AuthLayout from '../pages/Auth/components/AuthLayout'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
+import ProtectedRoute from './ProtectedRoute'
 
 // Lazy loaded page components
 const Dashboard = lazy(() => import('../features/admin/pages/Dashboard'))
@@ -54,8 +55,9 @@ export default function AppRoutes() {
           <Route path="/reset-password" element={<ResetPassword />} />
         </Route>
 
-        {/* Dashboard/Admin routes */}
-        <Route element={<DashboardLayout />}>
+        {/* Dashboard/Admin routes — Protected */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardLayout />}>
           <Route path="/dashboard"             element={<Dashboard />} />
           <Route path="/students"     element={<Students />} />
           <Route path="/teachers"     element={<Teachers />} />
@@ -86,6 +88,7 @@ export default function AppRoutes() {
           <Route path="/users"        element={<Users />} />
           <Route path="/settings"     element={<Page title="Settings" />} />
           <Route path="/profile"      element={<Profile />} />
+          </Route>
         </Route>
       </Routes>
     </Suspense>

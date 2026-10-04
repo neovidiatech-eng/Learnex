@@ -1,6 +1,7 @@
 import { LockOutlined, MailOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { LoadingOutlined } from '@ant-design/icons';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getLoginSchema } from '../../lib/schema/LoginSchema';
@@ -17,6 +18,8 @@ interface LoginProps {
 export default function Login({ onLoginSuccess }: LoginProps) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const {t} = useTranslation()
 
 
@@ -36,26 +39,35 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
   const onSubmit = handleFormSubmit(async (data: LoginInput) => {
     try {
+      setIsLoading(true);
+      setLoginError(null);
+
       const result = await login({ email: data.email, password: data.password });
       console.log('Login result:', result);
+      const accessToken = result.data?.credentials?.access_token;
 
-      const token = result.data?.credentials?.access_token;
-
-      if (token) {
-        localStorage.removeItem("token");
-        sessionStorage.removeItem("token");
+      if (accessToken) {
+        // Clear old tokens first
+        localStorage.removeItem("access_token");
+        sessionStorage.removeItem("access_token");
 
         if (data.rememberMe) {
-          localStorage.setItem("token", token);
+          localStorage.setItem("access_token", accessToken);
         } else {
-          sessionStorage.setItem("token", token);
+          sessionStorage.setItem("access_token", accessToken);
         }
 
         onLoginSuccess?.();
         navigate('/dashboard');
       }
-    } catch (error) {
-      console.error('Login failed:', error);
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        'Invalid email or password. Please try again.';
+      setLoginError(msg);
+    } finally {
+      setIsLoading(false);
     }
   });
 
@@ -63,6 +75,13 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     <div className="w-full max-w-md mt-4 px-2 sm:px-4">
       <h1 className="text-[28px] font-bold mb-1 text-[#0A3565]">Welcome back</h1>
       <p className="text-gray-500 pb-5 text-[15px]">Sign in to your admin dashboard</p>
+
+      {loginError && (
+        <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 text-[13px] rounded-xl px-4 py-3 mb-4">
+          <span className="shrink-0">⚠️</span>
+          <span>{loginError}</span>
+        </div>
+      )}
 
       <form onSubmit={onSubmit} className="w-full">
         {/* Email Input */}
@@ -79,7 +98,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               placeholder="admin@learnix.com"
             />
           </div>
-          {errors.email && <span className="text-red-500 text-xs mt-1">{errors.email.message}</span>}
+          {errors.email && <p className="text-red-500 text-[12px] mt-1">{errors.email.message}</p>}
         </div>
 
         {/* Password Input */}
@@ -103,7 +122,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
               {showPassword ? <EyeOutlined className="text-[17px]" /> : <EyeInvisibleOutlined className="text-[17px]" />}
             </button>
           </div>
-          {errors.password && <span className="text-red-500 text-xs mt-1">{errors.password.message}</span>}
+          {errors.password && <p className="text-red-500 text-[12px] mt-1">{errors.password.message}</p>}
         </div>
 
         {/* Remember Me & Forgot Password */}
@@ -124,9 +143,14 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         {/* Submit Button */}
         <button
           type="submit"
-          className="w-full bg-[#0A3565] hover:bg-[#082a52] text-white h-12 rounded-[14px] text-[15.5px] font-bold transition-all shadow-[0_4px_14px_rgba(10,53,101,0.2)] hover:shadow-[0_6px_20px_rgba(10,53,101,0.3)]"
+          disabled={isLoading}
+          className="w-full bg-[#0A3565] hover:bg-[#082a52] disabled:opacity-70 disabled:cursor-not-allowed text-white h-12 rounded-[14px] text-[15.5px] font-bold transition-all shadow-[0_4px_14px_rgba(10,53,101,0.2)] hover:shadow-[0_6px_20px_rgba(10,53,101,0.3)] flex items-center justify-center gap-2"
         >
-          Sign in to Dashboard
+          {isLoading ? (
+            <><LoadingOutlined className="text-[18px]" /> Signing in...</>
+          ) : (
+            'Sign in to Dashboard'
+          )}
         </button>
 
         {/* Terms */}
