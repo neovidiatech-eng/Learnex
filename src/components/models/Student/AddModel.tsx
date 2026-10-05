@@ -1,5 +1,5 @@
 
-import { X, User, Mail, Phone, MapPin, Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
+import { X, User, Mail, Phone , Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, Controller } from 'react-hook-form';
 import { DatePicker, Select, message } from 'antd';
@@ -8,6 +8,7 @@ import { StudentSchema, type StudentFormValue } from '../../../lib/schema/Studen
 import { useCourses } from '../../../features/admin/hooks/useCourses';
 import { useCreateStudent } from '../../../features/admin/hooks/useStudents';
 import { useState } from 'react';
+import CountrySelect from '../../common/CounrtySelect';
 
 interface StudentModelProps {
     isOpen: boolean;
@@ -137,13 +138,17 @@ export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
                                 />
                                 {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone.message}</span>}
                             </div>
-                            <div className="w-full">
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><MapPin className="w-3.5 h-3.5" /> Country <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.country ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter country"
-                                    {...register("country")}
-                                />
-                                {errors.country && <span className="text-xs text-red-500 mt-1 block">{errors.country.message}</span>}
-                            </div>
+                           <Controller
+  name="country"
+  control={control}
+  render={({ field }) => (
+    <CountrySelect
+      value={field.value}
+      onChange={field.onChange}
+      error={errors.country?.message}
+    />
+  )}
+/>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col w-full'>

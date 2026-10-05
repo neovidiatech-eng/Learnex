@@ -2,10 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createStudent, deleteStudent, exportStudents, getStudentById, getStudents, updateStudent, updateStudentStatus } from "../services/studentsServices"
 import type { CreateStudentPayload } from "../../../types/student"
 
-export const useStudents = (page: string, limit: string, search?: string) => {
+export const useStudents = (page: string, limit: string, search?: string,status?:string) => {
     return useQuery({
-        queryKey: ["students", page, limit, search],
-        queryFn: () => getStudents(page, limit, search),
+        queryKey: ["students", page, limit, search,status],
+        queryFn: () => getStudents(page, limit, search,status),
     })
 }
 
