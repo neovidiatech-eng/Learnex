@@ -44,17 +44,22 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
       const result = await login({ email: data.email, password: data.password });
       console.log('Login result:', result);
-      const accessToken = result.data?.credentials?.access_token;
+      const accessToken = result.data?.credentials?.access_token || result.data?.access_token;
+      const refreshToken = result.data?.credentials?.refresh_token || result.data?.refresh_token;
 
       if (accessToken) {
         // Clear old tokens first
         localStorage.removeItem("access_token");
         sessionStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        sessionStorage.removeItem("refresh_token");
 
         if (data.rememberMe) {
           localStorage.setItem("access_token", accessToken);
+          if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
         } else {
           sessionStorage.setItem("access_token", accessToken);
+          if (refreshToken) sessionStorage.setItem("refresh_token", refreshToken);
         }
 
         onLoginSuccess?.();
