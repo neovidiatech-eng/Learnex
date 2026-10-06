@@ -1,42 +1,67 @@
 import { X, Edit, User, Mail, Phone, MapPin, Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { TeacherSchema, type TeacherFormValue } from "../../../lib/schema/TeacherSchema";
+import { useCourses } from '../../../features/admin/hooks/useCourses';
+import { useState } from 'react';
+import { useUpdateTeacher } from '../../../features/admin/hooks/useTeachers';
+import type { Teacher } from '../../../types/teacher';
+import { message, Select } from 'antd';
 
 interface EditModelProps {
     isOpen: boolean;
     onClose: () => void;
-    teacher: any | null
+    teacher: Teacher | null
 }
 
 
 export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) {
+    const [page] = useState("1")
+        const [limit] = useState("10")
+        const { data:courses } = useCourses(page, limit);
+        const {mutate:updateTeacher , isPending} = useUpdateTeacher(teacher?.id as string)
+
+    const enrolledCourses = courses?.data?.courses?.map((course) => ({
+        value: course.id,
+        label: course.translations?.[0]?.title || 'Unknown Course'
+    })) || [];
+
     const {
-        register,
+        register, 
+        control,
         handleSubmit,
         formState: { errors }
     } = useForm<TeacherFormValue>({
         resolver: zodResolver(TeacherSchema),
         values: {
-            Fname: teacher?.name?.split(' ')[0] || '',
-            Lname: teacher?.name?.split(' ').slice(1).join(' ') || '',
-            email: teacher?.email || '',
-            phone: teacher?.phone || '',
-            country: teacher?.country || '',
+            firstName: teacher?.user?.fullName?.split(' ')[0] || '',
+            lastName: teacher?.user?.fullName?.split(' ').slice(1).join(' ') || '',
+            email: teacher?.user?.email || '',
+            password: '',
+            phone: teacher?.user?.phone || '',
+            country: teacher?.user?.country || '',
             subject: teacher?.subject || '',
-            status: (teacher?.status as any) || 'Active',
-            joined: teacher?.joined || '',
-            coursesCount: teacher?.courses?.toString() || '0',
-            experience: 0,
+            status: (teacher?.user?.status as any)?.toUpperCase() || 'ACTIVE',
+            courseIds: teacher?.user?.courses?.map((c) => c.id) || [],
+            experienceYears: teacher?.experienceYears || 0,
             bio: teacher?.bio || '',
-            linkedin: '',
+            linkedinUrl: teacher?.linkedinUrl || '',
         }
     });
 
     const onSubmit = (data: TeacherFormValue) => {
-        console.log("Data is valid!", data);
-        // onClose();
+        const payload = { ...data };
+          updateTeacher(payload as any, {
+            onSuccess: () => {
+                message.success('Student updated successfully!');
+                onClose();
+            },
+            onError: (error: any) => {
+                const errorMsg = error?.response?.data?.message || error?.response?.data?.error || 'Failed to update student';
+                message.error(errorMsg);
+            }
+        });
     }
 
     const getInitials = (name: string) => {
@@ -65,7 +90,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
             <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#163f5f]/10 flex items-center justify-center text-[#163f5f]">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                             <Edit className="w-5 h-5" />
                         </div>
                         <div>
@@ -84,45 +109,45 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                         <div className='flex justify-start items-start pb-5 bg-[#163F5F]/0 p-3 rounded-xl w-full'>
                             <div className="w-16 h-16 rounded-full bg-[#163F5F] flex items-center justify-center text-white text-xl font-bold shrink-0">
-                                {getInitials(teacher.name)}
+                                {getInitials(teacher.user.fullName || '')}
                             </div>
                             <div className="flex flex-col items-center sm:items-start flex-1 text-center sm:text-left pl-3">
-                                <h3 className="text-lg font-bold text-[#1a1a2e]">{teacher.name}</h3>
-                                <p className="text-sm text-gray-500 mb-3">{teacher.email}</p>
+                                <h3 className="text-lg font-bold text-[#1a1a2e]">{teacher.user.fullName}</h3>
+                                <p className="text-sm text-gray-500 mb-3">{teacher.user.email}</p>
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
                                     <span className={`px-3 py-1 rounded-full text-xs font-semibold
-                                        ${teacher.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
-                                            teacher.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
+                                        ${teacher.user.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
+                                            teacher.user.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
                                                 'bg-[#fff8e6] text-[#f2a71b]'}`}
                                     >
-                                        {teacher.status}
+                                        {teacher.user.status}
                                     </span>
-                                    <span className="text-sm text-gray-500 font-medium">Joined {teacher.joined}</span>
+                                    <span className="text-sm text-gray-500 font-medium">Joined {teacher.createdAt ? new Date(teacher.createdAt).toLocaleDateString() : ''}</span>
                                 </div>
                             </div>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> First Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.Fname ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
-                                    {...register("Fname")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.firstName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
+                                    {...register("firstName")}
                                 />
-                                {errors.Fname && <span className="text-xs text-red-500 mt-1 block">{errors.Fname.message}</span>}
+                                {errors.firstName && <span className="text-xs text-red-500 mt-1 block">{errors.firstName.message}</span>}
                             </div>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> Last Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.Lname ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
-                                    {...register("Lname")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.lastName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
+                                    {...register("lastName")}
                                 />
-                                {errors.Lname && <span className="text-xs text-red-500 mt-1 block">{errors.Lname.message}</span>}
+                                {errors.lastName && <span className="text-xs text-red-500 mt-1 block">{errors.lastName.message}</span>}
                             </div>
                         </div>
                         <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Mail className="w-3.5 h-3.5" /> Email Address <span className="text-red-500">*</span></label>
-                            <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.email ? 'border-red-500' : 'border-slate-200'}`} placeholder="teacher@example.com"
+                            <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.email ? 'border-red-500' : 'border-slate-200'}`} placeholder="teacher@example.com"
                                 {...register("email")}
                             />
                             {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email.message}</span>}
@@ -130,14 +155,14 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Phone className="w-3.5 h-3.5" /> Phone Number <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.phone ? 'border-red-500' : 'border-slate-200'}`} placeholder="+1 (555) 000-0000"
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.phone ? 'border-red-500' : 'border-slate-200'}`} placeholder="+1 (555) 000-0000"
                                     {...register("phone")}
                                 />
                                 {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone.message}</span>}
                             </div>
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><MapPin className="w-3.5 h-3.5" /> Country <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.country ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter country"
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.country ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter country"
                                     {...register("country")}
                                 />
                                 {errors.country && <span className="text-xs text-red-500 mt-1 block">{errors.country.message}</span>}
@@ -145,37 +170,44 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col w-full'>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Calendar className="w-3.5 h-3.5" /> Date Of Birth <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.joined ? 'border-red-500' : 'border-slate-200'}`} placeholder="dd/mm/yyyy"
-                                    {...register("joined")}
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Calendar className="w-3.5 h-3.5" /> Password</label>
+                                <input type="password" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.password ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter to change password"
+                                    {...register("password")}
                                 />
-                                {errors.joined && <span className="text-xs text-red-500 mt-1 block">{errors.joined.message}</span>}
+                                {errors.password && <span className="text-xs text-red-500 mt-1 block">{errors.password.message}</span>}
                             </div>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Activity className="w-3.5 h-3.5" /> Status <span className="text-red-500">*</span></label>
-                                <select className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white border-slate-200"
+                                <select className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
                                     {...register("status")}>
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                    <option value="Pending">Pending</option>
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="INACTIVE">Inactive</option>
+                                    <option value="PENDING">Pending</option>
                                 </select>
                             </div>
                         </div>
-                        <div className='flex flex-col w-full'>
-                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><BookOpen className="w-3.5 h-3.5" /> Subject <span className="text-red-500">*</span></label>
-                            <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.subject ? 'border-red-500' : 'border-slate-200'}`} placeholder='Subject'
-                                {...register("subject")} />
-                            {errors.subject && <span className="text-xs text-red-500 mt-1 block">{errors.subject.message}</span>}
-                        </div>
-                        <div className='flex flex-col w-full'>
+                       <div className='flex flex-col w-full'>
                             <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><BookOpen className="w-3.5 h-3.5" /> Assign Courses <span className="text-red-500">*</span></label>
-                            <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white resize-none ${errors.coursesCount ? 'border-red-500' : 'border-slate-200'}`} placeholder='Enter assigned courses'
-                                {...register("coursesCount")} />
-                            {errors.coursesCount && <span className="text-xs text-red-500 mt-1 block">{errors.coursesCount.message}</span>}
+                            <Controller
+                                name="courseIds"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select
+                                        {...field}
+                                        mode="multiple"
+                                        placeholder="Select courses"
+                                        className="w-full custom-select"
+                                        options={enrolledCourses}
+                                        status={errors.courseIds ? 'error' : ''}
+                                    />
+                                )}
+                            />
+                            {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
                         </div>
+
                         <div className="w-full">
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><AlignLeft className="w-3.5 h-3.5" /> Bio</label>
-                            <textarea className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white min-h-[100px] resize-none ${errors.bio ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter bio"
+                            <textarea className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white min-h-25 resize-none ${errors.bio ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter bio"
                                 {...register("bio")}
                             />
                             {errors.bio && <span className="text-xs text-red-500 mt-1 block">{errors.bio.message}</span>}
@@ -193,9 +225,10 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                         </button>
                         <button
                             type="submit"
-                            className="px-6 py-2.5 text-[13px] font-bold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer"
+                            disabled={isPending}
+                            className="px-6 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                         >
-                            Update Teacher
+                            {isPending ? 'Updating...' : 'Update Teacher'}
                         </button>
                     </div>
                 </form>

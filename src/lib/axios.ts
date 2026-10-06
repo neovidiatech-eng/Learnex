@@ -43,7 +43,7 @@ const saveNewAccessToken = (token: string) => {
 const clearTokensAndRedirect = () => {
     localStorage.removeItem("access_token");
     sessionStorage.removeItem("access_token");
-    window.location.href = "/login";
+    window.location.href = "/";
 };
 
 let isRefreshing = false;

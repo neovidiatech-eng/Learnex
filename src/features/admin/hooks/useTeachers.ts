@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getAllTeachers, getTeacherById, exportTeachers, updateTeacherStatus, deleteTeacher } from "../services/teachersServices"
+import { getAllTeachers, getTeacherById, exportTeachers, updateTeacherStatus, deleteTeacher, createTeacher, updateTeacher } from "../services/teachersServices"
+import type { CreateTeacher } from "../../../types/teacher"
 
 export const useTeachers = (page: string, limit: string, search?: string, status?: string) => {
     return useQuery({
@@ -39,6 +40,27 @@ export const useUpdateTeacherStatus = (teacherId: string) => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["teachers"] });
             queryClient.invalidateQueries({ queryKey: ["teacher", teacherId] });
+        }
+    })
+}
+export const useCreateTeacher = () =>{
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn :(data:CreateTeacher) => createTeacher(data),
+        onSuccess: ()=>{
+        queryClient.invalidateQueries({ queryKey: ["teachers"] });
+ 
+        }
+    })
+}
+
+export const useUpdateTeacher = (teacherId:string) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: CreateTeacher) => updateTeacher(teacherId, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+            queryClient.invalidateQueries({ queryKey: ["student", teacherId] });
         }
     })
 }
