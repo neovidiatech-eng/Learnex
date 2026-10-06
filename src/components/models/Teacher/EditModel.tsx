@@ -1,5 +1,5 @@
 import { X, Edit, User, Mail, Phone, MapPin, Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
-import type { Teacher } from '../../../features/admin/pages/Teachers'
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { TeacherSchema, type TeacherFormValue } from "../../../lib/schema/TeacherSchema";
@@ -7,7 +7,7 @@ import { TeacherSchema, type TeacherFormValue } from "../../../lib/schema/Teache
 interface EditModelProps {
     isOpen: boolean;
     onClose: () => void;
-    teacher: Teacher | null
+    teacher: any | null
 }
 
 

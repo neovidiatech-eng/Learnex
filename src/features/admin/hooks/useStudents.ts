@@ -5,6 +5,7 @@ import type { CreateStudentPayload } from "../../../types/student"
 export const useStudents = (page: string, limit: string, search?: string,status?:string) => {
     return useQuery({
         queryKey: ["students", page, limit, search,status],
+        
         queryFn: () => getStudents(page, limit, search,status),
     })
 }
