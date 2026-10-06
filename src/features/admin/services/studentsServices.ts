@@ -1,12 +1,12 @@
 import api from "../../../lib/axios";
-import type { CreateStudent, GetStudentsResponse, Student } from "../../../types/student";
+import type { CreateStudentPayload, GetStudentsResponse, Student } from "../../../types/student";
 
-export const getStudents = async (page:string,limit:string,search?:string): Promise<GetStudentsResponse> => {
-    const response = await api.get(`api/v1/admin/students?page=${page}&limit=${limit}&search=${search}`)
+export const getStudents = async (page:string,limit:string,search?:string,status?:string): Promise<GetStudentsResponse> => {
+    const response = await api.get(`api/v1/admin/students?page=${page}&limit=${limit}&search=${search}&status=${status}`)
     return response.data
 }
 
-export const createStudent = async (data: CreateStudent) =>{
+export const createStudent = async (data: CreateStudentPayload) =>{
     const response = await api.post(`api/v1/admin/students`, data)
     return response.data
 }
@@ -21,8 +21,8 @@ export const getStudentById = async (studentId:string):Promise<Student> =>{
     return response.data.data.student
 }
 
-export const updateStudent = async (studentId:string, data: CreateStudent) =>{
-    const response = await api.put(`api/v1/admin/students/${studentId}`, data)
+export const updateStudent = async (studentId:string, data: CreateStudentPayload) =>{
+    const response = await api.patch(`api/v1/admin/students/${studentId}`, data)
     return response.data
 }
 
@@ -32,6 +32,6 @@ export const deleteStudent = async (studentId:string) =>{
 }
 
 export const updateStudentStatus = async (studentId:string) =>{
-    const response = await api.put(`api/v1/admin/students/${studentId}/status`)
+    const response = await api.patch(`api/v1/admin/students/${studentId}/status`)
     return response.data
 }

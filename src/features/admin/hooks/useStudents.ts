@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createStudent, deleteStudent, exportStudents, getStudentById, getStudents, updateStudent, updateStudentStatus } from "../services/studentsServices"
-import type { CreateStudent } from "../../../types/student"
+import type { CreateStudentPayload } from "../../../types/student"
 
-export const useStudents = (page: string, limit: string, search?: string) => {
+export const useStudents = (page: string, limit: string, search?: string,status?:string) => {
     return useQuery({
-        queryKey: ["students", page, limit, search],
-        queryFn: () => getStudents(page, limit, search),
+        queryKey: ["students", page, limit, search,status],
+        queryFn: () => getStudents(page, limit, search,status),
     })
 }
 
@@ -26,7 +26,7 @@ export const useExportStudents = () => {
 export const useCreateStudent = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data: CreateStudent) => createStudent(data),
+        mutationFn: (data: CreateStudentPayload) => createStudent(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["students"] });
         }
@@ -36,7 +36,7 @@ export const useCreateStudent = () => {
 export const useUpdateStudent = (studentId:string) => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data: CreateStudent) => updateStudent(studentId, data),
+        mutationFn: (data: CreateStudentPayload) => updateStudent(studentId, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["students"] });
             queryClient.invalidateQueries({ queryKey: ["student", studentId] });

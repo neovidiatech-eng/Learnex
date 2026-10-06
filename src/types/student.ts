@@ -67,10 +67,15 @@ export interface GetStudentsResponse {
   };
 }
 
-export interface CreateStudent{
-  fullName:string;
-  email:string;
-  phone:string;
-  password:string;
-  dateOfBirth:string;
+export interface CreateStudentPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phone: string;
+  country: string;
+  dateOfBirth: string;
+  status: "ACTIVE" | "INACTIVE" | "PENDING";
+  notes: string;
+  courseIds: string[];
 }

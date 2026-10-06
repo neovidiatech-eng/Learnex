@@ -1,9 +1,16 @@
 import { X, Edit, User, Mail, Phone, MapPin, Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
 import type { Student } from '../../../types/student'
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { StudentSchema, type StudentFormValue } from '../../../lib/schema/StudentSchema';
+import { useForm, Controller } from 'react-hook-form';
+import { z } from 'zod';
+import { StudentSchema } from '../../../lib/schema/StudentSchema';
+import { Select, message } from 'antd';
 
+const EditStudentSchema = StudentSchema.extend({ password: z.string().optional().or(z.literal('')) });
+type EditStudentFormValue = z.infer<typeof EditStudentSchema>;
+import { useCourses } from '../../../features/admin/hooks/useCourses';
+import { useUpdateStudent } from '../../../features/admin/hooks/useStudents';
+import { useState } from 'react';
 interface EditModelProps {
     isOpen: boolean;
     onClose: () => void;
@@ -12,27 +19,70 @@ interface EditModelProps {
 
 
 export default function EditModel({ isOpen, onClose, student }: EditModelProps) {
+    const [page] = useState("1")
+    const [limit] = useState("10")
+    const { data:courses } = useCourses(page, limit);
+    const { mutate: updateStudent, isPending } = useUpdateStudent(student?.id as string);
+
+    const enrolledCourses = courses?.data?.courses?.map((course) => ({
+        value: course.id,
+        label: course.translations?.[0]?.title || 'Unknown Course'
+    })) || [];
+
+    const studentEnrollments = (student as any)?.courseEnrollments || (student?.user as any)?.courseEnrollments || [];
+    
+    studentEnrollments.forEach((enrollment: any) => {
+        const id = enrollment.courseId || enrollment.course?.id;
+        const title = enrollment.course?.translations?.[0]?.title || `Enrolled Course`;
+        
+        if (id && !enrolledCourses.find((c: any) => c.value === id)) {
+            enrolledCourses.push({
+                value: id,
+                label: title
+            });
+        }
+    });
+
     const {
         register,
+        control,
         handleSubmit,
         formState: { errors }
-    } = useForm<StudentFormValue>({
-        resolver: zodResolver(StudentSchema),
+    } = useForm<EditStudentFormValue>({
+        resolver: zodResolver(EditStudentSchema),
         values: {
-            Fname: student?.user?.fullName?.split(' ')[0] || '',
-            Lname: student?.user?.fullName?.split(' ').slice(1).join(' ') || '',
+            firstName: student?.user?.fullName?.split(' ')[0] || '',
+            lastName: student?.user?.fullName?.split(' ').slice(1).join(' ') || '',
             email: student?.user?.email || '',
+            password: '',
             phone: student?.user?.phone || '',
             country: student?.user?.country || '',
             status: (student?.user?.status as any) || 'ACTIVE',
-            joined: student?.createdAt || '',
-            courses: student?.user?.courseEnrollments?.length || 0,
+            dateOfBirth: student?.createdAt || '',
+            courseIds: studentEnrollments.map((c: any) => c.courseId || c.course?.id).filter(Boolean),
             notes: student?.notes || ''
         }
     });
 
-    const onSubmit = (data: StudentFormValue) => {
-        console.log("Data is valid!", data);
+    const onSubmit = (data: EditStudentFormValue) => {
+        const payload = { ...data };
+        if (!payload.notes || payload.notes.trim() === '') {
+            delete payload.notes;
+        }
+        if (!payload.password || payload.password.trim() === '') {
+            delete payload.password;
+        }
+        
+        updateStudent(payload as any, {
+            onSuccess: () => {
+                message.success('Student updated successfully!');
+                onClose();
+            },
+            onError: (error: any) => {
+                const errorMsg = error?.response?.data?.message || error?.response?.data?.error || 'Failed to update student';
+                message.error(errorMsg);
+            }
+        });
     }
 
     const getInitials = (name: string) => {
@@ -104,17 +154,17 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> First Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.Fname ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
-                                    {...register("Fname")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.firstName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
+                                    {...register("firstName")}
                                 />
-                                {errors.Fname && <span className="text-xs text-red-500 mt-1 block">{errors.Fname.message}</span>}
+                                {errors.firstName && <span className="text-xs text-red-500 mt-1 block">{errors.firstName.message}</span>}
                             </div>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> Last Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.Lname ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
-                                    {...register("Lname")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.lastName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
+                                    {...register("lastName")}
                                 />
-                                {errors.Lname && <span className="text-xs text-red-500 mt-1 block">{errors.Lname.message}</span>}
+                                {errors.lastName && <span className="text-xs text-red-500 mt-1 block">{errors.lastName.message}</span>}
                             </div>
                         </div>
                         <div>
@@ -143,26 +193,40 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Calendar className="w-3.5 h-3.5" /> Date Of Birth <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.joined ? 'border-red-500' : 'border-slate-200'}`} placeholder="dd/mm/yyyy"
-                                    {...register("joined")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.dateOfBirth ? 'border-red-500' : 'border-slate-200'}`} placeholder="dd/mm/yyyy"
+                                    {...register("dateOfBirth")}
                                 />
-                                {errors.joined && <span className="text-xs text-red-500 mt-1 block">{errors.joined.message}</span>}
+                                {errors.dateOfBirth && <span className="text-xs text-red-500 mt-1 block">{errors.dateOfBirth.message}</span>}
                             </div>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Activity className="w-3.5 h-3.5" /> Status <span className="text-red-500">*</span></label>
                                 <select className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
                                     {...register("status")}>
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                    <option value="Pending">Pending</option>
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="PENDING_VERIFICATION">Pending Verification</option>
+                                    <option value="PENDING_REVIEW">Pending Review</option>
+                                    <option value="SUSPENDED">Suspended</option>
+                                    <option value="BLOCKED">Blocked</option>
                                 </select>
                             </div>
                         </div>
                         <div className='flex flex-col w-full'>
                             <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><BookOpen className="w-3.5 h-3.5" /> Assign Courses <span className="text-red-500">*</span></label>
-                            <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white resize-none ${errors.courses ? 'border-red-500' : 'border-slate-200'}`} placeholder='Enter assigned courses'
-                                {...register("courses", { valueAsNumber: true })} />
-                            {errors.courses && <span className="text-xs text-red-500 mt-1 block">{errors.courses.message}</span>}
+                            <Controller
+                                name="courseIds"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select
+                                        {...field}
+                                        mode="multiple"
+                                        placeholder="Select courses"
+                                        className="w-full custom-select"
+                                        options={enrolledCourses}
+                                        status={errors.courseIds ? 'error' : ''}
+                                    />
+                                )}
+                            />
+                            {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
                         </div>
                         <div className='flex flex-col w-full'>
                             <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><AlignLeft className="w-3.5 h-3.5" /> Notes</label>
@@ -183,9 +247,10 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
                         </button>
                         <button
                             type="submit"
-                            className="px-6 py-2.5 text-[13px]  font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer"
+                            disabled={isPending}
+                            className="px-6 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                            Update Student
+                            {isPending ? 'Updating...' : 'Update Student'}
                         </button>
                     </div>
                 </form>

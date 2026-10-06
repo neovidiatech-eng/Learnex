@@ -62,10 +62,11 @@ export default function Students() {
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false) 
 
-  const [page] = useState<string>("1")
+  const [page, setPage] = useState<string>("1")
   const [limit] = useState<string>("10")
   const [searchTerm, setSearchTerm] = useState<string>("")
   const [debouncedSearch, setDebouncedSearch] = useState<string>("")
+  const [status, setStatus] = useState("");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -75,7 +76,8 @@ export default function Students() {
     return () => clearTimeout(timer)
   }, [searchTerm])
 
-  const {data:studentsData,isLoading , error ,isError}=useStudents(page,limit,debouncedSearch);
+  const {data:studentsData,isLoading , error ,isError}=useStudents(page,limit,debouncedSearch,status);
+
 const {
    data: studentDetails,
   isLoading: isStudentLoading,
@@ -243,11 +245,17 @@ const columns = useMemo(
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
-              <select className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
-                <option>All Status</option>
-                <option>Active</option>
-                <option>Inactive</option>
-                <option>Pending</option>
+              <select
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage("1")
+              }}
+              className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
+                 <option value="">All Status</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="PENDING">Pending</option>
               </select>
               <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8b9ab0] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
