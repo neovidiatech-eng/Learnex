@@ -2,7 +2,10 @@ import api from "../../../lib/axios";
 import type { CreateStudentPayload, GetStudentsResponse, Student } from "../../../types/student";
 
 export const getStudents = async (page:string,limit:string,search?:string,status?:string): Promise<GetStudentsResponse> => {
-    const response = await api.get(`api/v1/admin/students?page=${page}&limit=${limit}&search=${search}&status=${status}`)
+     const params: any = { page, limit };
+    if (search) params.search = search;
+    if (status) params.status = status;
+    const response = await api.get(`api/v1/admin/students`,{params})
     return response.data
 }
 

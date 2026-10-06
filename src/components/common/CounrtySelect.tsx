@@ -30,7 +30,7 @@ export default function CountrySelect({
       >
         <option value="">Select country</option>
 
-        {countries.map((country) => (
+        {countries.map((country: any) => (
           <option key={country.value} value={country.label}>
             {country.label}
           </option>

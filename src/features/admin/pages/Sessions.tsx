@@ -4,7 +4,7 @@ import { Table } from "../../../components/ui/Table";
 import { useState, useMemo } from "react";
 import AddButton from "../../../components/ui/AddButton";
 import { Search } from "lucide-react";
-import type { Teacher } from "./Teachers";
+
 import AddSessionodal from "../../../components/models/Session/AddSessionodal";
 import ViewSessionModal from "../../../components/models/Session/ViewSessionModal";
 import { useNavigate } from "react-router-dom";
@@ -26,7 +26,7 @@ const mockData: Sessions[] = [
     { id: "5", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Completed" },
 ]
 
-const tutorData: Teacher[] = [
+const tutorData: any[] = [
     { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
     { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
     { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
@@ -214,7 +214,7 @@ function Sessions() {
                 isOpen={isDeleteModalOpen}
                 onClose={() => { setIsDeleteModalOpen(false); setSelectedSession(undefined); }}
                 name={selectedSession?.title || ''}
-            />
+            />ارفع
         </div>
     )
 }
