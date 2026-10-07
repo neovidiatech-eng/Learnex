@@ -10,7 +10,7 @@ interface ViewModalProps {
 }
 
 export default function ViewModal({ isOpen, onClose, category }: ViewModalProps) {
-    const { data: categoryDetails, isLoading } = useGetCategoryById(category?.id);
+    const { data: categoryDetails, isLoading } = useGetCategoryById(category?.id, isOpen);
     const [imageError, setImageError] = useState(false);
 
     const currentCategory = categoryDetails || category;

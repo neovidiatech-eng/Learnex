@@ -19,8 +19,8 @@ interface EditModelProps {
 
 
 export default function EditModel({ isOpen, onClose, student }: EditModelProps) {
-    const [page] = useState("1")
-    const [limit] = useState("10")
+    const [page] = useState(1);
+    const [limit] = useState(10);
     const { data:courses } = useCourses(page, limit);
     const { mutate: updateStudent, isPending } = useUpdateStudent(student?.id as string);
 

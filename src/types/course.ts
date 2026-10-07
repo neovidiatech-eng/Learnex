@@ -31,6 +31,7 @@ export interface Instructor {
     id: string;
     fullName: string;
     email: string;
+    phone?: string;
     profilePhoto: string | null;
 }
 
@@ -103,11 +104,12 @@ export interface Course {
     instructorId: string;
     createdAt: string;
     updatedAt: string;
+    type?: string;
     translations: CourseTranslation[];
     category: Category;
     instructor: Instructor;
     sections: Section[];
-    _count: CourseCount;
+    _count?: CourseCount;
 }
 
 export interface Pagination {
@@ -123,5 +125,12 @@ export interface CoursesResponse {
     data: {
         courses: Course[];
         pagination: Pagination;
+    };
+}
+
+export interface CourseDetailsResponse {
+    message: string;
+    data: {
+        course: Course;
     };
 }

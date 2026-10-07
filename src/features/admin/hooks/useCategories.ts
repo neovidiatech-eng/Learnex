@@ -1,5 +1,5 @@
 import type { GetCategoriesResponse } from "../../../types/categories";
-import { getCategories } from "../services/categoriesService";
+import { deleteCategories, getCategories, updateCategories } from "../services/categoriesService";
 import { useQuery } from "@tanstack/react-query";
 import { createCategories } from "../services/categoriesService"
 import type { CreateCategoriesPayload } from "../../../types/categories"
@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useMutation } from "@tanstack/react-query"
 import type {Categories} from "../../../types/categories";
 import { getCategoriesById } from "../services/categoriesService";
+import type { UpdateCategoryPayload } from "../../../types/categories";
 
 
 
@@ -31,10 +32,32 @@ export const useCreateCategories = () => {
 
     )
 }
-export const useGetCategoryById = (id?: string) => {
+export const useGetCategoryById = (id?: string, enabled = true) => {
     return useQuery<Categories>({
         queryKey: ["categories", id],
         queryFn: () => getCategoriesById(id!),
-        enabled: !!id,
+        enabled: !!id && enabled,
+    });
+};
+
+
+export const useUpdateCategories = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: UpdateCategoryPayload }) => updateCategories(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
+        },
+    });
+};
+
+
+export const useDeleteCategories = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (id: string) => deleteCategories(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
+        },
     });
 };

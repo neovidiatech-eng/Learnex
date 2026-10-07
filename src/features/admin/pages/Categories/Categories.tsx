@@ -10,15 +10,10 @@ import Pagination from "../../../../components/ui/Pagination";
 
 function Categories() {
     const [isAddModalOpen, setIsAddModelOpen] = useState(false);
-    // const [selectedCategory] = useState<Categories | null>(null);
-
-
-
     const [page, setPage] = useState<number>(1)
     const [limit] = useState<number>(10)
     const [search] = useState<string>("")
     const [locale] = useState<string>("en")
-
 
     const { data, isLoading, isError, error } = useGetCategories(page, limit, search, locale)
 
@@ -35,7 +30,6 @@ function Categories() {
                 <AddButton onClick={() => {
                     setIsAddModelOpen(true)
                 }}>
-
                     Add Category
                 </AddButton>
             </div>
@@ -57,7 +51,14 @@ function Categories() {
                 pagination={pagination}
             />
 
-            <AddModal isOpen={isAddModalOpen} onClose={() => { setIsAddModelOpen(false) }} />
+            {isAddModalOpen && (
+                <AddModal
+                    isOpen={isAddModalOpen}
+                    onClose={() => {
+                        setIsAddModelOpen(false);
+                    }}
+                />
+            )}
         </div>
     )
 }

@@ -4,6 +4,7 @@ import ViewModal from "../../../../components/models/Category/ViewModal";
 import DeleteModal from "../../../../components/models/DeleteModal";
 import { useState } from "react";
 import type { Categories } from "../../../../types/categories";
+import { useDeleteCategories } from "../../../../features/admin/hooks/useCategories";
 
 interface CatCardProps {
     categories: Categories[];
@@ -16,35 +17,22 @@ interface CategoryCardItemProps {
     onDelete: (category: Categories) => void;
 }
 
-function getCategoryImage(category: Categories): string | null {
-    const img = category?.image;
-    let path: string | null = null;
-
-    if (typeof img === "string" && img.trim()) {
-        path = img;
-    }
-
-    if (!path) {
-        path = category?.imageUrl || category?.image_url || null;
-    }
-
-    if (typeof path === "string" && path.trim()) {
-        if (path.startsWith("http")) {
-            return path.includes("learnx.agro-plus.net")
-                ? path.replace(/^https?:\/\/learnx\.agro-plus\.net/, "")
-                : path;
-        }
-        return `/uploads/categories/${path.replace(/^(\/?uploads\/categories\/|\/)/, "")}`;
-    }
-
-    return null;
-}
-
 function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemProps) {
     const [imageError, setImageError] = useState(false);
-    const categoryName = item?.translations?.[0]?.name || item?.slug || "Category";
-    const imageSrc = getCategoryImage(item);
+    const categoryName = item?.translations?.[0]?.name || item?.slug;
+    const categoryCoursesCount= item?.coursesCount || 0;
+    const categoryImage = item?.image;
+    const imageUrl = typeof categoryImage === "string" && categoryImage.trim()
+        ? (categoryImage.startsWith("http")
+            ? (categoryImage.includes("learnx.agro-plus.net")
+                ? categoryImage.replace(/^https?:\/\/learnx\.agro-plus\.net/, "")
+                : categoryImage)
+            : `/uploads/categories/${categoryImage.replace(/^(\/?uploads\/categories\/|\/)/, "")}`)
+        : categoryImage instanceof File
+            ? URL.createObjectURL(categoryImage)
+            : null;
 
+ 
     return (
         <div
             className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-row items-center gap-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
@@ -52,10 +40,12 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
         >
             <div className="flex flex-col gap-3 w-full">
                 <div className="flex flex-row justify-between items-center gap-5">
-                    <div className="w-18 h-18 rounded-xl overflow-hidden bg-slate-200/70 border border-slate-200 flex items-center justify-center shrink-0 shadow-sm">
-                        {imageSrc && !imageError ? (
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-200/70 border border-slate-200 flex items-center justify-center shrink-0 shadow-sm">
+                        {
+                        imageUrl && !imageError ? (
                             <img
-                                src={imageSrc}
+                                src={
+                                imageUrl}
                                 alt={categoryName}
                                 className="w-full h-full object-cover"
                                 referrerPolicy="no-referrer"
@@ -67,7 +57,7 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
                             </div>
                         )}
                     </div>
-                    <h1 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors flex-1 truncate">
+                    <h1 className="text-md font-bold text-gray-900 group-hover:text-blue-600 transition-colors flex-1 truncate">
                         {categoryName}
                     </h1>
                     <div className="flex gap-4">
@@ -96,7 +86,7 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
                 <div className="flex flex-row items-center gap-2">
                     <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
                     <p className="text-xs text-gray-600 font-semibold bg-gray-50 px-2.5 py-1 rounded-md">
-                        {item.coursesCount ?? 0} courses
+                        {categoryCoursesCount } courses
                     </p>
                 </div>
             </div>
@@ -109,6 +99,19 @@ function CatCard({ categories }: CatCardProps) {
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Categories | null>(null);
+
+    const { mutate: deleteCategory } = useDeleteCategories();
+
+    const handleDelete = () => {
+        if (selectedCategory?.id) {
+            deleteCategory(selectedCategory.id, {
+                onSuccess: () => {
+                    setIsDeleteOpen(false);
+                    setSelectedCategory(null);
+                },
+            });
+        }
+    };
 
     return (
         <div className="p-1">
@@ -132,9 +135,37 @@ function CatCard({ categories }: CatCardProps) {
                     />
                 ))}
             </div>
-            <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} category={selectedCategory as any} />
-            <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} category={selectedCategory} />
-            <DeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} name={selectedCategory?.slug || ''} />
+            {isEditOpen && (
+                <EditModal
+                    isOpen={isEditOpen}
+                    onClose={() => {
+                        setIsEditOpen(false);
+                        setSelectedCategory(null);
+                    }}
+                    category={selectedCategory as any}
+                />
+            )}
+            {isViewOpen && (
+                <ViewModal
+                    isOpen={isViewOpen}
+                    onClose={() => {
+                        setIsViewOpen(false);
+                        setSelectedCategory(null);
+                    }}
+                    category={selectedCategory}
+                />
+            )}
+            {isDeleteOpen && (
+                <DeleteModal
+                    isOpen={isDeleteOpen}
+                    onClose={() => {
+                        setIsDeleteOpen(false);
+                        setSelectedCategory(null);
+                    }}
+                    name={selectedCategory?.translations?.[0]?.name || selectedCategory?.slug || ''}
+                    onDelete={handleDelete}
+                />
+            )}
         </div>
     );
 }
