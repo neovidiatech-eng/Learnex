@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BookOpen, Globe, Users, X, Loader2, Image as ImageIcon } from "lucide-react";
+import { BookOpen, Globe, X, Loader2, Image as ImageIcon } from "lucide-react";
 import type { Categories } from "../../../types/categories";
 import { useGetCategoryById } from "../../../features/admin/hooks/useCategories";
 

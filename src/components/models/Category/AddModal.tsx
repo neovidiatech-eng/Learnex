@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Globe, Folder, BookOpen, Users, AlignLeft, UploadCloud, Image as ImageIcon, Trash2, Loader2 } from "lucide-react";
+import { X, Globe, Folder, BookOpen, AlignLeft, UploadCloud, Image as ImageIcon, Trash2, Loader2 } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { CategoriesSchema, type CategoryForm } from "../../../lib/schema/CateogriesSchema";
