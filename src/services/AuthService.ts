@@ -9,8 +9,11 @@ export const login = async (data: LoginInput) => {
 };
 
 export const refreshAccessToken = async () => {
+  const refreshToken = localStorage.getItem("refresh_token") || sessionStorage.getItem("refresh_token");
   const response = await axios.get(`${baseURL}/api/v1/admin/auth/refresh-token`, {
-      withCredentials: true
+      headers: {
+          Authorization: `Bearer ${refreshToken}`
+      }
   });
   return response.data;
 }
@@ -23,6 +26,8 @@ export const logOut = async ()=>{
   } finally {
     localStorage.removeItem("access_token");
     sessionStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    sessionStorage.removeItem("refresh_token");
     window.location.href = "/login";
   }
 }

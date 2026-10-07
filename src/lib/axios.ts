@@ -30,13 +30,18 @@ api.interceptors.request.use(
     },
 );
 
-const isRemembered = () => !!localStorage.getItem("access_token");
+const isRemembered = () => !!localStorage.getItem("access_token") || !!localStorage.getItem("refresh_token");
 
-const saveNewAccessToken = (token: string) => {
+const getRefreshToken = () =>
+    localStorage.getItem("refresh_token") || sessionStorage.getItem("refresh_token");
+
+const saveTokens = (accessToken: string, refreshToken?: string) => {
     if (isRemembered()) {
-        localStorage.setItem("access_token", token);
+        localStorage.setItem("access_token", accessToken);
+        if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
     } else {
-        sessionStorage.setItem("access_token", token);
+        sessionStorage.setItem("access_token", accessToken);
+        if (refreshToken) sessionStorage.setItem("refresh_token", refreshToken);
     }
 };
 
@@ -60,14 +65,12 @@ const processQueue = (error: unknown, token: string | null = null) => {
     failedQueue = [];
 };
 
-// ─── Response Interceptor ───────────────────────────────────────────────────
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const status = error.response?.status;
         const originalRequest = error.config;
 
-        // ── Refresh Token Logic ──────────────────────────────────────────────
         if (status === 401 && !originalRequest._retry) {
             if (isRefreshing) {
                 // Queue this request until refresh is done
@@ -79,20 +82,33 @@ api.interceptors.response.use(
                 }).catch((err) => Promise.reject(err));
             }
 
+            const currentRefreshToken = getRefreshToken();
+            if (!currentRefreshToken) {
+                clearTokensAndRedirect();
+                return Promise.reject(error);
+            }
+
             originalRequest._retry = true;
             isRefreshing = true;
 
             try {
                 const response = await axios.get(`${baseURL}/api/v1/admin/auth/refresh-token`, {
-                    withCredentials: true
+                    headers: {
+                        Authorization: `Bearer ${currentRefreshToken}`,
+                    },
                 });
+
                 const newAccessToken = response.data?.data?.credentials?.access_token
                     || response.data?.data?.access_token
                     || response.data?.access_token;
 
+                const newRefreshToken = response.data?.data?.credentials?.refresh_token
+                    || response.data?.data?.refresh_token
+                    || response.data?.refresh_token;
+
                 if (!newAccessToken) throw new Error("No access token in refresh response");
 
-                saveNewAccessToken(newAccessToken);
+                saveTokens(newAccessToken, newRefreshToken);
                 processQueue(null, newAccessToken);
 
                 // Retry the original failed request with the new token
