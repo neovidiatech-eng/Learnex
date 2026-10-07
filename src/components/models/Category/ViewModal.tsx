@@ -25,8 +25,8 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                 : categoryImage)
             : `/uploads/categories/${categoryImage.replace(/^(\/?uploads\/categories\/|\/)/, "")}`)
         : categoryImage instanceof File
-        ? URL.createObjectURL(categoryImage)
-        : null;
+            ? URL.createObjectURL(categoryImage)
+            : null;
 
     useEffect(() => {
         setImageError(false);
@@ -99,28 +99,32 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
 
                             {/* Stats Grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                    <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#163f5f] shrink-0">
-                                        <Users className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Students</p>
-                                        <p className="text-[14px] font-bold text-[#1a1a2e]">{currentCategory?.studentsCount ?? 0}</p>
-                                    </div>
-                                </div>
-                                <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                    <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#163f5f] shrink-0">
-                                        <BookOpen className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses</p>
-                                        <p className="text-[14px] font-bold text-[#1a1a2e]">{currentCategory?.coursesCount ?? 0}</p>
-                                    </div>
-                                </div>
-
-                                <div className="col-span-2 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                                <div className="col-span-1 sm:col-span-2 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-1">Description</p>
                                     <p className="text-[14px] text-slate-700 leading-relaxed">{categoryDescription}</p>
+                                </div>
+                                <div className="col-span-1 sm:col-span-2 w-full bg-white border border-gray-100 rounded-2xl p-4 shadow-sm overflow-y-auto max-h-48">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#163f5f] shrink-0">
+                                            <BookOpen className="w-5 h-5" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{currentCategory?.coursesCount ?? 0}</p>
+                                        </div>
+                                    </div>
+                                    {Array.isArray((currentCategory as any)?.courses) && (currentCategory as any).courses.length > 0 && (
+                                        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col gap-2">
+                                            {(currentCategory as any).courses.map((course: any, idx: number) => (
+                                                <div key={course.id || idx} className="flex items-center gap-2.5 text-sm text-slate-700">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#163f5f] shrink-0" />
+                                                    <span className="font-medium text-[13px] text-slate-800 truncate">
+                                                        {course?.translations?.[0]?.title || course?.title || course?.name || 'Untitled Course'}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

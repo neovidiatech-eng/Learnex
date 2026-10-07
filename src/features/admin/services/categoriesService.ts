@@ -14,8 +14,6 @@ export const createCategories = async (data: CreateCategoriesPayload): Promise<G
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("description", data.description);
-    // formData.append("coursesCount", String(data.coursesCount));
-    // formData.append("studentsCount", String(data.studentsCount));
     formData.append("slug", data.slug || data.name.toLowerCase().trim().replace(/\s+/g, '-'));
     formData.append("locale", data.locale || "en");
     formData.append("image", data.image);

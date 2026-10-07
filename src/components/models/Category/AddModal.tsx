@@ -28,8 +28,6 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
         defaultValues: {
             name: '',
             description: '',
-            coursesCount: 1,
-            studentsCount: 1,
             locale: 'en',
             image: undefined,
         }
@@ -63,8 +61,6 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
             name: data.name,
             description: data.description,
             slug: data.name.toLowerCase().replace(/\s+/g, '_'),
-            // coursesCount: data.coursesCount,
-            // studentsCount: data.studentsCount,
             locale: data.locale || "en",
             image: data.image as File,
         }, {
@@ -191,22 +187,6 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                                     {...register("coursesCount", { valueAsNumber: true })}
                                 />
                                 {errors.coursesCount && <span className="text-xs text-red-500 mt-1 block">{errors.coursesCount.message}</span>}
-                            </div>
-                        </div>
-
-                        {/* Students Number */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Users className="w-3.5 h-3.5" /> Students Number <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    type="number"
-                                    className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.studentsCount ? 'border-red-500' : 'border-slate-200'}`}
-                                    placeholder="0"
-                                    {...register("studentsCount", { valueAsNumber: true })}
-                                />
-                                {errors.studentsCount && <span className="text-xs text-red-500 mt-1 block">{errors.studentsCount.message}</span>}
                             </div>
                         </div>
 

@@ -1,14 +1,107 @@
-import { Edit, Trash } from "lucide-react";
+import { Edit, Trash, Image as ImageIcon } from "lucide-react";
 import EditModal from "../../../../components/models/Category/EditModal";
 import ViewModal from "../../../../components/models/Category/ViewModal";
 import DeleteModal from "../../../../components/models/DeleteModal";
 import { useState } from "react";
 import type { Categories } from "../../../../types/categories";
 
-
-
 interface CatCardProps {
     categories: Categories[];
+}
+
+interface CategoryCardItemProps {
+    item: Categories;
+    onView: (category: Categories) => void;
+    onEdit: (category: Categories) => void;
+    onDelete: (category: Categories) => void;
+}
+
+function getCategoryImage(category: Categories): string | null {
+    const img = category?.image;
+    let path: string | null = null;
+
+    if (typeof img === "string" && img.trim()) {
+        path = img;
+    }
+
+    if (!path) {
+        path = category?.imageUrl || category?.image_url || null;
+    }
+
+    if (typeof path === "string" && path.trim()) {
+        if (path.startsWith("http")) {
+            return path.includes("learnx.agro-plus.net")
+                ? path.replace(/^https?:\/\/learnx\.agro-plus\.net/, "")
+                : path;
+        }
+        return `/uploads/categories/${path.replace(/^(\/?uploads\/categories\/|\/)/, "")}`;
+    }
+
+    return null;
+}
+
+function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemProps) {
+    const [imageError, setImageError] = useState(false);
+    const categoryName = item?.translations?.[0]?.name || item?.slug || "Category";
+    const imageSrc = getCategoryImage(item);
+
+    return (
+        <div
+            className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-row items-center gap-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
+            onClick={() => onView(item)}
+        >
+            <div className="flex flex-col gap-3 w-full">
+                <div className="flex flex-row justify-between items-center gap-5">
+                    <div className="w-18 h-18 rounded-xl overflow-hidden bg-slate-200/70 border border-slate-200 flex items-center justify-center shrink-0 shadow-sm">
+                        {imageSrc && !imageError ? (
+                            <img
+                                src={imageSrc}
+                                alt={categoryName}
+                                className="w-full h-full object-cover"
+                                referrerPolicy="no-referrer"
+                                onError={() => setImageError(true)}
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-slate-200/80 flex flex-col items-center justify-center text-slate-400">
+                                <ImageIcon className="w-7 h-7 text-slate-400" />
+                            </div>
+                        )}
+                    </div>
+                    <h1 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors flex-1 truncate">
+                        {categoryName}
+                    </h1>
+                    <div className="flex gap-4">
+                        <button
+                            type="button"
+                            className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(item);
+                            }}
+                        >
+                            <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                            type="button"
+                            className="text-gray-500 hover:text-red-600 transition-colors cursor-pointer p-1"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(item);
+                            }}
+                        >
+                            <Trash className="w-4 h-4" />
+                        </button>
+                    </div>
+                </div>
+                <div className="flex flex-row items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+                    <p className="text-xs text-gray-600 font-semibold bg-gray-50 px-2.5 py-1 rounded-md">
+                        {item.coursesCount ?? 0} courses
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
 }
 
 function CatCard({ categories }: CatCardProps) {
@@ -21,56 +114,29 @@ function CatCard({ categories }: CatCardProps) {
         <div className="p-1">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {categories.map((item, index) => (
-                    <div key={index} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-row items-center gap-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
-                        onClick={() => {
-                            setSelectedCategory(item);
+                    <CategoryCardItem
+                        key={item.id || index}
+                        item={item}
+                        onView={(cat) => {
+                            setSelectedCategory(cat);
                             setIsViewOpen(true);
                         }}
-                    >
-                        <div className={`p-4 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                            {/* <item.icon className={`${item.iconColor} w-8 h-8`} /> */}
-                        </div>
-                        <div className="flex flex-col gap-1">
-                            <div className="flex flex-row justify-between items-center">
-                                <h1 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{item.slug}</h1>
-                                <div className="flex gap-2 pb-6">
-                                    <button
-                                        className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedCategory(item);
-                                            setIsEditOpen(true);
-                                        }}
-                                    >
-                                        <Edit className="w-4 h-4" />
-                                    </button>
-                                    <button 
-                                        className="text-gray-500 hover:text-red-600 transition-colors cursor-pointer p-1"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedCategory(item);
-                                            setIsDeleteOpen(true);
-                                        }}
-                                    >
-                                        <Trash className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="flex flex-row gap-3 items-center">
-                                <p className="text-xs text-gray-600 font-semibold bg-gray-50 px-2.5 py-1 rounded-md">{item.coursesCount} courses</p>
-                                <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-                                <p className="text-xs text-gray-600 font-semibold bg-gray-50 px-2.5 py-1 rounded-md">{item.studentsCount} students</p>
-                            </div>
-                        </div>
-                    </div>
+                        onEdit={(cat) => {
+                            setSelectedCategory(cat);
+                            setIsEditOpen(true);
+                        }}
+                        onDelete={(cat) => {
+                            setSelectedCategory(cat);
+                            setIsDeleteOpen(true);
+                        }}
+                    />
                 ))}
             </div>
-            <EditModal isOpen={isEditOpen} onClose={()=>setIsEditOpen(false)} category={selectedCategory} />
-            <ViewModal isOpen={isViewOpen} onClose={()=>setIsViewOpen(false)} category={selectedCategory} />
-            <DeleteModal isOpen={isDeleteOpen} onClose={()=>setIsDeleteOpen(false)} name={selectedCategory?.slug || ''} />
+            <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} category={selectedCategory as any} />
+            <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} category={selectedCategory} />
+            <DeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} name={selectedCategory?.slug || ''} />
         </div>
-
-    )
+    );
 }
 
 export default CatCard;
