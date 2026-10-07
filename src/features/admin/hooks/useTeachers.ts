@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getAllTeachers, getTeacherById, exportTeachers, updateTeacherStatus, deleteTeacher, createTeacher, updateTeacher } from "../services/teachersServices"
+import { getAllTeachers, getTeacherById, exportTeachers, updateTeacherStatus, deleteTeacher, createTeacher, updateTeacher, assignCourse, uploadCV } from "../services/teachersServices"
 import type { CreateTeacher } from "../../../types/teacher"
 
 export const useTeachers = (page: string, limit: string, search?: string, status?: string) => {
@@ -61,6 +61,28 @@ export const useUpdateTeacher = (teacherId:string) => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["students"] });
             queryClient.invalidateQueries({ queryKey: ["student", teacherId] });
+        }
+    })
+}
+
+export const useAssignCourses = (teacherId:string)=>{
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (courseIds: string[]) => assignCourse(teacherId, courseIds),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["teachers"] });
+            queryClient.invalidateQueries({ queryKey: ["teacher", teacherId] });
+        }
+    })
+}
+
+export const useUploadCV = (teacherId:string)=>{
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (cvUrl: File) => uploadCV(teacherId, cvUrl),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["teachers"] });
+            queryClient.invalidateQueries({ queryKey: ["teacher", teacherId] });
         }
     })
 }

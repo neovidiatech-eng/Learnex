@@ -54,8 +54,7 @@ export interface TeacherListResponse {
 }
 
 export interface CreateTeacher {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   email: string;
   password?: string;
   phone: string;

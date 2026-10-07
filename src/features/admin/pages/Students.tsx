@@ -252,10 +252,12 @@ const columns = useMemo(
                 setPage("1")
               }}
               className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
-                 <option value="">All Status</option>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-                <option value="PENDING">Pending</option>
+                  <option value="">All Status</option>
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="PENDING_VERIFICATION">Pending Verification</option>
+                                    <option value="PENDING_REVIEW">Pending Review</option>
+                                    <option value="SUSPENDED">Suspended</option>
+                                    <option value="BLOCKED">Blocked</option>
               </select>
               <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8b9ab0] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>

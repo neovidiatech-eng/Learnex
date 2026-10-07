@@ -35,14 +35,13 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
     } = useForm<TeacherFormValue>({
         resolver: zodResolver(TeacherSchema),
         defaultValues: {
-            firstName: '',
-            lastName: '',
+            fullName: '',
             email: '',
             password: '',
             phone: '',
             country: '',
-            subject: 'Maths',
             experienceYears: 0,
+            subject:'math',
             courseIds: [],
             status: 'ACTIVE',
             bio: '',
@@ -99,18 +98,12 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> First Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.firstName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter first name"
-                                    {...register("firstName")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.fullName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter full name"
+                                    {...register("fullName")}
                                 />
-                                {errors.firstName && <span className="text-xs text-red-500 mt-1 block">{errors.firstName.message}</span>}
+                                {errors.fullName && <span className="text-xs text-red-500 mt-1 block">{errors.fullName.message}</span>}
                             </div>
-                            <div className='w-full'>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> Last Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.lastName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter last name"
-                                    {...register("lastName")}
-                                />
-                                {errors.lastName && <span className="text-xs text-red-500 mt-1 block">{errors.lastName.message}</span>}
-                            </div>
+                          
                         </div>
                         <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Mail className="w-3.5 h-3.5" /> Email Address <span className="text-red-500">*</span></label>
@@ -179,8 +172,10 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                                 <select className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
                                     {...register("status")}>
                                     <option value="ACTIVE">Active</option>
-                                    <option value="INACTIVE">Inactive</option>
-                                    <option value="PENDING">Pending</option>
+                                    <option value="PENDING_VERIFICATION">Pending Verification</option>
+                                    <option value="PENDING_REVIEW">Pending Review</option>
+                                    <option value="SUSPENDED">Suspended</option>
+                                    <option value="BLOCKED">Blocked</option>
                                 </select>
                             </div>
                         </div>

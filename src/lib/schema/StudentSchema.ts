@@ -1,9 +1,8 @@
 import { z } from "zod";
 
 export const StudentSchema = z.object({
-  firstName: z.string().min(1, "First Name is required"),
 
-  lastName: z.string().min(1, "Last Name is required"),
+  fullName: z.string().min(3, "Full Name must be at least 3 characters"),
 
   email: z.string().email("Invalid Email"),
 

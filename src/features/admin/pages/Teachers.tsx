@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon, Search , Trash, MoreHorizontal, BookOpen, Upload } from 'lucide-react'
+import { Download, Edit, EyeIcon, Search , Trash, MoreHorizontal, BookOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import AddButton from '../../../components/ui/AddButton'
 import TeacherModel from '../../../components/models/Teacher/AddModel'
@@ -9,6 +9,8 @@ import EditModel from '../../../components/models/Teacher/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
 import { useDeleteTeacher, useExportTeachers, useTeacherById, useTeachers } from '../hooks/useTeachers'
 import type { Teacher } from '../../../types/teacher'
+import UploadCV from '../../../components/models/Teacher/UploadCV'
+import AssignCoursesModal from '../../../components/models/Teacher/AssignCoursesModal'
 
 const getStatusColor = (status: string) => {
   switch (status?.toUpperCase()) {
@@ -26,7 +28,7 @@ const getStatusColor = (status: string) => {
 
 const columnHelper = createColumnHelper<Teacher>()
 
-const ActionMenu = () => {
+const ActionMenu = ({ onAssignCourses }: { onAssignCourses: () => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   
 
@@ -43,14 +45,17 @@ const ActionMenu = () => {
 
       {isOpen && (
         <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-[0_4px_20px_rgba(22,63,95,0.08)] border border-primary/5 py-1.5 z-10 animate-in fade-in zoom-in-95 duration-100">
-          <button className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-primary flex items-center gap-2 transition-colors">
+          <button 
+          onMouseDown={(e) => {
+            e.preventDefault();
+            onAssignCourses();
+            setIsOpen(false);
+          }}
+          className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-primary flex items-center gap-2 transition-colors">
             <BookOpen className="w-3.5 h-3.5" />
             Assign Courses
           </button>
-          <button className="w-full px-4 py-2 text-left text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-primary flex items-center gap-2 transition-colors">
-            <Upload className="w-3.5 h-3.5" />
-            Upload CV
-          </button>
+          
         </div>
       )}
     </div>
@@ -69,6 +74,8 @@ export default function Teachers() {
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null)
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false)
+  const [isUploadCVOpen, setIsUploadCVOpen] = useState(false)
+  const [isAssignCoursesModalOpen, setIsAssignCoursesModalOpen] = useState(false)
 
     const [page] = useState<string>("1")
     const [limit] = useState<string>("10")
@@ -174,7 +181,10 @@ const columns: any = [
           >
             <Trash className='w-4 h-4 hover:cursor-pointer' />
           </button>
-          <ActionMenu />
+          <ActionMenu onAssignCourses={() => {
+            setIsAssignCoursesModalOpen(true);
+            setSelectedTeacher(info.row.original);
+          }} />
         </div>
       ),
     }),
@@ -243,6 +253,8 @@ const columns: any = [
       <DeleteModal isOpen={isDeleteModelOpen} onClose={() => { setIsDeleteModelOpen(false) }} name={selectedTeacher?.user?.fullName || ''} onDelete={() => deleteTeacherMutation()} />
       <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} teacher={teacherDetails || null} isLoading={isTeacherLoading} />
       <EditModel isOpen={isEditModelOpen} onClose={() => { setIsEditModelOpen(false) }} teacher={selectedTeacher} />
+      <UploadCV isOpen={isUploadCVOpen} onClose={() => { setIsUploadCVOpen(false) }} teacher={selectedTeacher} />
+      <AssignCoursesModal isOpen={isAssignCoursesModalOpen} onClose={() => setIsAssignCoursesModalOpen(false)} teacher={selectedTeacher} />
     </div>
   )
 }

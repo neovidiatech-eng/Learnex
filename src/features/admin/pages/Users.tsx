@@ -8,101 +8,10 @@ import ViewModal from "../../../components/models/Users/ViewModal";
 import EditModal from "../../../components/models/Users/EditModal";
 import DeleteModal from "../../../components/models/DeleteModal";
 import { useExcel } from "../../../hooks/useExcel";
+import { useStaff } from "../hooks/useStaff";
+import type { Staff } from "../../../types/staff";
 
-export type Users = {
-  id: string;
-  name: string;
-  email: string;
-  role: 'Admin' | 'Teacher' | 'Student';
-  status: 'Active' | 'Inactive' | 'Pending';
-  joined: string;
-}
-
-const mockData: Users[] = [
-  {
-    id: '1',
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    role: 'Admin',
-    status: 'Active',
-    joined: 'Jan 15, 2024'
-  },
-  {
-    id: '2',
-    name: 'Jane Smith',
-    email: 'jane.smith@example.com',
-    role: 'Teacher',
-    status: 'Active',
-    joined: 'Feb 3, 2024'
-  },
-  {
-    id: '3',
-    name: 'Peter Jones',
-    email: 'peter.jones@example.com',
-    role: 'Student',
-    status: 'Inactive',
-    joined: 'Dec 20, 2023'
-  },
-  {
-    id: '4',
-    name: 'Alex Johnson',
-    email: 'alex.johnson@example.com',
-    role: 'Teacher',
-    status: 'Pending',
-    joined: 'Mar 8, 2024'
-  },
-  {
-    id: '5',
-    name: 'Emily Martinez',
-    email: 'emily.martinez@example.com',
-    role: 'Student',
-    status: 'Active',
-    joined: 'Jan 22, 2024'
-  },
-  {
-    id: '6',
-    name: 'Michael Davis',
-    email: 'michael.davis@example.com',
-    role: 'Student',
-    status: 'Pending',
-    joined: 'Apr 1, 2024'
-  },
-  {
-    id: '7',
-    name: 'Chris Wilson',
-    email: 'chris.wilson@example.com',
-    role: 'Admin',
-    status: 'Active',
-    joined: 'Apr 5, 2024'
-  },
-  {
-    id: '8',
-    name: 'David Lee',
-    email: 'david.lee@example.com',
-    role: 'Teacher',
-    status: 'Active',
-    joined: 'Apr 8, 2024'
-  },
-  {
-    id: '9',
-    name: 'Chris Wilson',
-    email: 'chris.wilson@example.com',
-    role: 'Admin',
-    status: 'Active',
-    joined: 'Apr 5, 2024'
-  },
-  {
-    id: '10',
-    name: 'David Lee',
-    email: 'david.lee@example.com',
-    role: 'Teacher',
-    status: 'Active',
-    joined: 'Apr 8, 2024'
-  }
-];
-
-
-const columnHelper = createColumnHelper<Users>();
+const columnHelper = createColumnHelper<Staff>();
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -118,38 +27,42 @@ const getStatusColor = (status: string) => {
 export default function Users() {
 
   const { exportToExcel } = useExcel();
+  const { data: staffData } = useStaff();
+  const staffList = staffData?.data?.staff || [];
+
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [selectedRow, setSelectedRow] = useState<Users | null>(null);
+  const [selectedRow, setSelectedRow] = useState<Staff | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const columns: any = [
-    columnHelper.accessor('name', {
+    columnHelper.accessor('fullName', {
       header: 'NAME',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue() as string}</span>,
     }),
     columnHelper.accessor('email', {
       header: 'EMAIL',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue() as string}</span>,
     }),
-    columnHelper.accessor('role', {
+    columnHelper.accessor((row) => row.role?.roleTranslations?.[0]?.name || row.role?.slug || 'N/A', {
+      id: 'role',
       header: 'ROLE',
-      cell: (info) => <span className="text-[#4a6680] text-[13px] bg-gray-100 px-2 py-1 rounded-full">{info.getValue()}</span>,
+      cell: (info) => <span className="text-[#4a6680] text-[13px] bg-gray-100 px-2 py-1 rounded-full">{info.getValue() as string}</span>,
     }),
     columnHelper.accessor('status', {
       header: 'STATUS',
       cell: (info) => (
         <div className="flex items-center">
-          <span className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue())}`}>
-            {info.getValue()}
+          <span className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue() as string)}`}>
+            {info.getValue() as string}
           </span>
         </div>
       ),
     }),
-    columnHelper.accessor('joined', {
+    columnHelper.accessor('createdAt', {
       header: 'JOINED',
-      cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+      cell: (info) => <span className="text-[#4a6680]">{new Date(info.getValue() as string).toLocaleDateString()}</span>,
     }),
     columnHelper.display({
       id: 'actions',
@@ -192,7 +105,7 @@ export default function Users() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="page-title">Users</h1>
-          <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockData.length} users found</p>
+          <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{staffList.length} users found</p>
         </div>
         <button onClick={() => {
           setIsAddOpen(true);
@@ -227,7 +140,7 @@ export default function Users() {
               </svg>
             </div>
             <button 
-              onClick={() => exportToExcel(mockData, "UsersList", "Users")}
+              onClick={() => exportToExcel(staffList, "StaffList", "Staff")}
               className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer"
             >
               <Download className='w-4 h-4' />
@@ -237,11 +150,11 @@ export default function Users() {
         </div>
 
         {/* Table */}
-        <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
+        <Table data={staffList} columns={columns} pagination={true} pageSize={8} />
         <AddModal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} />
         <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} staff={selectedRow} />
         <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} staff={selectedRow} />
-        <DeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} name={selectedRow?.name || ""} />
+        <DeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} name={selectedRow?.fullName || ""} />
       </div>
     </div>
   );
