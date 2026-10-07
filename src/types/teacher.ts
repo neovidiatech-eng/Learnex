@@ -52,3 +52,18 @@ export interface TeacherListResponse {
     pagination: TeacherPagination;
   };
 }
+
+export interface CreateTeacher {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password?: string;
+  phone: string;
+  subject: string;
+  experienceYears: number;
+  status: string;
+  bio?: string;
+  linkedinUrl?: string;
+  country: string;
+  courseIds?: string[];
+}

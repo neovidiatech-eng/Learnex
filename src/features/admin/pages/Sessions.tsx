@@ -214,7 +214,7 @@ function Sessions() {
                 isOpen={isDeleteModalOpen}
                 onClose={() => { setIsDeleteModalOpen(false); setSelectedSession(undefined); }}
                 name={selectedSession?.title || ''}
-            />ارفع
+            />
         </div>
     )
 }

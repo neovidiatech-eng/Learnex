@@ -1,5 +1,5 @@
 import api from "../../../lib/axios";
-import type { Teacher, TeacherListResponse } from "../../../types/teacher";
+import type { CreateTeacher, Teacher, TeacherListResponse } from "../../../types/teacher";
 
 export const getAllTeachers = async (page:string,limit:string,search?:string,status?:string): Promise<TeacherListResponse> => {
     const params: any = { page, limit };
@@ -29,12 +29,12 @@ export const deleteTeacher = async (teacherId:string) =>{
     return response.data
 }
 
-// export const updateTeacher = async (teacherId:string, data: CreateTeacherPayload) =>{
-//     const response = await api.patch(`api/v1/admin/teachers/${teacherId}`, data)
-//     return response.data
-// }
+export const updateTeacher = async (teacherId:string, data: CreateTeacher) =>{
+    const response = await api.patch(`api/v1/admin/teachers/${teacherId}`, data)
+    return response.data
+}
 
-// export const createTeacher = async (data: CreateTeacherPayload) =>{
-//     const response = await api.post(`api/v1/admin/teachers`, data)
-//     return response.data
-// }
+export const createTeacher = async (data: CreateTeacher) =>{
+    const response = await api.post(`api/v1/admin/teachers`, data)
+    return response.data
+}

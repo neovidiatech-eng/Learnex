@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon, Search, Star, Trash, MoreHorizontal, BookOpen, Upload } from 'lucide-react'
+import { Download, Edit, EyeIcon, Search , Trash, MoreHorizontal, BookOpen, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import AddButton from '../../../components/ui/AddButton'
 import TeacherModel from '../../../components/models/Teacher/AddModel'
@@ -127,20 +127,11 @@ const columns: any = [
       cell: (info) => <span className="text-[#4a6680]">{info.getValue() as number}</span>,
     }),
 
-    columnHelper.accessor((row) => {
-      const courses = row.user.courses || [];
-      if (courses.length === 0) return '0.0';
-      const total = courses.reduce((acc, c) => acc + parseFloat(c.avgRating || '0'), 0);
-      return (total / courses.length).toFixed(1);
-    }, {
-      id: 'rating',
-      header: 'RATING',
-      cell: (info) => <div className='flex items-center gap-1'>
-        <span className="text-[#4a6680]">{info.getValue() as string}</span>
-        <Star className='w-4 h-4 text-[#f2a71b]  fill-[#f2a71b] ' />
-      </div>
-      ,
+    columnHelper.accessor('experienceYears', {
+      header: 'EXPERIENCE YEARS',
+      cell: (info) => <span className="text-[#4a6680]">{info.getValue() ?? 0} Years</span>,
     }),
+
     columnHelper.accessor((row) => row.user.status, {
       id: 'status',
       header: 'STATUS',

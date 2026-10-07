@@ -1,8 +1,9 @@
+import { useState, useEffect } from 'react';
 import { X, Globe, Edit, Folder, BookOpen, Users, AlignLeft, Palette } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type CategoryForm, CategoriesSchema } from "../../../lib/schema/CateogriesSchema";
-import type { CategoryCard } from '../../../features/admin/pages/Categories/CatCard';
+import type { Categories } from "../../../types/categories";
 
 const THEMES = [
     { id: 'indigo', bgColor: 'bg-indigo-100', iconColor: 'text-indigo-600' },
@@ -15,30 +16,35 @@ const THEMES = [
 interface EditModalProps {
     isOpen: boolean;
     onClose: () => void;
-    category: CategoryCard | null
+    category: Categories | null
 }
 function EditModal({ isOpen, onClose, category }: EditModalProps) {
+    const [currentBgColor, setCurrentBgColor] = useState('');
+    const [currentIconColor, setCurrentIconColor] = useState('');
+
+    useEffect(() => {
+        if (category) {
+            // If the category had color info we could set it here
+            setCurrentBgColor('bg-indigo-100');
+            setCurrentIconColor('text-indigo-600');
+        }
+    }, [category]);
 
     const {
         register,
         handleSubmit,
-        setValue,
-        watch,
+        
         formState: { errors }
     } = useForm<CategoryForm>({
         resolver: zodResolver(CategoriesSchema),
         values: {
-            title: category?.title || '',
-            coursesNum: category?.coursesNum || 0,
-            studentsNum: category?.studentsNum || 0,
-            description: '',
-            bgColor: category?.bgColor || '',
-            iconColor: category?.iconColor || ''
+            name: category?.slug || '',
+            coursesCount: category?.coursesCount || 0,
+            studentsCount: category?.studentsCount || 0,
+            description: category?.description || '',
+            locale: 'en'
         }
     })
-
-    const currentBgColor = watch("bgColor");
-    const currentIconColor = watch("iconColor");
 
     const onSubmit = (data: CategoryForm) => {
         console.log('Data is valid:', data);
@@ -88,26 +94,26 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Folder className="w-3.5 h-3.5" /> Category Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.title ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter category name"
-                                    {...register("title")}
+                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.name ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter category name"
+                                    {...register("name")}
                                 />
-                                {errors.title && <span className="text-xs text-red-500 mt-1 block">{errors.title.message}</span>}
+                                {errors.name && <span className="text-xs text-red-500 mt-1 block">{errors.name.message}</span>}
                             </div>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><BookOpen className="w-3.5 h-3.5" /> Courses Number <span className="text-red-500">*</span></label>
-                                <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.coursesNum ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter courses number"
-                                    {...register("coursesNum", { valueAsNumber: true })}
+                                <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.coursesCount ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter courses number"
+                                    {...register("coursesCount", { valueAsNumber: true })}
                                 />
-                                {errors.coursesNum && <span className="text-xs text-red-500 mt-1 block">{errors.coursesNum.message}</span>}
+                                {errors.coursesCount && <span className="text-xs text-red-500 mt-1 block">{errors.coursesCount.message}</span>}
                             </div>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full sm:w-1/2 pr-0 sm:pr-2.5'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Users className="w-3.5 h-3.5" /> Students Number <span className="text-red-500">*</span></label>
-                                <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.studentsNum ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter students number"
-                                    {...register("studentsNum", { valueAsNumber: true })}
+                                <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.studentsCount ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter students number"
+                                    {...register("studentsCount", { valueAsNumber: true })}
                                 />
-                                {errors.studentsNum && <span className="text-xs text-red-500 mt-1 block">{errors.studentsNum.message}</span>}
+                                {errors.studentsCount && <span className="text-xs text-red-500 mt-1 block">{errors.studentsCount.message}</span>}
                             </div>
                         </div>
                         
@@ -127,8 +133,8 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
                                         key={theme.id}
                                         type="button"
                                         onClick={() => {
-                                            setValue('bgColor', theme.bgColor);
-                                            setValue('iconColor', theme.iconColor);
+                                            setCurrentBgColor(theme.bgColor);
+                                            setCurrentIconColor(theme.iconColor);
                                         }}
                                         className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${theme.bgColor} ${currentBgColor === theme.bgColor ? 'ring-2 ring-offset-1 ring-gray-400 scale-110' : 'hover:scale-105 hover:cursor-pointer'}`}
                                     >
