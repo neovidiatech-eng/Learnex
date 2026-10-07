@@ -1,16 +1,40 @@
-import { BookOpen, Globe, Users, X } from "lucide-react";
-import type { CategoryCard } from "../../../features/admin/pages/Categories/CatCard";
-
+import { useState, useEffect } from "react";
+import { BookOpen, Globe, Users, X, Loader2, Image as ImageIcon } from "lucide-react";
+import type { Categories } from "../../../types/categories";
+import { useGetCategoryById } from "../../../features/admin/hooks/useCategories";
 
 interface ViewModalProps {
     isOpen: boolean;
     onClose: () => void;
-    category: CategoryCard | null;
+    category: Categories | null;
 }
 
 export default function ViewModal({ isOpen, onClose, category }: ViewModalProps) {
+    const { data: categoryDetails, isLoading } = useGetCategoryById(category?.id);
+    const [imageError, setImageError] = useState(false);
+
+    const currentCategory = categoryDetails || category;
+
+    const categoryName = currentCategory?.translations?.[0]?.name || currentCategory?.slug || "";
+    const categoryDescription = currentCategory?.translations?.[0]?.description || currentCategory?.description || "No description provided.";
+    const categoryImage = currentCategory?.image;
+    const imageUrl = typeof categoryImage === "string" && categoryImage.trim()
+        ? (categoryImage.startsWith("http")
+            ? (categoryImage.includes("learnx.agro-plus.net")
+                ? categoryImage.replace(/^https?:\/\/learnx\.agro-plus\.net/, "")
+                : categoryImage)
+            : `/uploads/categories/${categoryImage.replace(/^(\/?uploads\/categories\/|\/)/, "")}`)
+        : categoryImage instanceof File
+        ? URL.createObjectURL(categoryImage)
+        : null;
+
+    useEffect(() => {
+        setImageError(false);
+    }, [imageUrl]);
+
     if (!isOpen || !category)
         return null;
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center ">
             {/* Backdrop */}
@@ -42,51 +66,65 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                 </div>
 
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                    {/* Scrollable Fields Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    {isLoading ? (
+                        <div className="flex items-center justify-center p-12">
+                            <Loader2 className="w-8 h-8 animate-spin text-[#163f5f]" />
+                        </div>
+                    ) : (
+                        /* Scrollable Fields Area */
+                        <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
 
-                        {/* Top Details Card */}
-                        <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
-
-                            <div className="flex flex-row items-center gap-3 ">
-                                <div className={`p-2 rounded-2xl ${category.bgColor}`}>
-                                    <Globe className={`${category.iconColor} w-7 h-7`} />
+                            {/* Top Details Card */}
+                            <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-5">
+                                <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-200/70 border border-slate-200 flex items-center justify-center shrink-0 shadow-sm">
+                                    {imageUrl && !imageError ? (
+                                        <img
+                                            src={imageUrl}
+                                            alt={categoryName}
+                                            className="w-full h-full object-cover"
+                                            referrerPolicy="no-referrer"
+                                            onError={() => setImageError(true)}
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full bg-slate-200/80 flex flex-col items-center justify-center text-slate-400">
+                                            <ImageIcon className="w-7 h-7 text-slate-400" />
+                                        </div>
+                                    )}
                                 </div>
-                                <h3 className="text-lg font-bold text-[#1a1a2e]">{category.title}</h3>
+                                <div>
+                                    <h3 className="text-lg font-bold text-[#1a1a2e]">{categoryName}</h3>
+                                    <p className="text-xs text-slate-500 font-medium">Slug: {currentCategory?.slug}</p>
+                                </div>
+                            </div>
+
+                            {/* Stats Grid */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                    <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#163f5f] shrink-0">
+                                        <Users className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Students</p>
+                                        <p className="text-[14px] font-bold text-[#1a1a2e]">{currentCategory?.studentsCount ?? 0}</p>
+                                    </div>
+                                </div>
+                                <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                    <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#163f5f] shrink-0">
+                                        <BookOpen className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses</p>
+                                        <p className="text-[14px] font-bold text-[#1a1a2e]">{currentCategory?.coursesCount ?? 0}</p>
+                                    </div>
+                                </div>
+
+                                <div className="col-span-2 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-1">Description</p>
+                                    <p className="text-[14px] text-slate-700 leading-relaxed">{categoryDescription}</p>
+                                </div>
                             </div>
                         </div>
-
-                        {/* Stats Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#8b9ab0] shrink-0">
-                                    <Users className={`${category.iconColor} w-5 h-5`} />
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Students</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{category.studentsNum}</p>
-                                </div>
-                            </div>
-                            <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#8b9ab0] shrink-0">
-                                    <BookOpen className={`${category.iconColor} w-5 h-5`} />
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{category.coursesNum}</p>
-                                </div>
-
-                            </div>
-
-                            <div className="col-span-2 bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm ">
-
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Description</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{category.description}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    )}
 
                     {/* Fixed Footer Buttons */}
                     <div className="p-4 border-t border-slate-100 flex justify-end gap-3 bg-white mt-auto shrink-0">
@@ -101,6 +139,5 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                 </div>
             </div>
         </div>
-    )
-
+    );
 }

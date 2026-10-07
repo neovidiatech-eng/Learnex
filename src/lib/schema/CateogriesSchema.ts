@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 export const CategoriesSchema = z.object({
-    title: z.string().min(1, "Category name is required"),
-    coursesNum: z.number().min(1, "Courses number is required"),
-    studentsNum: z.number().min(1, "Students number is required"),
-    description: z.string().optional(),
-    bgColor: z.string().optional(),
-    iconColor: z.string().optional(),
+    name: z.string().min(1, "Category name is required"),
+    description: z.string().min(1, "Category description is required"),
+    coursesCount: z.number().min(1, "Courses number is required"),
+    studentsCount: z.number().min(1, "Students number is required"),
+    locale: z.string().min(2, "Category locale is required"),
+    image: z.instanceof(File).optional()
 
 })
 
