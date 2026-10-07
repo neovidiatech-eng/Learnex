@@ -40,8 +40,6 @@ export interface GetCategoriesResponse {
 export interface CreateCategoriesPayload {
     name: string;
     description: string;
-    // coursesCount:number
-    // studentsCount:number
     slug: string;
     locale: string;
     image:File;
