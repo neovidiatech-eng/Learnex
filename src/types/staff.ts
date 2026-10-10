@@ -38,3 +38,36 @@ export interface StaffListResponse {
     pagination: StaffPagination;
   };
 }
+
+export interface RoleTranslation {
+  name: string;
+  lang: string;
+}
+
+export interface StaffRole {
+  id: string;
+  slug: string;
+  color: string | null;
+  roleTranslations: RoleTranslation[];
+}
+
+export interface StaffRolesData {
+  roles: StaffRole[];
+}
+
+export interface StaffRolesResponse {
+  message: string;
+  data: StaffRolesData;
+}
+
+export interface CreateStaffPayload {
+  fullName: string;
+  email: string;
+  password?: string; // Often optional on update, required on create
+  phone: string;
+  country: string;
+  status: "PENDING_VERIFICATION" | "PENDING_REVIEW" | "ACTIVE" | "SUSPENDED" | "BLOCKED";
+  roleId: string;
+}
+
+export interface UpdateStaffPayload extends Partial<CreateStaffPayload> {}

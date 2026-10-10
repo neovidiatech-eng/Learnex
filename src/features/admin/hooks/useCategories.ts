@@ -13,7 +13,9 @@ import { getCategoriesById } from "../services/categoriesService";
 export const useGetCategories = (page: number, limit: number, search: string, locale: string) => {
     return useQuery<GetCategoriesResponse>({
         queryKey: ["categories", page, limit, search, locale],
-        queryFn: () => getCategories(page, limit, search, locale)
+        queryFn: () => getCategories(page, limit, search, locale),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     })
 }
 
@@ -36,5 +38,7 @@ export const useGetCategoryById = (id?: string) => {
         queryKey: ["categories", id],
         queryFn: () => getCategoriesById(id!),
         enabled: !!id,
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     });
 };

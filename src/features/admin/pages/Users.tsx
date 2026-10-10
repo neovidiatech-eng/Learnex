@@ -2,13 +2,12 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { Download, Edit, EyeIcon, Search, Trash } from "lucide-react";
 import AddButton from "../../../components/ui/AddButton";
 import { Table } from "../../../components/ui/Table";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddModal from "../../../components/models/Users/AddModal";
 import ViewModal from "../../../components/models/Users/ViewModal";
 import EditModal from "../../../components/models/Users/EditModal";
 import DeleteModal from "../../../components/models/DeleteModal";
-import { useExcel } from "../../../hooks/useExcel";
-import { useStaff } from "../hooks/useStaff";
+import { useStaff, useexportStaff, useDeleteStaff, useStaffRoles } from "../hooks/useStaff";
 import type { Staff } from "../../../types/staff";
 
 const columnHelper = createColumnHelper<Staff>();
@@ -25,16 +24,61 @@ const getStatusColor = (status: string) => {
 
 
 export default function Users() {
+  const [page] = useState<string>("1")
+  const [limit] = useState<string>("10")
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("")
+  const [searchTerm, setSearchTerm] = useState<string>("")
+  const [roleId, setRoleId] = useState<string>("")
+  // const [status, setStatus] = useState<string>("")
 
-  const { exportToExcel } = useExcel();
-  const { data: staffData } = useStaff();
-  const staffList = staffData?.data?.staff || [];
+
+
+  const { mutate: exportStaffData, isPending: isExporting } = useexportStaff();
+
+  const handleExport = () => {
+    exportStaffData(undefined, {
+      onSuccess: (data: any) => {
+        const url = window.URL.createObjectURL(new Blob([data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'staff.xlsx');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+    });
+  };
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState<Staff | null>(null);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const { mutate: deleteStaff } = useDeleteStaff();
+
+  const handleDeleteStaff = () => {
+    if (selectedRow) {
+      deleteStaff({ staffId: selectedRow.id }, {
+         onSuccess: () => setIsDeleteOpen(false)
+      });
+    }
+  };
+
+
+    useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+  
+    const { data: rolesResponse } = useStaffRoles();
+    const roles = rolesResponse?.data?.roles || [];
+    const { data: staffData } = useStaff(page, limit, debouncedSearch, undefined, roleId);
+      const staffList = staffData?.data?.staff || [];
+
+
 
   const columns: any = [
     columnHelper.accessor('fullName', {
@@ -107,11 +151,9 @@ export default function Users() {
           <h1 className="page-title">Users</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{staffList.length} users found</p>
         </div>
-        <button onClick={() => {
-          setIsAddOpen(true);
-        }}>
-          <AddButton>Add User</AddButton>
-        </button>
+        <AddButton onClick={() => setIsAddOpen(true)}>
+          Add User
+        </AddButton>
       </div>
 
       {/* Main Card */}
@@ -124,27 +166,33 @@ export default function Users() {
             <input
               type="text"
               placeholder="Search users..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-primary/10 rounded-lg focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all text-sm"
             />
           </div>
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
-              <select className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
-                <option>All Roles</option>
-                <option>Admin</option>
-                <option>Teacher</option>
-                <option>Student</option>
+              <select 
+                value={roleId}
+                onChange={(e) => setRoleId(e.target.value)}
+                className="h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] pl-4 pr-9 outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors">
+                <option value="">All Roles</option>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>{role.roleTranslations?.[0]?.name || role.slug}</option>
+                ))}
               </select>
               <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8b9ab0] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </div>
             <button 
-              onClick={() => exportToExcel(staffList, "StaffList", "Staff")}
-              className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer"
+              onClick={handleExport}
+              disabled={isExporting}
+              className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Download className='w-4 h-4' />
-              Export
+              {isExporting ? 'Exporting...' : 'Export'}
             </button>
           </div>
         </div>
@@ -152,9 +200,9 @@ export default function Users() {
         {/* Table */}
         <Table data={staffList} columns={columns} pagination={true} pageSize={8} />
         <AddModal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} />
-        <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} staff={selectedRow} />
-        <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} staff={selectedRow} />
-        <DeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} name={selectedRow?.fullName || ""} />
+        <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} staff={selectedRow as any} />
+        <EditModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} staff={selectedRow as any} />
+        <DeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} name={selectedRow?.fullName || ""} onDelete={handleDeleteStaff} />
       </div>
     </div>
   );

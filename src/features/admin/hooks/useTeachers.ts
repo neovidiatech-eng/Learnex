@@ -6,6 +6,8 @@ export const useTeachers = (page: string, limit: string, search?: string, status
     return useQuery({
         queryKey: ["teachers", page, limit, search, status],
         queryFn: () => getAllTeachers(page, limit, search, status),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     })
 }
 
@@ -13,7 +15,9 @@ export const useTeacherById = (teacherId: string, enabled: boolean) => {
     return useQuery({
         queryKey: ["teacher", teacherId],
         queryFn: () => getTeacherById(teacherId),
-        enabled: !!teacherId && enabled
+        enabled: !!teacherId && enabled,
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     })
 }
 

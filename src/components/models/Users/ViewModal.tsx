@@ -1,14 +1,23 @@
-import type { Users } from "../../../features/admin/pages/Users";
-import { X, Mail, ShieldUser, Activity, Clock, XCircle } from "lucide-react";
+import type { Staff } from "../../../types/staff";
+import { useStaffById } from "../../../features/admin/hooks/useStaff";
+import { X, Mail, ShieldUser, Activity, Clock, XCircle, Loader2 } from "lucide-react";
 
 interface ViewModalProps {
     isOpen: boolean;
     onClose: () => void;
-    staff: Users | null;
+    staff: Staff | null;
 }
 
 export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
 
+    const {data:staffData , isLoading: isLoadingStaff} = useStaffById(staff?.id as string);
+    if (isLoadingStaff) {
+        return (
+             <div className="flex items-center justify-center p-5">
+                <Loader2 className="w-5 h-5 animate-spin" />
+             </div>
+        )
+    };
 
     const getStatusIconInfo = (status: string) => {
         switch (status?.toLowerCase()) {
@@ -27,6 +36,8 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
     }
 
     if (!isOpen || !staff) return null;
+
+    const member = (staffData as any)?.data?.staff || (staffData as any)?.staff || staffData;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center ">
@@ -58,14 +69,14 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
 
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    {/* Scrollable Fields Area */}
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
                         {/* Top Details Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
-
                             <div className="flex flex-col items-start ">
-                                <h3 className="text-lg font-bold text-[#1a1a2e]">{staff.name}</h3>
-                                <p className="text-[13px] font-medium text-slate-500">{staff.role}</p>
+                                <h3 className="text-lg font-bold text-[#1a1a2e]">{member?.fullName}</h3>
+                                <p className="text-[13px] font-medium text-slate-500">{(member?.role?.roleTranslations?.[0]?.name || member?.role?.slug || 'Admin')}</p>
                             </div>
                         </div>
 
@@ -78,7 +89,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                 </div>
                                 <div>
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member ID</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{staff.id}</p>
+                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{member?.id}</p>
                                 </div>
                             </div>
 
@@ -89,13 +100,13 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member Email</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e] truncate">{staff.email}</p>
+                                    <p className="text-[14px] font-bold text-[#1a1a2e] truncate">{member?.email}</p>
                                 </div>
                             </div>
 
                             {/* Status */}
                             {(() => {
-                                const { Icon, bg, text } = getStatusIconInfo(staff.status || 'active');
+                                const { Icon, bg, text } = getStatusIconInfo(member?.status || 'active');
                                 return (
                                     <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                                         <div className={`w-10 h-10 rounded-full ${bg} flex items-center justify-center ${text} shrink-0`}>
@@ -103,7 +114,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                         </div>
                                         <div>
                                             <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Status</p>
-                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{staff.status || 'Active'}</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{member?.status || 'Active'}</p>
                                         </div>
                                     </div>
                                 )
@@ -116,7 +127,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                 </div>
                                 <div>
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member Joining Date</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{staff.joined}</p>
+                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{member?.createdAt ? new Date(member?.createdAt).toLocaleDateString() : ''}</p>
                                 </div>
                             </div>
 
@@ -124,7 +135,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                             <div className="col-span-1 sm:col-span-2 bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                                 <div>
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Description</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{staff.role}</p>
+                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{(member?.role?.roleTranslations?.[0]?.name || member?.role?.slug || 'Admin')}</p>
                                 </div>
                             </div>
                         </div>
