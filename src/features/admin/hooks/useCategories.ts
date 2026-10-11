@@ -30,9 +30,9 @@ export const useCreateCategories = () => {
             )
         }
     }
-
     )
 }
+
 export const useGetCategoryById = (id?: string, enabled = true) => {
     return useQuery<Categories>({
         queryKey: ["categories", id],
