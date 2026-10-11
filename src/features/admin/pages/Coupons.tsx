@@ -1,139 +1,241 @@
-import { Edit, EyeIcon, Search, Trash } from 'lucide-react';
-import { Table } from '../../../components/ui/Table'
+import { useState, useMemo, useEffect } from 'react';
+import { Edit, EyeIcon, Search, Trash, Ticket } from 'lucide-react';
+import { Table } from '../../../components/ui/Table';
 import { createColumnHelper } from '@tanstack/react-table';
 import AddButton from '../../../components/ui/AddButton';
+import DeleteModal from '../../../components/models/DeleteModal';
+import { useCoupons, useDeleteCoupon } from '../hooks/useCoupons';
+import type { Coupon } from '../../../types/coupons';
+import ViewModel from '../../../components/models/Coupons/ViewModal';
+import AddModal from '../../../components/models/Coupons/AddModal';
+import UpdateModal from '../../../components/models/Coupons/UpdateModal';
 
-type Coupons = {
-    id: string;
-    name: string;
-    code: string;
-    discountType: "Amount" | "Percent";
-    discountValue: string;
-    status: "Active" | "Inactive";
-    startingDay: string;
-    expirationDate: string;
-    usageLimit: string;
-    usedCount: string;
+const columnHelper = createColumnHelper<Coupon>();
 
-}
-
-const mockData: Coupons[] = [
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "2", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "10/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" },
-    { id: "1", name: "Course Discount", code: "Course10", discountType: "Amount", discountValue: "10", status: "Active", startingDay: "10/7/2026", expirationDate: "11/7/2026", usageLimit: "100", usedCount: "10" }
-]
 const getStatusColor = (status: string) => {
-    switch (status) {
-        case 'Active': return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20 shadow-[0_2px_10px_rgba(26,160,109,0.1)]'
-        case 'Inactive': return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20'
-        default: return 'bg-gray-100 text-gray-800 border border-gray-200'
+    switch (status?.toUpperCase()) {
+        case 'ACTIVE':
+            return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20 shadow-[0_2px_10px_rgba(26,160,109,0.1)]';
+        case 'SCHEDULED':
+            return 'bg-[#e0f2fe] text-[#0284c7] border border-[#0284c7]/20 shadow-[0_2px_10px_rgba(2,132,199,0.1)]';
+        case 'EXPIRED':
+            return 'bg-[#fee2e2] text-[#ef4444] border border-[#ef4444]/20';
+        case 'DISABLED':
+        case 'INACTIVE':
+            return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20';
+        default:
+            return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
-}
+};
 
-const columnHelper = createColumnHelper<Coupons>();
-
-const columns: any[] = [
-    columnHelper.accessor("name", {
-        header: "Name",
-        cell: (info) => (
-            <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
-        )
-    }),
-
-    columnHelper.accessor("code", {
-        header: "Code",
-        cell: (info) => (
-            <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
-        )
-    }),
-
-    columnHelper.accessor("discountType", {
-        header: "Discount Type",
-        cell: (info) => (
-            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
-        )
+const formatDate = (dateString?: string) => {
+    if (!dateString) return '-';
+    try {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    } catch {
+        return dateString;
     }
-    ),
-    columnHelper.accessor("discountValue", {
-        header: "Discount Value",
-        cell: (info) => (
-            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
-        )
-    }
-    ),
-    columnHelper.accessor("status", {
-        header: "Status",
-        cell: (info) => (
-            <div className="flex items-center">
-                <span className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue())}`}>
-                    {info.getValue()}
-                </span>
+};
+
+const TableSkeleton = () => (
+    <div className="p-5 w-full">
+        <div className="animate-pulse flex flex-col gap-6">
+            <div className="flex gap-4 border-b border-slate-100 pb-4 mb-4">
+                <div className="h-4 bg-slate-200 rounded w-1/4"></div>
+                <div className="h-4 bg-slate-200 rounded w-1/5"></div>
+                <div className="h-4 bg-slate-200 rounded w-1/6"></div>
+                <div className="h-4 bg-slate-200 rounded w-1/6"></div>
             </div>
-        )
-    }
-    ),
-    columnHelper.accessor("startingDay", {
-        header: "Starting Day",
-        cell: (info) => (
-            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
-        )
-    }
-    ),
-    columnHelper.accessor("expirationDate", {
-        header: "Expiration Date",
-        cell: (info) => (
-            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
-        )
-    }
-    ),
-    columnHelper.accessor("usageLimit", {
-        header: "Usage Limit",
-        cell: (info) => (
-            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
-        )
-    }
-    ),
-    columnHelper.accessor("usedCount", {
-        header: "Used Count",
-        cell: (info) => (
-            <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
-        )
-    }
-    ),
-    columnHelper.display({
-        id: 'actions',
-        header: 'ACTIONS',
-        cell: () => (
-            <div className="flex items-center gap-3 text-[#b0c0d0]">
-                <button className="hover:text-primary transition-colors" aria-label="View">
-                    <EyeIcon className='w-4 h-4' />
-                </button>
-                <button className="hover:text-primary transition-colors" aria-label="Edit">
-                    <Edit className='w-4 h-4' />
-                </button>
-                <button className="hover:text-red-500 transition-colors" aria-label="Delete">
-                    <Trash className='w-4 h-4' />
-                </button>
-            </div>
-        ),
-    }),
-]
+            {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center justify-between py-2">
+                    <div className="h-4 bg-slate-200 rounded w-1/4"></div>
+                    <div className="h-4 bg-slate-200 rounded w-1/5"></div>
+                    <div className="h-4 bg-slate-200 rounded w-1/6"></div>
+                    <div className="h-6 bg-slate-200 rounded-full w-16"></div>
+                </div>
+            ))}
+        </div>
+    </div>
+);
 
 function Coupons() {
+    const [isViewModelOpen, setIsViewModelOpen] = useState(false);
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+    const [page] = useState<number>(1);
+    const [limit] = useState<number>(10);
+    const [searchTerm, setSearchTerm] = useState<string>('');
+    const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+
+    const [selectedCoupon, setSelectedCoupon] = useState<Coupon | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    const { data: couponsData, isLoading } = useCoupons(page, limit, debouncedSearch);
+    const { mutate: deleteCouponMutation } = useDeleteCoupon();
+
+    const coupons = couponsData?.data?.coupons ?? [];
+    const totalCount = couponsData?.data?.total ?? coupons.length;
+
+    const columns = useMemo(
+        () => [
+            columnHelper.accessor('name', {
+                header: 'Name',
+                cell: (info) => (
+                    <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
+                ),
+            }),
+
+            columnHelper.accessor('code', {
+                header: 'Code',
+                cell: (info) => (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f4f7fa] border border-primary/10 text-[12px] font-mono font-bold text-primary">
+                        <Ticket className="w-3 h-3 text-primary/70" />
+                        {info.getValue()}
+                    </span>
+                ),
+            }),
+
+            columnHelper.accessor('discountType', {
+                header: 'Discount Type',
+                cell: (info) => (
+                    <span className="text-[13px] font-medium text-[#4a5568]">
+                        {info.getValue() === 'PERCENTAGE'
+                            ? 'Percentage (%)'
+                            : info.getValue() === 'FIXED'
+                            ? 'Fixed Amount'
+                            : info.getValue()}
+                    </span>
+                ),
+            }),
+
+            columnHelper.accessor('discountValue', {
+                header: 'Discount Value',
+                cell: (info) => {
+                    const type = info.row.original.discountType;
+                    const value = info.getValue();
+                    return (
+                        <span className="text-[13px] font-semibold text-[#1a1a2e]">
+                            {type === 'PERCENTAGE' ? `${value}%` : `$${value}`}
+                        </span>
+                    );
+                },
+            }),
+
+            columnHelper.accessor('status', {
+                header: 'Status',
+                cell: (info) => (
+                    <div className="flex items-center">
+                        <span
+                            className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(
+                                info.getValue()
+                            )}`}
+                        >
+                            {info.getValue()}
+                        </span>
+                    </div>
+                ),
+            }),
+
+            columnHelper.accessor('startDate', {
+                header: 'Starting Day',
+                cell: (info) => (
+                    <span className="text-[13px] font-medium text-[#4a5568]">
+                        {formatDate(info.getValue())}
+                    </span>
+                ),
+            }),
+
+            columnHelper.accessor('expirationDate', {
+                header: 'Expiration Date',
+                cell: (info) => (
+                    <span className="text-[13px] font-medium text-[#4a5568]">
+                        {formatDate(info.getValue())}
+                    </span>
+                ),
+            }),
+
+            columnHelper.accessor('usageLimit', {
+                header: 'Usage Limit',
+                cell: (info) => (
+                    <span className="text-[13px] font-medium text-[#4a5568]">
+                        {info.getValue() ?? '-'}
+                    </span>
+                ),
+            }),
+
+            columnHelper.accessor('usedCount', {
+                header: 'Used Count',
+                cell: (info) => (
+                    <span className="text-[13px] font-medium text-[#4a5568]">
+                        {info.getValue() ?? 0}
+                    </span>
+                ),
+            }),
+
+            columnHelper.display({
+                id: 'actions',
+                header: 'ACTIONS',
+                cell: (info) => (
+                    <div className="flex items-center gap-3 text-[#b0c0d0]">
+                        <button
+                            className="hover:text-primary transition-colors cursor-pointer"
+                            aria-label="View"
+                            onClick={() => {
+                                setSelectedCoupon(info.row.original);
+                                setIsViewModelOpen(true);
+                            }}
+                        >
+                            <EyeIcon className="w-4 h-4" />
+                        </button>
+                        <button
+                            className="hover:text-primary transition-colors cursor-pointer"
+                            aria-label="Edit"
+                            onClick={() => {
+                                setSelectedCoupon(info.row.original);
+                                setIsUpdateModalOpen(true);
+                            }}
+                        >
+                            <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                            className="hover:text-red-500 transition-colors cursor-pointer"
+                            aria-label="Delete"
+                            onClick={() => {
+                                setSelectedCoupon(info.row.original);
+                                setIsDeleteModalOpen(true);
+                            }}
+                        >
+                            <Trash className="w-4 h-4" />
+                        </button>
+                    </div>
+                ),
+            }),
+        ],
+        []
+    );
+
     return (
         <div className="flex flex-col gap-6 max-w-350 w-full animate-in fade-in duration-500">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 className="page-title">Coupons</h1>
-                    <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{mockData.length} coupons found</p>
+                    <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
+                        {totalCount} coupons found
+                    </p>
                 </div>
-                <AddButton>Add Coupon</AddButton>
+                <AddButton onClick={() => setIsAddModalOpen(true)}>Add Coupon</AddButton>
             </div>
 
             {/* Table Container */}
@@ -144,17 +246,70 @@ function Coupons() {
                         <Search className="w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search coupons..."
                             className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
                 </div>
-                
+
                 {/* Table */}
-                <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
+                {isLoading ? (
+                    <TableSkeleton />
+                ) : (
+                    <Table
+                        data={coupons}
+                        columns={columns as any}
+                        pagination={true}
+                        pageSize={limit}
+                        className="border-none shadow-none rounded-none"
+                    />
+                )}
             </div>
+
+            {/* Delete Confirmation Modal */}
+            <DeleteModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => {
+                    setIsDeleteModalOpen(false);
+                    setSelectedCoupon(null);
+                }}
+                name={selectedCoupon?.name || selectedCoupon?.code || ''}
+                onDelete={() => {
+                    if (selectedCoupon?.id) {
+                        deleteCouponMutation(selectedCoupon.id);
+                    }
+                    setIsDeleteModalOpen(false);
+                    setSelectedCoupon(null);
+                }}
+            />
+
+            <ViewModel
+                isOpen={isViewModelOpen}
+                onClose={() => {
+                    setIsViewModelOpen(false);
+                    setSelectedCoupon(null);
+                }}
+                coupon={selectedCoupon}
+            />
+
+            <AddModal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+            />
+
+            <UpdateModal
+                isOpen={isUpdateModalOpen}
+                onClose={() => {
+                    setIsUpdateModalOpen(false);
+                    setSelectedCoupon(null);
+                }}
+                coupon={selectedCoupon}
+            />
+
         </div>
-    )
+    );
 }
 
-export default Coupons
+export default Coupons;
