@@ -11,7 +11,7 @@ import type { UpdateCategoryPayload } from "../../../types/categories";
 
 
 
-export const useGetCategories = (page: number, limit: number, search: string, locale: string) => {
+export const useGetCategories = (page: number = 1, limit: number = 10, search: string = "", locale: string = "en") => {
     return useQuery<GetCategoriesResponse>({
         queryKey: ["categories", page, limit, search, locale],
         queryFn: () => getCategories(page, limit, search, locale)

@@ -1,6 +1,6 @@
-export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'ALL_LEVELS';
 export type CourseStatus = 'PUBLISHED' | 'DRAFT' | 'ARCHIVED';
-export type EnrollmentType = 'FREE' | 'PAID';
+export type EnrollmentType = 'FREE' | 'PAID' | 'SUBSCRIPTION';
 export type LessonType = 'VIDEO' | 'TEXT' | 'QUIZ' | 'ASSIGNMENT';
 
 export interface CourseTranslation {
@@ -133,4 +133,33 @@ export interface CourseDetailsResponse {
     data: {
         course: Course;
     };
+}
+
+
+export interface CourseTranslationPayload {
+    locale: string;
+    title: string;
+    description: string;
+    whatYouWillLearn?: string[];
+    requirements?: string[];
+}
+
+export interface CreateCoursePayload {
+    categoryId: string;
+    instructorId: string;
+    level: CourseLevel;
+    status: string;
+    enrollmentType: EnrollmentType;
+    language: string;
+    originalPrice: number;
+    salePrice: number | null;
+    currency: string;
+    durationHours: number;
+    totalLessonsCount: number;
+    tags: string[];
+    hasCertificate: boolean;
+    scheduledAt?: string | null;
+    thumbnail?: File;
+    previewVideo?: File;
+    translations: CourseTranslationPayload[];
 }

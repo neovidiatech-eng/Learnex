@@ -33,7 +33,7 @@ export default function PricingStep() {
         <label className="text-sm font-medium text-gray-700">Enrollment Type</label>
         
         <label className="flex items-start gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-          <input type="radio" value="paid" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
+          <input type="radio" value="PAID" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
           <div className="flex flex-col">
             <span className="text-sm font-medium text-gray-900">Paid</span>
             <span className="text-xs text-gray-500">Students pay the listed price</span>
@@ -41,7 +41,7 @@ export default function PricingStep() {
         </label>
 
         <label className="flex items-start gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-          <input type="radio" value="free" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
+          <input type="radio" value="FREE" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
           <div className="flex flex-col">
             <span className="text-sm font-medium text-gray-900">Free</span>
             <span className="text-xs text-gray-500">Open to all users</span>
@@ -49,7 +49,7 @@ export default function PricingStep() {
         </label>
 
         <label className="flex items-start gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-          <input type="radio" value="subscription" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
+          <input type="radio" value="SUBSCRIPTION" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
           <div className="flex flex-col">
             <span className="text-sm font-medium text-gray-900">Subscription</span>
             <span className="text-xs text-gray-500">Available with platform subscription</span>
