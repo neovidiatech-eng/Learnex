@@ -16,8 +16,8 @@ interface StudentModelProps {
 }
 
 export default function StudentModel({ isOpen, onClose }: StudentModelProps) {
-    const [page] = useState("1")
-    const [limit] = useState("10")
+    const [page] = useState(1);
+    const [limit] = useState(10);
     const { data:courses } = useCourses(page, limit);
     const { mutate: createStudent, isPending } = useCreateStudent();
 

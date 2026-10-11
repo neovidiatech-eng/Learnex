@@ -15,12 +15,10 @@ interface TeacherModelProps {
 }
 
 export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
-      const [page] = useState("1")
-        const [limit] = useState("10")
-    const {mutate:createTeacher , isPending} = useCreateTeacher();
-
-
-        const { data:courses } = useCourses(page, limit);
+    const [page] = useState(1);
+    const [limit] = useState(10);
+    const { mutate: createTeacher, isPending } = useCreateTeacher();
+    const { data: courses } = useCourses(page, limit);
 
     const enrolledCourses = courses?.data?.courses?.map((course) => ({
         value: course.id,

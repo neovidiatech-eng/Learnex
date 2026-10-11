@@ -17,10 +17,10 @@ interface EditModelProps {
 
 
 export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) {
-    const [page] = useState("1")
-        const [limit] = useState("10")
-        const { data:courses } = useCourses(page, limit);
-        const {mutate:updateTeacher , isPending} = useUpdateTeacher(teacher?.id as string)
+    const [page] = useState(1);
+    const [limit] = useState(10);
+    const { data: courses } = useCourses(page, limit);
+    const { mutate: updateTeacher, isPending } = useUpdateTeacher(teacher?.id as string);
 
     const enrolledCourses = courses?.data?.courses?.map((course) => ({
         value: course.id,

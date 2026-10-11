@@ -5,21 +5,13 @@ const isAuthenticated = (): boolean => {
     localStorage.getItem('access_token') ||
     sessionStorage.getItem('access_token');
 
-  if (!token) return false;
+  const refreshToken =
+    localStorage.getItem('refresh_token') ||
+    sessionStorage.getItem('refresh_token');
 
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    if (payload.exp && Date.now() >= payload.exp * 1000) {
-      // Token expired → clean up
-      localStorage.removeItem('access_token');
-      sessionStorage.removeItem('access_token');
-      return false;
-    }
-    return true;
-  } catch {
-    // Malformed token → reject
-    return false;
-  }
+  // If user has a token or refresh token, consider them logged in.
+  // Axios response interceptor will automatically perform silent refresh on 401.
+  return Boolean(token || refreshToken);
 };
 
 export default function ProtectedRoute() {
@@ -29,3 +21,4 @@ export default function ProtectedRoute() {
 
   return <Outlet />;
 }
+

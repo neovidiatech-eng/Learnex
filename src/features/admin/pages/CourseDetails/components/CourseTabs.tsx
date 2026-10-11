@@ -1,51 +1,31 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Check, Star, User } from 'lucide-react';
+import { useGetCourseById } from '../../../hooks/useCourses';
 
 const tabs = ['Overview', 'Curriculum', 'Students', 'Reviews'];
 
-const whatYouWillLearn = [
-  'Build responsive websites with HTML5 & CSS3',
-  'Master modern JavaScript (ES6+)',
-  'Build complex SPAs with React',
-  'Develop backend APIs with Node.js & Express',
-  'Work with MongoDB and databases',
-  'Deploy applications to production'
-];
 
-const curriculumData = [
-  {
-    title: 'Getting Started',
-    lessonsCount: '3 lessons',
-    lessons: [
-      'Welcome to the course',
-      'Setting up your environment',
-      'How this course is structured'
-    ]
-  },
-  {
-    title: 'HTML Fundamentals',
-    lessonsCount: '4 lessons',
-    lessons: [
-      'HTML document structure',
-      'Semantic HTML elements',
-      'Forms and inputs',
-      'Tables and lists'
-    ]
-  },
-  {
-    title: 'CSS Mastery',
-    lessonsCount: '5 lessons',
-    lessons: [
-      'Selectors and specificity',
-      'Box model deep dive',
-      'Flexbox layouts',
-      'CSS Grid'
-    ]
-  }
-];
+
+
 
 export default function CourseTabs() {
   const [activeTab, setActiveTab] = useState('Overview');
+  const { id } = useParams();
+  const { data } = useGetCourseById(id);
+
+  const course = data?.data?.course;
+  const translation = course?.translations?.[0];
+  const whatYouWillLearn = translation?.whatYouWillLearn?.length
+    ? translation.whatYouWillLearn
+    : [];
+
+  const curriculumData = course?.sections && course.sections.length > 0
+    ? course.sections.map((section, index) => ({
+      title: section.translations?.[0]?.title || `Section ${index + 1}`,
+      lessonsCount: `${section.lessons?.length ?? 0} lessons`,
+      lessons: section.lessons?.map((l) => l.translations?.[0]?.title || `Lesson ${l.order}`) ?? []
+    })) : [];
 
   return (
     <div className="flex flex-col gap-6 mt-4">
@@ -55,11 +35,10 @@ export default function CourseTabs() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`pb-3 text-[14px] transition-colors whitespace-nowrap ${
-              activeTab === tab
+            className={`pb-3 text-[14px] transition-colors whitespace-nowrap ${activeTab === tab
                 ? 'font-bold text-active border-b-2 border-active'
                 : 'font-medium text-[#8b9ab0] hover:text-active border-b-2 border-transparent'
-            }`}
+              }`}
           >
             {tab}
           </button>
@@ -113,29 +92,29 @@ export default function CourseTabs() {
         )}
 
         {
-            activeTab == 'Students' && (
-                <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6 min-h-50 flex flex-col items-center justify-center animate-in fade-in duration-300">
-                    <div className="w-15 h-15 rounded-2xl bg-gray-100 text-white text-[13px] font-bold flex items-center justify-center mb-5">
-                        <User className="w-7 h-7 text-gray-500 " />
-                    </div>
-                    <p className="text-[#8b9ab0] text-[14px] font-medium ">
-                      No {activeTab} yet!
-                    </p>
-                </div>
-            )
+          activeTab == 'Students' && (
+            <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6 min-h-50 flex flex-col items-center justify-center animate-in fade-in duration-300">
+              <div className="w-15 h-15 rounded-2xl bg-gray-100 text-white text-[13px] font-bold flex items-center justify-center mb-5">
+                <User className="w-7 h-7 text-gray-500 " />
+              </div>
+              <p className="text-[#8b9ab0] text-[14px] font-medium ">
+                No {activeTab} yet!
+              </p>
+            </div>
+          )
         }
 
-                {
-            activeTab == 'Reviews' && (
-                <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6 min-h-50 flex flex-col items-center justify-center animate-in fade-in duration-300">
-                    <div className="w-15 h-15 rounded-2xl bg-gray-100 text-white text-[13px] font-bold flex items-center justify-center mb-5">
-                        <Star className="w-7 h-7 text-gray-500 " />
-                    </div>
-                    <p className="text-[#8b9ab0] text-[14px] font-medium ">
-                      No {activeTab} yet!
-                    </p>
-                </div>
-            )
+        {
+          activeTab == 'Reviews' && (
+            <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6 min-h-50 flex flex-col items-center justify-center animate-in fade-in duration-300">
+              <div className="w-15 h-15 rounded-2xl bg-gray-100 text-white text-[13px] font-bold flex items-center justify-center mb-5">
+                <Star className="w-7 h-7 text-gray-500 " />
+              </div>
+              <p className="text-[#8b9ab0] text-[14px] font-medium ">
+                No {activeTab} yet!
+              </p>
+            </div>
+          )
         }
       </div>
     </div>
