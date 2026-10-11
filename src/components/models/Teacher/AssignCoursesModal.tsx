@@ -11,8 +11,8 @@ interface AssignCoursesModalProps {
     teacher: Teacher | null;
 }
 export default function AssignCoursesModal({ isOpen, onClose, teacher }: AssignCoursesModalProps) {
-    const [page] = useState("1");
-    const [limit] = useState("100");
+    const [page] = useState(1);
+    const [limit] = useState(100);
     const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
     
     const {data:coursesData , isLoading:isLoadingCourses} = useCourses(page,limit);
