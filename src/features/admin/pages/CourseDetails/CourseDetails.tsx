@@ -4,8 +4,10 @@ import CourseHeader from "./components/CourseHeader";
 import StatsCard from "./components/StatsCard";
 import CourseTabs from "./components/CourseTabs";
 
+
 export default function CourseDetails() {
     const navigate = useNavigate();
+
 
     return (
         <div className="flex flex-col gap-2 max-w-350 w-full animate-in fade-in duration-500">

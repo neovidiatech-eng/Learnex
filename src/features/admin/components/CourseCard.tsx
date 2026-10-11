@@ -2,77 +2,85 @@ import { BookOpen, Edit2, Eye, Trash, User, Users } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DeleteModal from "../../../components/models/DeleteModal";
-
-export type Course = {
-    id: string;
-    name: string;
-    image: string;
-    instructor: string;
-    price: number;
-    category: string;
-    students: number;
-    lessons: number;
-    status: 'Published' | 'Draft';
-}
+import type { Course } from "../../../types/course";
+import { useDeleteCourse } from "../hooks/useCourses";
 
 export default function CourseCard({ course }: { course: Course }) {
-    const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
+  const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const deleteMutation = useDeleteCourse();
 
   const handleDeleteCourse = () => {
     setIsDeleteModelOpen(true);
-  }
+  };
 
-  const navigate = useNavigate()
-  
+  const handleConfirmDelete = () => {
+    deleteMutation.mutate(course.id, {
+      onSuccess: () => {
+        setIsDeleteModelOpen(false);
+      },
+    });
+  };
+
+  const title = course.translations?.[0]?.title || 'Untitled Course';
+  const categoryName = course.category?.translations?.[0]?.name || course.category?.slug || 'General';
+  const instructorName = course.instructor?.fullName || 'Instructor';
+  const image = course.thumbnail || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600';
+  const price = course.salePrice || course.originalPrice || '0';
+  const isPublished = course.status === 'PUBLISHED' || course.status === 'Published';
+  const statusLabel = isPublished ? 'Published' : 'Draft';
+  const studentsCount = course.totalStudentsCount ?? course._count?.enrollments ?? 0;
+  const lessonsCount = course.totalLessonsCount ?? course._count?.sections ?? 0;
+
   return (
-    <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)]  transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group">
-      
+    <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group overflow-hidden">
       {/* Image Container */}
-      <div className="relative h-40 w-full ">
+      <div className="relative h-40 w-full overflow-hidden bg-slate-100">
         <img 
-          src={course.image} 
-          alt={course.name} 
+          src={image} 
+          alt={title} 
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
         />
         
         {/* Category Badge */}
         <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-sm rounded-md text-white text-[11px] font-semibold tracking-wide">
-          {course.category}
+          {categoryName}
         </div>
 
         {/* Status Badge */}
         <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${
-          course.status === 'Published' 
+          isPublished
             ? 'bg-[#e2f5ed] text-[#1aa06d]' 
             : 'bg-[#f4f7fa] text-[#8b9ab0]'
         }`}>
-          {course.status}
+          {statusLabel}
         </div>
       </div>
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-bold text-sm text-[#163f5f] leading-tight mb-1 line-clamp-2">
-          {course.name}
+        <h3 className="font-bold text-sm text-[#163f5f] leading-tight mb-1 line-clamp-2" title={title}>
+          {title}
         </h3>
         
-        <div className="flex items-center gap-2 text-[#8b9ab0] ">
+        <div className="flex items-center gap-2 text-[#8b9ab0] mb-4">
           <User className="w-3.5 h-3.5" />
-          <span className="text-[12px] font-medium">{course.instructor}</span>
+          <span className="text-[12px] font-medium truncate">{instructorName}</span>
         </div>
 
         <div className="flex items-center justify-between mt-auto">
           <div className="flex items-center gap-4 text-[#8b9ab0]">
             <div className="flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-medium">{course.students.toLocaleString()}</span>
+              <span className="text-[10px] font-medium">{studentsCount.toLocaleString()}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-medium">{course.lessons} lessons</span>
+              <span className="text-[10px] font-medium">{lessonsCount} lessons</span>
             </div>
           </div>
-          <span className="text-[13px] font-bold text-[#1a73e8]">${course.price}</span>
+          <span className="text-[13px] font-bold text-[#1a73e8]">${price}</span>
         </div>
       </div>
 
@@ -93,13 +101,21 @@ export default function CourseCard({ course }: { course: Course }) {
           >
             <Edit2 className="w-4 h-4" />
           </button>
-          <button className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors" aria-label="Delete course" onClick={handleDeleteCourse}>
-            
+          <button 
+            onClick={handleDeleteCourse}
+            className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors" 
+            aria-label="Delete course"
+          >
             <Trash className="w-4 h-4" />
           </button>
         </div>
       </div>
-      <DeleteModal isOpen={isDeleteModelOpen} onClose={() => setIsDeleteModelOpen(false)} name={course.name} />
+      <DeleteModal 
+        isOpen={isDeleteModelOpen} 
+        onClose={() => setIsDeleteModelOpen(false)} 
+        name={title} 
+        onDelete={handleConfirmDelete} 
+      />
     </div>
   )
 }

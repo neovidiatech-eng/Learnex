@@ -1,35 +1,172 @@
-import { UploadCloud } from "lucide-react";
+import { useState, useEffect } from "react";
+import { UploadCloud, Trash2, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
 
 export default function ContentStep() {
-  const { register, formState: { errors } } = useFormContext<CourseFormData>();
+  const { register, formState: { errors }, watch, setValue } = useFormContext<CourseFormData>();
+  const thumbnail = watch("thumbnail");
+  const previewVideo = watch("previewVideo");
+
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    let objectUrl: string | null = null;
+    if (thumbnail && (thumbnail instanceof FileList || Array.isArray(thumbnail)) && thumbnail[0]) {
+      objectUrl = URL.createObjectURL(thumbnail[0]);
+      setThumbnailPreview(objectUrl);
+    } else if (thumbnail instanceof File) {
+      objectUrl = URL.createObjectURL(thumbnail);
+      setThumbnailPreview(objectUrl);
+    } else if (typeof thumbnail === "string" && thumbnail) {
+      setThumbnailPreview(thumbnail);
+    } else {
+      setThumbnailPreview(null);
+    }
+
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [thumbnail]);
+
+  useEffect(() => {
+    let objectUrl: string | null = null;
+    if (previewVideo && (previewVideo instanceof FileList || Array.isArray(previewVideo)) && previewVideo[0]) {
+      objectUrl = URL.createObjectURL(previewVideo[0]);
+      setVideoPreview(objectUrl);
+    } else if (previewVideo instanceof File) {
+      objectUrl = URL.createObjectURL(previewVideo);
+      setVideoPreview(objectUrl);
+    } else if (typeof previewVideo === "string" && previewVideo) {
+      setVideoPreview(previewVideo);
+    } else {
+      setVideoPreview(null);
+    }
+
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [previewVideo]);
+
+  const handleRemoveThumbnail = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setValue("thumbnail", undefined, { shouldValidate: true });
+  };
+
+  const handleRemoveVideo = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setValue("previewVideo", undefined, { shouldValidate: true });
+  };
 
   return (
     <div className="space-y-5">
       {/* Course Thumbnail */}
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-gray-700">Course Thumbnail</label>
-        <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer relative">
-          <input type="file" {...register("thumbnail")} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/png, image/jpeg" />
-          <UploadCloud className="text-[#163f5f] mb-2" size={28} />
-          <p className="text-sm text-[#163f5f] font-medium">Upload thumbnail</p>
-          <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
-          <p className="text-xs text-gray-400">PNG, JPG - 1280x720 recommended</p>
-          <button type="button" className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer">Browse Files</button>
-        </div>
+        {thumbnailPreview ? (
+          <div className="relative border border-gray-200 rounded-xl overflow-hidden bg-gray-50 max-w-lg mx-auto w-full h-64 flex items-center justify-center p-2 shadow-sm">
+            <img
+              src={thumbnailPreview}
+              alt="Course Thumbnail Preview"
+              className="w-full h-full object-contain rounded-lg"
+            />
+            <div className="absolute top-3 right-3 flex items-center gap-2 bg-black/60 backdrop-blur-sm p-1.5 rounded-lg opacity-90 hover:opacity-100 transition-opacity">
+              <label className="cursor-pointer bg-white text-gray-800 px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-gray-100 transition-colors shadow flex items-center gap-1.5">
+                <ImageIcon size={14} />
+                Change Image
+                <input
+                  type="file"
+                  {...register("thumbnail")}
+                  className="hidden"
+                  accept="image/png, image/jpeg, image/webp"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={handleRemoveThumbnail}
+                className="bg-red-500 text-white p-1.5 rounded-md hover:bg-red-600 transition-colors shadow flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                title="Remove image"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer relative">
+            <input
+              type="file"
+              {...register("thumbnail")}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              accept="image/png, image/jpeg, image/webp"
+            />
+            <UploadCloud className="text-[#163f5f] mb-2" size={28} />
+            <p className="text-sm text-[#163f5f] font-medium">Upload thumbnail</p>
+            <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
+            <p className="text-xs text-gray-400">PNG, JPG - 1280x720 recommended</p>
+            <button
+              type="button"
+              className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer"
+            >
+              Browse Files
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* Intro Video */}
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-gray-700">Intro Video</label>
-        <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer relative">
-          <input type="file" {...register("introVideo")} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="video/mp4, video/quicktime" />
-          <UploadCloud className="text-[#163f5f] mb-2" size={28} />
-          <p className="text-sm text-[#163f5f] font-medium">Upload intro video</p>
-          <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
-          <p className="text-xs text-gray-400">MP4, MOV up to 500MB</p>
-          <button type="button" className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer">Browse Files</button>
-        </div>
+        {videoPreview ? (
+          <div className="relative border border-gray-200 rounded-xl overflow-hidden bg-black max-w-lg mx-auto w-full aspect-video flex items-center justify-center shadow-sm">
+            <video
+              src={videoPreview}
+              controls
+              className="w-full h-full object-contain bg-black"
+            />
+            <div className="absolute top-3 right-3 flex items-center gap-2 bg-black/60 backdrop-blur-sm p-1.5 rounded-lg opacity-90 hover:opacity-100 transition-opacity z-10">
+              <label className="cursor-pointer bg-white text-gray-800 px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-gray-100 transition-colors shadow flex items-center gap-1.5">
+                <VideoIcon size={14} />
+                Change Video
+                <input
+                  type="file"
+                  {...register("previewVideo")}
+                  className="hidden"
+                  accept="video/mp4, video/quicktime, video/webm"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={handleRemoveVideo}
+                className="bg-red-500 text-white p-1.5 rounded-md hover:bg-red-600 transition-colors shadow flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                title="Remove video"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer relative">
+            <input
+              type="file"
+              {...register("previewVideo")}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              accept="video/mp4, video/quicktime, video/webm"
+            />
+            <UploadCloud className="text-[#163f5f] mb-2" size={28} />
+            <p className="text-sm text-[#163f5f] font-medium">Upload intro video</p>
+            <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
+            <p className="text-xs text-gray-400">MP4, MOV up to 500MB</p>
+            <button
+              type="button"
+              className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer"
+            >
+              Browse Files
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

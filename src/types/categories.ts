@@ -44,3 +44,12 @@ export interface CreateCategoriesPayload {
     locale: string;
     image:File;
 }
+
+
+export interface UpdateCategoryPayload {
+    name: string;
+    description: string;
+    slug?: string;
+    locale: string;
+    image?: File;
+}

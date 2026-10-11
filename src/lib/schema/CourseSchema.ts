@@ -11,7 +11,7 @@ export const courseSchema = z.object({
 
   // Content (Step 2)
   thumbnail: z.any().optional(),
-  introVideo: z.any().optional(),
+  previewVideo: z.any().optional(),
   duration: z.number().min(0).or(z.nan()).optional(),
   lessons: z.number().min(0).or(z.nan()).optional(),
   language: z.string().optional(),
@@ -35,7 +35,7 @@ export const courseSchema = z.object({
   // Pricing (Step 4)
   originalPrice: z.number().min(0, "Price must be at least 0"),
   salePrice: z.number().min(0).or(z.nan()).optional(),
-  enrollmentType: z.enum(["paid", "free", "subscription"]).optional(),
+  enrollmentType: z.enum(["PAID", "FREE", "SUBSCRIPTION", "paid", "free", "subscription"]).optional(),
 
   // Publish (Step 4)
   publishSettings: z.enum(["immediate", "schedule", "draft"]).optional(),

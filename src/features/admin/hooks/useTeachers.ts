@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { getAllTeachers, getTeacherById, exportTeachers, updateTeacherStatus, deleteTeacher, createTeacher, updateTeacher } from "../services/teachersServices"
 import type { CreateTeacher } from "../../../types/teacher"
 
-export const useTeachers = (page: string, limit: string, search?: string, status?: string) => {
+export const useTeachers = (page: string = "1", limit: string = "10", search?: string, status?: string) => {
     return useQuery({
         queryKey: ["teachers", page, limit, search, status],
         queryFn: () => getAllTeachers(page, limit, search, status),
