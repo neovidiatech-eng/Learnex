@@ -68,14 +68,13 @@ export interface GetStudentsResponse {
 }
 
 export interface CreateStudentPayload {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   email: string;
   password: string;
   phone: string;
   country: string;
   dateOfBirth: string;
-  status: "ACTIVE" | "INACTIVE" | "PENDING";
+  status: "ACTIVE" | "PENDING_VERIFICATION" | "PENDING_REVIEW"|"SUSPENDED"|"BLOCKED";
   notes: string;
   courseIds: string[];
 }

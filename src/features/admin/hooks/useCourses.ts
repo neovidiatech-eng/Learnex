@@ -4,10 +4,13 @@ import type { CreateCoursePayload } from "../../../types/course";
 
 export const useCourses = (page: number = 1, limit: number = 10) => {
     return useQuery({
-        queryKey: ["courses", String(page), String(limit)],
+        queryKey: ["courses", page, limit],
         queryFn: () => getCourses(page, limit),
-    });
-};
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
+    })
+}
+
 
 export const useGetCourseById = (id?: string) => {
     return useQuery({

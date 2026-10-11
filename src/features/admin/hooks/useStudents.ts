@@ -5,8 +5,9 @@ import type { CreateStudentPayload } from "../../../types/student"
 export const useStudents = (page: string, limit: string, search?: string,status?:string) => {
     return useQuery({
         queryKey: ["students", page, limit, search,status],
-        
         queryFn: () => getStudents(page, limit, search,status),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     })
 }
 
@@ -14,7 +15,9 @@ export const useStudentById = (studentId:string , enabled: boolean) => {
     return useQuery({
         queryKey: ["student", studentId],
         queryFn: () => getStudentById(studentId),
-        enabled : !!studentId && enabled
+        enabled : !!studentId && enabled,
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     })
 }
 

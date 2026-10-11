@@ -1,4 +1,4 @@
-import type { GetCategoriesResponse } from "../../../types/categories";
+import type { GetCategoriesResponse, UpdateCategoryPayload } from "../../../types/categories";
 import { deleteCategories, getCategories, updateCategories } from "../services/categoriesService";
 import { useQuery } from "@tanstack/react-query";
 import { createCategories } from "../services/categoriesService"
@@ -7,14 +7,15 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useMutation } from "@tanstack/react-query"
 import type {Categories} from "../../../types/categories";
 import { getCategoriesById } from "../services/categoriesService";
-import type { UpdateCategoryPayload } from "../../../types/categories";
 
 
 
 export const useGetCategories = (page: number = 1, limit: number = 10, search: string = "", locale: string = "en") => {
     return useQuery<GetCategoriesResponse>({
         queryKey: ["categories", page, limit, search, locale],
-        queryFn: () => getCategories(page, limit, search, locale)
+        queryFn: () => getCategories(page, limit, search, locale),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
     })
 }
 
@@ -36,6 +37,8 @@ export const useGetCategoryById = (id?: string, enabled = true) => {
     return useQuery<Categories>({
         queryKey: ["categories", id],
         queryFn: () => getCategoriesById(id!),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
         enabled: !!id && enabled,
     });
 };
