@@ -26,7 +26,10 @@ export default function CourseCard({ course }: { course: Course }) {
   const title = course.translations?.[0]?.title || 'Untitled Course';
   const categoryName = course.category?.translations?.[0]?.name || course.category?.slug || 'General';
   const instructorName = course.instructor?.fullName || 'Instructor';
-  const image = course.thumbnail || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600';
+  const rawImage = course.thumbnail?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
+  const image = rawImage
+    ? (rawImage.startsWith("http") ? rawImage : `/${rawImage.startsWith("uploads/") ? rawImage : `uploads/courses/${rawImage}`}`)
+    : 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600';
   const price = course.salePrice || course.originalPrice || '0';
   const isPublished = course.status === 'PUBLISHED' || course.status === 'Published';
   const statusLabel = isPublished ? 'Published' : 'Draft';
@@ -37,23 +40,22 @@ export default function CourseCard({ course }: { course: Course }) {
     <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group overflow-hidden">
       {/* Image Container */}
       <div className="relative h-40 w-full overflow-hidden bg-slate-100">
-        <img 
-          src={image} 
-          alt={title} 
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+        <img
+          src={image}
+          alt={title}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        
+
         {/* Category Badge */}
         <div className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-sm rounded-md text-white text-[11px] font-semibold tracking-wide">
           {categoryName}
         </div>
 
         {/* Status Badge */}
-        <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${
-          isPublished
-            ? 'bg-[#e2f5ed] text-[#1aa06d]' 
+        <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${isPublished
+            ? 'bg-[#e2f5ed] text-[#1aa06d]'
             : 'bg-[#f4f7fa] text-[#8b9ab0]'
-        }`}>
+          }`}>
           {statusLabel}
         </div>
       </div>
@@ -63,7 +65,7 @@ export default function CourseCard({ course }: { course: Course }) {
         <h3 className="font-bold text-sm text-[#163f5f] leading-tight mb-1 line-clamp-2" title={title}>
           {title}
         </h3>
-        
+
         <div className="flex items-center gap-2 text-[#8b9ab0] mb-4">
           <User className="w-3.5 h-3.5" />
           <span className="text-[12px] font-medium truncate">{instructorName}</span>
@@ -86,35 +88,35 @@ export default function CourseCard({ course }: { course: Course }) {
 
       {/* Footer Actions */}
       <div className="px-5 py-3.5 border-t border-[#163f5f]/5 flex items-center justify-between bg-[#f4f7fa]/30">
-         <button
-         onClick={() => navigate(`/courses/${course.id}`)}
-         className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors hover:cursor-pointer">
+        <button
+          onClick={() => navigate(`/courses/${course.id}`)}
+          className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors hover:cursor-pointer">
           <Eye className="w-4 h-4" />
           Details
         </button>
-        
+
         <div className="flex items-center gap-2">
-          <button 
+          <button
             onClick={() => navigate(`/courses/edit/${course.id}`)}
-            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors" 
+            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors"
             aria-label="Edit course"
           >
             <Edit2 className="w-4 h-4" />
           </button>
-          <button 
+          <button
             onClick={handleDeleteCourse}
-            className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors" 
+            className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors"
             aria-label="Delete course"
           >
             <Trash className="w-4 h-4" />
           </button>
         </div>
       </div>
-      <DeleteModal 
-        isOpen={isDeleteModelOpen} 
-        onClose={() => setIsDeleteModelOpen(false)} 
-        name={title} 
-        onDelete={handleConfirmDelete} 
+      <DeleteModal
+        isOpen={isDeleteModelOpen}
+        onClose={() => setIsDeleteModelOpen(false)}
+        name={title}
+        onDelete={handleConfirmDelete}
       />
     </div>
   )

@@ -12,6 +12,7 @@ const Teachers = lazy(() => import('../features/admin/pages/Teachers'))
 const Courses = lazy(() => import('../features/admin/pages/Courses'))
 const CourseDetails = lazy(() => import('../features/admin/pages/CourseDetails/CourseDetails'))
 const Categories = lazy(() => import('../features/admin/pages/Categories/Categories'))
+const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
 import Login from '../pages/Auth/Login'
 import AddCourseModal from '../components/models/Course/AddCourseModal'
 const Register = lazy(() => import('../pages/Auth/Register'))
@@ -65,6 +66,7 @@ export default function AppRoutes() {
           <Route path="/courses"      element={<Courses />} />
           <Route path="/courses/:id"  element={<CourseDetails />} />
           <Route path="/categories"   element={<Categories />} />
+          <Route path="/plans"        element={<Plans />} />
           <Route path="/sessions"     element={<Sessions />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/calender"     element={<Calender />} />
