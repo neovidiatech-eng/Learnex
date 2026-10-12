@@ -137,7 +137,7 @@ export interface CourseDetailsResponse {
 
 
 export interface CourseTranslationPayload {
-    locale: string;
+    locale: "ar" | "en" | "fr";
     title: string;
     description: string;
     whatYouWillLearn?: string[];

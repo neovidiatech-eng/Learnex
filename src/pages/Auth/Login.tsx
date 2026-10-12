@@ -8,6 +8,7 @@ import { getLoginSchema } from '../../lib/schema/LoginSchema';
 import type { LoginInput } from "../../lib/schema/LoginSchema";
 import { useTranslation } from 'react-i18next';
 import { login } from '../../services/AuthService';
+import { extractToken } from '../../lib/axios';
 
 
 
@@ -44,8 +45,8 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
       const result = await login({ email: data.email, password: data.password });
       console.log('Login result:', result);
-      const accessToken = result.data?.credentials?.access_token || result.data?.access_token;
-      const refreshToken = result.data?.credentials?.refresh_token || result.data?.refresh_token;
+      const accessToken = extractToken(result, ["access_token", "accessToken", "token", "jwt"]);
+      const refreshToken = extractToken(result, ["refresh_token", "refreshToken"]);
 
       if (accessToken) {
         // Clear old tokens first

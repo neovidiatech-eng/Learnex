@@ -3,7 +3,7 @@ import {
   Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked , Award,
   Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings, 
   LogOut, ChevronRight,
-  Calendar
+  Calendar, Package
 } from 'lucide-react';
 
 import { logOut } from '../../services/AuthService';
@@ -38,6 +38,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: 'Courses', path: '/courses', icon: BookOpen },
       { label: 'Categories', path: '/categories', icon: Tag },
+      { label: 'Plans', path: '/plans', icon: Package },
       { label: 'Sessions', path: '/sessions', icon: BookMarked },
       {label:'Calender',path:'/calender',icon:Calendar},
       // { label: 'Enrollments', path: '/enrollments', icon: Layers },

@@ -7,6 +7,8 @@ import { useGetCategories } from "../../../features/admin/hooks/useCategories";
 import { useTeachers } from "../../../features/admin/hooks/useTeachers";
 import { useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
+import { toPreviewUrl } from "../../../utils/courseUtils";
+
 export default function PublishStep() {
   const { watch } = useFormContext<CourseFormData>();
   const title = watch("title");
@@ -19,49 +21,54 @@ export default function PublishStep() {
   const thumbnail = watch("thumbnail");
   const previewVideo = watch("previewVideo");
 
+  const { id } = useParams();
+  const { data: courseData } = useGetCourseById(id);
+  const course = courseData?.data?.course;
+
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    let objectUrl: string | null = null;
-    if (thumbnail && (thumbnail instanceof FileList || Array.isArray(thumbnail)) && thumbnail[0]) {
-      objectUrl = URL.createObjectURL(thumbnail[0]);
-      setThumbnailUrl(objectUrl);
-    } else if (thumbnail instanceof File) {
-      objectUrl = URL.createObjectURL(thumbnail);
-      setThumbnailUrl(objectUrl);
-    } else if (typeof thumbnail === "string" && thumbnail) {
-      setThumbnailUrl(thumbnail);
-    } else {
+    if (thumbnail === null) {
       setThumbnailUrl(null);
+      return;
     }
 
+    let target: any = thumbnail;
+    if (thumbnail instanceof FileList) {
+      target = thumbnail.length > 0 ? thumbnail[0] : course?.thumbnail;
+    } else if (!thumbnail) {
+      target = course?.thumbnail;
+    }
+
+    const url = toPreviewUrl(target);
+    setThumbnailUrl(url);
+
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
     };
-  }, [thumbnail]);
+  }, [thumbnail, course?.thumbnail]);
 
   useEffect(() => {
-    let objectUrl: string | null = null;
-    if (previewVideo && (previewVideo instanceof FileList || Array.isArray(previewVideo)) && previewVideo[0]) {
-      objectUrl = URL.createObjectURL(previewVideo[0]);
-      setVideoUrl(objectUrl);
-    } else if (previewVideo instanceof File) {
-      objectUrl = URL.createObjectURL(previewVideo);
-      setVideoUrl(objectUrl);
-    } else if (typeof previewVideo === "string" && previewVideo) {
-      setVideoUrl(previewVideo);
-    } else {
+    if (previewVideo === null) {
       setVideoUrl(null);
+      return;
     }
 
-    return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [previewVideo]);
+    let target: any = previewVideo;
+    if (previewVideo instanceof FileList) {
+      target = previewVideo.length > 0 ? previewVideo[0] : course?.previewVideoUrl;
+    } else if (!previewVideo) {
+      target = course?.previewVideoUrl;
+    }
 
-  const { id } = useParams();
-  const { data: courseData } = useGetCourseById(id);
+    const url = toPreviewUrl(target);
+    setVideoUrl(url);
+
+    return () => {
+      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+    };
+  }, [previewVideo, course?.previewVideoUrl]);
 
   const { data: categoriesData } = useGetCategories();
   const { data: teachersData } = useTeachers("1", "50");
@@ -147,25 +154,6 @@ export default function PublishStep() {
           <span className="font-medium text-gray-900 capitalize">{publishSettings || "Draft"}</span>
         </div>
       </div>
-
-      {/* <div className="flex flex-col gap-2 mt-6">
-        <label className="text-sm font-medium text-gray-700">Publish Settings</label>
-        
-        <label className="flex items-center gap-2 cursor-pointer mt-1">
-          <input type="radio" value="immediate" {...register("publishSettings")} className="accent-[#163f5f]" />
-          <span className="text-sm text-gray-700">Publish Immediately</span>
-        </label>
-        
-        <label className="flex items-center gap-2 cursor-pointer mt-1">
-          <input type="radio" value="schedule" {...register("publishSettings")} className="accent-[#163f5f]" />
-          <span className="text-sm text-gray-700">Schedule for later</span>
-        </label>
-
-        <label className="flex items-center gap-2 cursor-pointer mt-1">
-          <input type="radio" value="draft" {...register("publishSettings")} className="accent-[#163f5f]" />
-          <span className="text-sm text-gray-700">Save as draft</span>
-        </label>
-      </div> */}
     </div>
   );
 }

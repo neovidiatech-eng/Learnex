@@ -1,64 +1,78 @@
 import { useState, useEffect } from "react";
 import { UploadCloud, Trash2, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
+import { useParams } from "react-router-dom";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
+import { useGetCourseById } from "../../../features/admin/hooks/useCourses";
+
+import { toPreviewUrl } from "../../../utils/courseUtils";
 
 export default function ContentStep() {
   const { register, formState: { errors }, watch, setValue } = useFormContext<CourseFormData>();
   const thumbnail = watch("thumbnail");
   const previewVideo = watch("previewVideo");
 
+  const { id } = useParams();
+  const { data: courseData } = useGetCourseById(id);
+  const course = courseData?.data?.course;
+
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
 
   useEffect(() => {
-    let objectUrl: string | null = null;
-    if (thumbnail && (thumbnail instanceof FileList || Array.isArray(thumbnail)) && thumbnail[0]) {
-      objectUrl = URL.createObjectURL(thumbnail[0]);
-      setThumbnailPreview(objectUrl);
-    } else if (thumbnail instanceof File) {
-      objectUrl = URL.createObjectURL(thumbnail);
-      setThumbnailPreview(objectUrl);
-    } else if (typeof thumbnail === "string" && thumbnail) {
-      setThumbnailPreview(thumbnail);
-    } else {
+    if (thumbnail === null) {
       setThumbnailPreview(null);
+      return;
     }
 
+    let target: any = thumbnail;
+    if (thumbnail instanceof FileList) {
+      target = thumbnail.length > 0 ? thumbnail[0] : course?.thumbnail;
+    } else if (!thumbnail) {
+      target = course?.thumbnail;
+    }
+
+    const url = toPreviewUrl(target);
+    setThumbnailPreview(url);
+
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
     };
-  }, [thumbnail]);
+  }, [thumbnail, course?.thumbnail]);
 
   useEffect(() => {
-    let objectUrl: string | null = null;
-    if (previewVideo && (previewVideo instanceof FileList || Array.isArray(previewVideo)) && previewVideo[0]) {
-      objectUrl = URL.createObjectURL(previewVideo[0]);
-      setVideoPreview(objectUrl);
-    } else if (previewVideo instanceof File) {
-      objectUrl = URL.createObjectURL(previewVideo);
-      setVideoPreview(objectUrl);
-    } else if (typeof previewVideo === "string" && previewVideo) {
-      setVideoPreview(previewVideo);
-    } else {
+    if (previewVideo === null) {
       setVideoPreview(null);
+      return;
     }
 
+    let target: any = previewVideo;
+    if (previewVideo instanceof FileList) {
+      target = previewVideo.length > 0 ? previewVideo[0] : course?.previewVideoUrl;
+    } else if (!previewVideo) {
+      target = course?.previewVideoUrl;
+    }
+
+    const url = toPreviewUrl(target);
+    setVideoPreview(url);
+
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
     };
-  }, [previewVideo]);
+  }, [previewVideo, course?.previewVideoUrl]);
 
   const handleRemoveThumbnail = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setValue("thumbnail", undefined, { shouldValidate: true });
+    setValue("thumbnail", null, { shouldValidate: true });
+    setThumbnailPreview(null);
   };
 
   const handleRemoveVideo = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setValue("previewVideo", undefined, { shouldValidate: true });
+    setValue("previewVideo", null, { shouldValidate: true });
+    setVideoPreview(null);
   };
 
   return (
@@ -108,7 +122,7 @@ export default function ContentStep() {
             <p className="text-xs text-gray-400">PNG, JPG - 1280x720 recommended</p>
             <button
               type="button"
-              className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer"
+              className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none"
             >
               Browse Files
             </button>
@@ -161,7 +175,7 @@ export default function ContentStep() {
             <p className="text-xs text-gray-400">MP4, MOV up to 500MB</p>
             <button
               type="button"
-              className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none cursor-pointer"
+              className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none"
             >
               Browse Files
             </button>
@@ -170,32 +184,32 @@ export default function ContentStep() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-         <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Duration (hours)</label>
-            <input 
-              type="number" 
-              {...register("duration", { valueAsNumber: true })}
-              placeholder="40" 
-              className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.duration ? 'border-red-500' : 'border-gray-200'}`} 
-            />
-            {errors.duration && <span className="text-xs text-red-500">{errors.duration.message}</span>}
-         </div>
-         <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Number of Lessons</label>
-            <input 
-              type="number" 
-              {...register("lessons", { valueAsNumber: true })}
-              placeholder="42" 
-              className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.lessons ? 'border-red-500' : 'border-gray-200'}`} 
-            />
-            {errors.lessons && <span className="text-xs text-red-500">{errors.lessons.message}</span>}
-         </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Duration (hours)</label>
+          <input
+            type="number"
+            {...register("duration", { valueAsNumber: true })}
+            placeholder="40"
+            className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.duration ? 'border-red-500' : 'border-gray-200'}`}
+          />
+          {errors.duration && <span className="text-xs text-red-500">{errors.duration.message}</span>}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">Number of Lessons</label>
+          <input
+            type="number"
+            {...register("lessons", { valueAsNumber: true })}
+            placeholder="42"
+            className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.lessons ? 'border-red-500' : 'border-gray-200'}`}
+          />
+          {errors.lessons && <span className="text-xs text-red-500">{errors.lessons.message}</span>}
+        </div>
       </div>
-      
+
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-gray-700">Language</label>
         <div className="relative">
-          <select 
+          <select
             {...register("language")}
             className="border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700"
           >
