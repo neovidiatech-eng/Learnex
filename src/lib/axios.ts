@@ -9,13 +9,51 @@ const api = axios.create({
     withCredentials: true,
 });
 
+export const extractToken = (data: any, candidateKeys: string[]): string | undefined => {
+    if (!data || typeof data !== "object") return undefined;
+
+    for (const key of candidateKeys) {
+        if (typeof data[key] === "string" && data[key]) return data[key];
+    }
+
+    const nestedObjects = [
+        data.data,
+        data.credentials,
+        data.tokens,
+        data.data?.credentials,
+        data.data?.tokens,
+        data.result,
+    ];
+
+    for (const obj of nestedObjects) {
+        if (obj && typeof obj === "object") {
+            for (const key of candidateKeys) {
+                if (typeof obj[key] === "string" && obj[key]) return obj[key];
+            }
+        }
+    }
+
+    return undefined;
+};
+
+const setAuthHeader = (request: any, token: string) => {
+    if (!request) return;
+    if (request.headers && typeof request.headers.set === "function") {
+        request.headers.set("Authorization", `Bearer ${token}`);
+    } else if (request.headers) {
+        request.headers["Authorization"] = `Bearer ${token}`;
+    } else {
+        request.headers = { Authorization: `Bearer ${token}` };
+    }
+};
+
 api.interceptors.request.use(
     (config) => {
         const accessToken =
             localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
 
         if (accessToken) {
-            config.headers.set("Authorization", `Bearer ${accessToken}`);
+            setAuthHeader(config, accessToken);
         }
 
         const currentLang = i18n.language?.split('-')[0] || localStorage.getItem("i18nextLng")?.split('-')[0] || "en";
@@ -32,10 +70,10 @@ api.interceptors.request.use(
 
 const isRemembered = () => !!localStorage.getItem("access_token") || !!localStorage.getItem("refresh_token");
 
-const getRefreshToken = () =>
+export const getRefreshToken = () =>
     localStorage.getItem("refresh_token") || sessionStorage.getItem("refresh_token");
 
-const saveTokens = (accessToken: string, refreshToken?: string) => {
+export const saveTokens = (accessToken: string, refreshToken?: string) => {
     if (isRemembered()) {
         localStorage.setItem("access_token", accessToken);
         if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
@@ -45,9 +83,20 @@ const saveTokens = (accessToken: string, refreshToken?: string) => {
     }
 };
 
-const clearTokensAndRedirect = () => {
+let isRedirecting = false;
+export const clearTokensAndRedirect = () => {
     localStorage.removeItem("access_token");
     sessionStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    sessionStorage.removeItem("refresh_token");
+
+    // Avoid multiple redirects or reloading if already on login/root
+    if (isRedirecting) return;
+    const currentPath = window.location.pathname;
+    if (currentPath === "/" || currentPath === "/login") return;
+
+    isRedirecting = true;
+    console.warn("Session expired or unauthorized. Redirecting to login...");
     window.location.href = "/";
 };
 
@@ -65,25 +114,74 @@ const processQueue = (error: unknown, token: string | null = null) => {
     failedQueue = [];
 };
 
+const requestNewTokens = async (refreshToken: string) => {
+    const headers = {
+        Authorization: `Bearer ${refreshToken}`,
+        "x-refresh-token": refreshToken,
+    };
+
+    // First try GET with withCredentials and Authorization headers
+    try {
+        const response = await axios.get(`${baseURL}/api/v1/admin/auth/refresh-token`, {
+            headers,
+            withCredentials: true,
+            timeout: 15000,
+        });
+        return response.data;
+    } catch (getErr: any) {
+        const status = getErr?.response?.status;
+        // If GET returned 404 or 405 Method Not Allowed, fallback to POST
+        if (status === 404 || status === 405 || status === 400) {
+            const postResponse = await axios.post(
+                `${baseURL}/api/v1/admin/auth/refresh-token`,
+                {
+                    refreshToken,
+                    refresh_token: refreshToken,
+                },
+                {
+                    headers,
+                    withCredentials: true,
+                    timeout: 15000,
+                }
+            );
+            return postResponse.data;
+        }
+        throw getErr;
+    }
+};
+
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
-        const status = error.response?.status;
-        const originalRequest = error.config;
+        const status = error?.response?.status;
+        const originalRequest = error?.config;
 
-        if (status === 401 && !originalRequest._retry) {
+        if (!originalRequest) {
+            return Promise.reject(error);
+        }
+
+        const url = (originalRequest.url || "").toLowerCase();
+        const isAuthEndpoint =
+            url.includes("/admin/auth/login") ||
+            url.includes("/admin/auth/refresh-token") ||
+            url.includes("/admin/auth/logout");
+
+        if (status === 401 && !originalRequest._retry && !isAuthEndpoint) {
             if (isRefreshing) {
-                // Queue this request until refresh is done
+                // Queue this request until refresh completes
                 return new Promise((resolve, reject) => {
                     failedQueue.push({ resolve, reject });
-                }).then((token) => {
-                    originalRequest.headers["Authorization"] = `Bearer ${token}`;
-                    return api(originalRequest);
-                }).catch((err) => Promise.reject(err));
+                })
+                    .then((token) => {
+                        setAuthHeader(originalRequest, token as string);
+                        return api(originalRequest);
+                    })
+                    .catch((err) => Promise.reject(err));
             }
 
             const currentRefreshToken = getRefreshToken();
             if (!currentRefreshToken) {
+                // No refresh token available, session is expired
                 clearTokensAndRedirect();
                 return Promise.reject(error);
             }
@@ -92,31 +190,38 @@ api.interceptors.response.use(
             isRefreshing = true;
 
             try {
-                const response = await axios.get(`${baseURL}/api/v1/admin/auth/refresh-token`, {
-                    headers: {
-                        Authorization: `Bearer ${currentRefreshToken}`,
-                    },
-                });
+                const data = await requestNewTokens(currentRefreshToken);
 
-                const newAccessToken = response.data?.data?.credentials?.access_token
-                    || response.data?.data?.access_token
-                    || response.data?.access_token;
+                const newAccessToken = extractToken(data, [
+                    "access_token",
+                    "accessToken",
+                    "token",
+                    "jwt",
+                ]);
+                const newRefreshToken = extractToken(data, [
+                    "refresh_token",
+                    "refreshToken",
+                ]);
 
-                const newRefreshToken = response.data?.data?.credentials?.refresh_token
-                    || response.data?.data?.refresh_token
-                    || response.data?.refresh_token;
+                if (!newAccessToken) {
+                    throw new Error("No access token found in refresh response");
+                }
 
-                if (!newAccessToken) throw new Error("No access token in refresh response");
-
-                saveTokens(newAccessToken, newRefreshToken);
+                // Keep existing refresh token if server didn't issue a new one
+                saveTokens(newAccessToken, newRefreshToken || currentRefreshToken);
                 processQueue(null, newAccessToken);
 
-                // Retry the original failed request with the new token
-                originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
+                // Retry original failed request with the new token
+                setAuthHeader(originalRequest, newAccessToken);
                 return api(originalRequest);
-            } catch (refreshError) {
+            } catch (refreshError: any) {
                 processQueue(refreshError, null);
-                clearTokensAndRedirect();
+
+                // Only wipe tokens if refresh was explicitly rejected with 401/403
+                const refreshStatus = refreshError?.response?.status;
+                if (refreshStatus === 401 || refreshStatus === 403 || !currentRefreshToken) {
+                    clearTokensAndRedirect();
+                }
                 return Promise.reject(refreshError);
             } finally {
                 isRefreshing = false;
@@ -153,3 +258,4 @@ api.interceptors.response.use(
 );
 
 export default api;
+

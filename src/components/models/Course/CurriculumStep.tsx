@@ -1,12 +1,40 @@
-import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import { useFormContext, useFieldArray } from "react-hook-form";
+import { useParams } from "react-router-dom";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
 import { useState } from "react";
+import { useDeleteSection, useDeleteLesson } from "../../../features/admin/hooks/useSections";
+import DeleteModal from "../DeleteModal";
 
 function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex: number; lessonIndex: number; removeLesson: (index: number) => void }) {
+  const { id: courseId } = useParams();
   const { register, watch, formState: { errors } } = useFormContext<CourseFormData>();
+  const { mutateAsync: deleteLessonAsync, isPending: isDeletingLesson } = useDeleteLesson();
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
   const lessonType = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.type`) || "video";
+  const lessonId = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.id`);
+  const lessonTitle = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.title`) || "this lesson";
   const lessonError = errors.sections?.[sectionIndex]?.lessons?.[lessonIndex];
+
+  const handleDeleteClick = () => {
+    if (lessonId) {
+      setIsDeleteModalOpen(true);
+    } else {
+      removeLesson(lessonIndex);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (lessonId) {
+      try {
+        await deleteLessonAsync({ lessonId, courseId });
+        removeLesson(lessonIndex);
+      } catch (err) {
+        console.error("Failed to delete lesson:", err);
+      }
+    }
+  };
 
   return (
     <div className="bg-[#f8fafc] border border-gray-100 rounded-lg p-3 group">
@@ -36,7 +64,7 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
         <div className="w-24 flex flex-col">
           <div className="relative">
             <input 
-              type="number"
+              type="number" 
               {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`, { valueAsNumber: true })}
               placeholder="Min"
               className="bg-white border border-gray-200 rounded-md px-3 py-1.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-[#163f5f]"
@@ -45,8 +73,14 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
           </div>
         </div>
 
-        <button type="button" onClick={() => removeLesson(lessonIndex)} className="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer" title="Delete Lesson">
-          <Trash2 size={16} />
+        <button 
+          type="button" 
+          onClick={handleDeleteClick} 
+          disabled={isDeletingLesson}
+          className="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer disabled:opacity-50" 
+          title="Delete Lesson"
+        >
+          {isDeletingLesson ? <Loader2 size={16} className="animate-spin text-red-500" /> : <Trash2 size={16} />}
         </button>
       </div>
 
@@ -65,13 +99,26 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
           />
         )}
       </div>
+
+      <DeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        name={lessonTitle}
+        onDelete={handleConfirmDelete}
+      />
     </div>
   );
 }
 
 function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; removeSection: (index: number) => void }) {
-  const { register, control, formState: { errors } } = useFormContext<CourseFormData>();
+  const { id: courseId } = useParams();
+  const { register, control, watch, formState: { errors } } = useFormContext<CourseFormData>();
+  const { mutateAsync: deleteSectionAsync, isPending: isDeletingSection } = useDeleteSection();
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+  const sectionId = watch(`sections.${sectionIndex}.id`);
+  const sectionTitle = watch(`sections.${sectionIndex}.title`) || "this section";
 
   const { fields: lessonFields, append: appendLesson, remove: removeLesson } = useFieldArray({
     control,
@@ -79,6 +126,25 @@ function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; re
   });
 
   const sectionErrors = errors.sections?.[sectionIndex];
+
+  const handleDeleteClick = () => {
+    if (sectionId) {
+      setIsDeleteModalOpen(true);
+    } else {
+      removeSection(sectionIndex);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (sectionId) {
+      try {
+        await deleteSectionAsync({ sectionId, courseId });
+        removeSection(sectionIndex);
+      } catch (err) {
+        console.error("Failed to delete section:", err);
+      }
+    }
+  };
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden transition-all duration-200 shadow-sm hover:shadow-md mb-4">
@@ -96,14 +162,27 @@ function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; re
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => removeSection(sectionIndex)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors cursor-pointer" title="Delete Section">
-            <Trash2 size={18} />
+          <button 
+            type="button" 
+            onClick={handleDeleteClick} 
+            disabled={isDeletingSection}
+            className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors cursor-pointer disabled:opacity-50" 
+            title="Delete Section"
+          >
+            {isDeletingSection ? <Loader2 size={18} className="animate-spin text-red-500" /> : <Trash2 size={18} />}
           </button>
           <button type="button" onClick={() => setIsExpanded(!isExpanded)} className="p-1.5 text-gray-400 hover:text-[#163f5f] hover:bg-gray-200 rounded-md transition-colors cursor-pointer">
             {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </button>
         </div>
       </div>
+
+      <DeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        name={sectionTitle}
+        onDelete={handleConfirmDelete}
+      />
 
       {/* Section Body (Lessons) */}
       {isExpanded && (
