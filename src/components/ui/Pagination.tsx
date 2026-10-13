@@ -37,8 +37,8 @@ export default function Pagination({ pagination, page, setPage, itemName = "cate
         <div className={`flex items-center justify-end gap-3 ${className !== undefined ? className : "mt-4 w-full"}`}>
             {/* Range & Total Text */}
             <p className="text-xs text-[#8b9ab0] font-medium">
-                Showing <span className="font-semibold text-[#163f5f]">{startItem}–{endItem}</span> of{" "}
-                <span className="font-semibold text-[#163f5f]">{totalItems}</span> {itemName}
+                Showing <span className="font-semibold text-primary">{startItem}–{endItem}</span> of{" "}
+                <span className="font-semibold text-primary">{totalItems}</span> {itemName}
             </p>
 
             {/* Controls: Prev Arrow - Page Square - Next Arrow */}
@@ -48,12 +48,12 @@ export default function Pagination({ pagination, page, setPage, itemName = "cate
                     onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
                     disabled={!hasPrev}
                     aria-label="Previous page"
-                    className="flex items-center justify-center w-8 h-8 rounded-lg text-[#163f5f] bg-white hover:bg-[#163f5f]/10 border border-slate-200/80 shadow-xs disabled:opacity-30 disabled:pointer-events-none transition-all duration-150 cursor-pointer"
+                    className="flex items-center justify-center w-8 h-8 rounded-lg text-primary bg-white hover:bg-primary/10 border border-slate-200/80 shadow-xs disabled:opacity-30 disabled:pointer-events-none transition-all duration-150 cursor-pointer"
                 >
                     <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="w-8 h-8 flex items-center justify-center text-xs font-bold rounded-lg bg-[#163f5f] text-white shadow-sm select-none">
+                <div className="w-8 h-8 flex items-center justify-center text-xs font-bold rounded-lg bg-primary text-white shadow-sm select-none">
                     {currentPage}
                 </div>
 
@@ -62,7 +62,7 @@ export default function Pagination({ pagination, page, setPage, itemName = "cate
                     onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
                     disabled={!hasNext}
                     aria-label="Next page"
-                    className="flex items-center justify-center w-8 h-8 rounded-lg text-[#163f5f] bg-white hover:bg-[#163f5f]/10 border border-slate-200/80 shadow-xs disabled:opacity-30 disabled:pointer-events-none transition-all duration-150 cursor-pointer"
+                    className="flex items-center justify-center w-8 h-8 rounded-lg text-primary bg-white hover:bg-primary/10 border border-slate-200/80 shadow-xs disabled:opacity-30 disabled:pointer-events-none transition-all duration-150 cursor-pointer"
                 >
                     <ChevronRight className="w-4 h-4" />
                 </button>

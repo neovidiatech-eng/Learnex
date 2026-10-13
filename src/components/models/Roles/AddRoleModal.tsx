@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RolesSchema, type RolesFormValues } from "../../../lib/schema/RolesSchema";
-import { X, ChartNoAxesGantt, AlignLeft, Palette, ShieldAlert, Check, Search } from "lucide-react";
+import { X, ChartNoAxesGantt, Palette, ShieldAlert, Check, Search } from "lucide-react";
 import type { Permission, Role } from "../../../types/role";
 import { usePermissions } from "../../../features/admin/hooks/useRoles";
 
