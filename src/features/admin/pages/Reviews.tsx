@@ -1,4 +1,4 @@
-﻿import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   Search,
   Star,
@@ -12,9 +12,10 @@ import {
   Eye,
   Loader2,
   AlertCircle,
+  Layers,
 } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import ViewReviewModal from "../../../components/models/Reviews/ViewReviewModal";
 import DeleteModal from "../../../components/models/DeleteModal";
 import type { ApiReviewItem, ReviewType } from "../../../types/reviews";
@@ -23,8 +24,6 @@ import {
   useDeleteReview,
   useUpdateReviewVisibility,
 } from "../hooks/useReviews";
-import { useTeachers } from "../hooks/useTeachers";
-import { useCourses } from "../hooks/useCourses";
 
 const getInitials = (name: string) => {
   return (name || "U")
@@ -42,27 +41,8 @@ export default function Reviews() {
   const [debounceSearch, setDebounceSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState<string>("");
   const [hiddenFilter, setHiddenFilter] = useState<string>("");
-  const [selectedTeacherId, setSelectedTeacherId] = useState<string>("");
-  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
+  const [subTypeFilter, setSubTypeFilter] = useState<"COURSE" | "SESSION" | "">("");
   const [currentPage, setCurrentPage] = useState(1);
-
-  // Fetch teachers for filter
-  const { data: teachersData, isLoading: isTeachersLoading } = useTeachers("1", "100");
-  const teachers: any[] = useMemo(() => {
-    if (Array.isArray(teachersData?.data?.teachers)) return teachersData.data.teachers;
-    if (Array.isArray(teachersData?.data)) return teachersData.data;
-    if (Array.isArray((teachersData as any)?.teachers)) return (teachersData as any).teachers;
-    return [];
-  }, [teachersData]);
-
-  // Fetch courses for filter
-  const { data: coursesData, isLoading: isCoursesLoading } = useCourses(1, 100);
-  const courses: any[] = useMemo(() => {
-    if (Array.isArray(coursesData?.data?.courses)) return coursesData.data.courses;
-    if (Array.isArray(coursesData?.data)) return coursesData.data;
-    if (Array.isArray((coursesData as any)?.courses)) return (coursesData as any).courses;
-    return [];
-  }, [coursesData]);
 
   const [selectedReview, setSelectedReview] = useState<ApiReviewItem | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -90,10 +70,9 @@ export default function Reviews() {
     limit: 10,
     search: debounceSearch || undefined,
     type: reviewType,
+    subType: activeTab === "teachers" && subTypeFilter ? subTypeFilter : undefined,
     rating: ratingFilter ? Number(ratingFilter) : undefined,
     isHidden: hiddenFilter !== "" ? hiddenFilter === "true" : undefined,
-    teacherId: selectedTeacherId || undefined,
-    courseId: selectedCourseId || undefined,
   });
 
   // Mutations
@@ -136,16 +115,17 @@ export default function Reviews() {
     }
   };
 
-  const handleToggleVisibility = (review: ApiReviewItem) => {
+  const handleToggleVisibility = useCallback((review: ApiReviewItem) => {
     updateVisibilityMutation({
       id: review.id,
       type: reviewType,
       isHidden: !review.isHidden,
     });
-  };
+  }, [updateVisibilityMutation, reviewType]);
 
   // Table Columns
   const columns = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const baseColumns: any[] = [
       columnHelper.accessor("student", {
         header: "STUDENT",
@@ -312,7 +292,7 @@ export default function Reviews() {
     );
 
     return baseColumns;
-  }, [activeTab]);
+  }, [activeTab, handleToggleVisibility]);
 
   return (
     <div dir="ltr" className="flex flex-col gap-5 w-full pt-4 text-left animate-in fade-in duration-300">
@@ -352,64 +332,28 @@ export default function Reviews() {
 
             {/* Filters Row */}
             <div className="flex flex-wrap items-center gap-2">
-              {/* Teacher Filter */}
-              <div className="relative sm:w-44 shrink-0">
-                <select
-                  value={selectedTeacherId}
-                  onChange={(e) => {
-                    setSelectedTeacherId(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  disabled={isTeachersLoading}
-                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer disabled:opacity-60"
-                >
-                  <option value="">All Teachers</option>
-                  {teachers.map((teacher) => (
-                    <option key={teacher.id} value={teacher.id}>
-                      {teacher.user?.fullName || teacher.fullName || "Teacher"}
-                    </option>
-                  ))}
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-gray-400">
-                  <GraduationCap className="w-3.5 h-3.5" />
+              {/* Teacher Reviews SubType Filter (COURSE vs SESSION) */}
+              {activeTab === "teachers" && (
+                <div className="relative sm:w-44 shrink-0 animate-in fade-in duration-200">
+                  <select
+                    value={subTypeFilter}
+                    onChange={(e) => {
+                      setSubTypeFilter(e.target.value as "COURSE" | "SESSION" | "");
+                      setCurrentPage(1);
+                    }}
+                    className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
+                  >
+                    <option value="COURSE">Courses</option>
+                    <option value="SESSION">Sessions</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-[#163f5f]">
+                    <Layers className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </div>
                 </div>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </div>
-              </div>
-
-              {/* Course Filter */}
-              <div className="relative sm:w-44 shrink-0">
-                <select
-                  value={selectedCourseId}
-                  onChange={(e) => {
-                    setSelectedCourseId(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  disabled={isCoursesLoading}
-                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer disabled:opacity-60"
-                >
-                  <option value="">All Courses</option>
-                  {courses.map((course) => {
-                    const title =
-                      course.translations?.find((t: any) => t.locale === "en")?.title ||
-                      course.translations?.[0]?.title ||
-                      course.title ||
-                      "Course";
-                    return (
-                      <option key={course.id} value={course.id}>
-                        {title}
-                      </option>
-                    );
-                  })}
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-gray-400">
-                  <BookOpen className="w-3.5 h-3.5" />
-                </div>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </div>
-              </div>
+              )}
 
               {/* Rating Filter */}
               <div className="relative sm:w-36 shrink-0">

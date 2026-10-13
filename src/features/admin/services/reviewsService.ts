@@ -1,4 +1,4 @@
-﻿import api from "../../../lib/axios";
+import api from "../../../lib/axios";
 import type { ReviewType, ReviewsResponse } from "../../../types/reviews";
 
 export type { ReviewType };
@@ -8,6 +8,7 @@ export interface GetReviewsParams {
     limit?: number;
     search?: string;
     type?: ReviewType;
+    subType?: "COURSE" | "SESSION" | string;
     isHidden?: boolean;
     rating?: number;
     courseId?: string;
@@ -16,7 +17,7 @@ export interface GetReviewsParams {
 
 export interface ReviewDetailsResponse {
     message: string;
-    data: any;
+    data: unknown;
 }
 
 export interface ReviewStatsData {
@@ -26,7 +27,7 @@ export interface ReviewStatsData {
     averageRating?: number | string;
     hiddenReviewsCount?: number;
     visibleReviewsCount?: number;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export interface ReviewStatsResponse {
@@ -35,13 +36,14 @@ export interface ReviewStatsResponse {
 }
 
 export const getReviews = async (params: GetReviewsParams = {}): Promise<ReviewsResponse> => {
-    const { page = 1, limit = 10, search, teacherId, type, isHidden, rating, courseId } = params;
+    const { page = 1, limit = 10, search, teacherId, type, subType, isHidden, rating, courseId } = params;
     const query = new URLSearchParams();
     query.append("page", String(page));
     query.append("limit", String(limit));
     if (search) query.append("search", search);
     if (teacherId) query.append("teacherId", teacherId);
     if (type) query.append("type", type);
+    if (subType) query.append("subType", subType);
     if (isHidden !== undefined) query.append("isHidden", String(isHidden));
     if (rating !== undefined && rating !== null) query.append("rating", String(rating));
     if (courseId) query.append("courseId", courseId);
