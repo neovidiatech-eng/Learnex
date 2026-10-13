@@ -7,9 +7,7 @@ const OfferSchema = z.object({
      offerDesc: z.string().min(5, "Description is required"),
      startDate: z.string().min(5, "start Date is required"),
      endDate: z.string().min(5, "end Date is required"),
-     status: z.enum(["Active", "Inactive", "Scheduled"]),
-
-
+     status: z.enum(["Active", "Inactive", "Scheduled", "Expired"]),
 })
 
 export type OfferFormValues = z.infer<typeof OfferSchema>;

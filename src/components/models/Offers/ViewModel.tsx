@@ -1,46 +1,94 @@
-import { Calendar, Users, X, Activity, XCircle, Clock } from "lucide-react";
-import type { OffersData } from "../../../features/admin/pages/Offers/components/Offers";
+import { Calendar, Users, X, Activity, XCircle, Clock, Tag, Percent } from "lucide-react";
+import type { Offer } from "../../../types/offers";
+import { useUpdateStatus } from "../../../features/admin/hooks/useOffers";
 
 const getStatusIconInfo = (status: string) => {
     switch (status?.toLowerCase()) {
         case 'active':
-        case 'approved':
-            return { Icon: Activity, bg: 'bg-emerald-50', text: 'text-emerald-500' };
+            return { Icon: Activity, bg: 'bg-emerald-50', text: 'text-emerald-500', label: 'Active' };
         case 'inactive':
-        case 'rejected':
-            return { Icon: XCircle, bg: 'bg-red-50', text: 'text-red-500' };
-        case 'pending':
-        case 'schedule':
-            return { Icon: Clock, bg: 'bg-orange-50', text: 'text-orange-500' };
+            return { Icon: XCircle, bg: 'bg-red-50', text: 'text-red-500', label: 'Inactive' };
+        case 'scheduled':
+            return { Icon: Clock, bg: 'bg-orange-50', text: 'text-orange-500', label: 'Scheduled' };
+        case 'expired':
+            return { Icon: XCircle, bg: 'bg-gray-100', text: 'text-gray-400', label: 'Expired' };
         default:
-            return { Icon: Activity, bg: 'bg-[#F4F7FA]', text: 'text-[#8b9ab0]' };
+            return { Icon: Activity, bg: 'bg-[#F4F7FA]', text: 'text-[#8b9ab0]', label: status };
+    }
+}
+
+const getStatusBadge = (status: string) => {
+    switch (status?.toLowerCase()) {
+        case 'active': return 'bg-[#e2f5ed] text-[#1aa06d]';
+        case 'inactive': return 'bg-[#f4f7fa] text-[#8b9ab0]';
+        case 'scheduled': return 'bg-[#fff8e6] text-[#f2a71b]';
+        case 'expired': return 'bg-gray-100 text-gray-400';
+        default: return 'bg-gray-100 text-gray-600';
+    }
+}
+
+const formatDiscount = (offerType: string, discount: string) => {
+    if (offerType === 'PERCENTAGE') return `${discount}%`;
+    if (offerType === 'FIXED') return `$${discount}`;
+    return discount;
+}
+
+const formatDate = (dateStr: string) => {
+    try {
+        return new Date(dateStr).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'short', day: 'numeric'
+        });
+    } catch {
+        return dateStr;
     }
 }
 
 interface ViewModalProps {
     isOpen: boolean;
     onClose: () => void;
-    offers: OffersData | null;
-
+    offers: Offer | null;
+    isLoading: boolean;
 }
 
-export default function ViewModal({ isOpen, onClose, offers }: ViewModalProps) {
-    if (!isOpen || !offers)
-        return null;
+export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewModalProps) {
+    const { mutate: updateStatus, isPending } = useUpdateStatus();
+
+    if (!isOpen) return null;
+
+    const name = offers?.translations?.find((t) => t.locale === 'en')?.name
+        ?? offers?.translations?.[0]?.name
+        ?? '—';
+
+    const description = offers?.translations?.find((t) => t.locale === 'en')?.offerDesc
+        ?? offers?.translations?.[0]?.offerDesc
+        ?? '—';
+
+    const { Icon, bg, text, label } = offers?.status
+        ? getStatusIconInfo(offers.status)
+        : { Icon: Activity, bg: '', text: '', label: '' };
+
+    const isActive = offers?.status?.toUpperCase() === 'ACTIVE';
+    const canToggle = offers?.status?.toUpperCase() === 'ACTIVE' || offers?.status?.toUpperCase() === 'INACTIVE';
+
+    const handleToggle = () => {
+        if (!offers?.id || !canToggle || isPending) return;
+        const newStatus = isActive ? 'INACTIVE' : 'ACTIVE';
+        updateStatus({ offerId: offers.id, payload: { status: newStatus } });
+    };
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center ">
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
                 onClick={onClose}
-            >
-            </div>
+            />
 
-            {/* Model Content */}
+            {/* Modal Content */}
             <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                {/* Header */}
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
-
                         <div>
                             <h2 className="text-[16px] font-bold text-slate-900">Offer Details</h2>
                             <p className="text-[13px] font-medium text-slate-500">View offer information below.</p>
@@ -56,85 +104,134 @@ export default function ViewModal({ isOpen, onClose, offers }: ViewModalProps) {
                 </div>
 
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                    {/* Scrollable Fields Area */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
-                        {/* Top Details Card */}
-                        <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                        {isLoading ? (
+                            /* Loading Skeleton */
+                            <div className="space-y-4 animate-pulse">
+                                <div className="bg-[#EEF4F9] rounded-2xl p-6 h-24" />
+                                <div className="grid grid-cols-2 gap-4">
+                                    {[...Array(4)].map((_, i) => (
+                                        <div key={i} className="bg-gray-100 rounded-2xl h-20" />
+                                    ))}
+                                    <div className="col-span-2 bg-gray-100 rounded-2xl h-20" />
+                                </div>
+                            </div>
+                        ) : offers ? (
+                            <>
+                                {/* Top Details Card */}
+                                <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-start justify-between gap-4">
+                                    <div className="flex flex-col gap-1">
+                                        <h3 className="text-lg font-bold text-[#1a1a2e]">{name}</h3>
+                                        <span className="text-xs text-[#8b9ab0]">
+                                            {formatDate(offers.startDate)} — {formatDate(offers.endDate)}
+                                        </span>
+                                    </div>
+                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${getStatusBadge(offers.status)}`}>
+                                        {label}
+                                    </span>
+                                </div>
 
-                            <div className="flex flex-col items-start gap-1 ">
-                                <h3 className="text-lg font-bold text-[#1a1a2e]">{offers.name}</h3>
-                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                                    <span className="text-xs">{offers.startDate} - {offers.endDate}</span>
-                                </div>
-                            </div>
-                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-">
-                                <span className={`px-3 py-1 rounded-full text-xs font-semibold
-                                        ${offers.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
-                                        offers.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
-                                            'bg-[#fff8e6] text-[#f2a71b]'}`}
-                                >
-                                    {offers.status}
-                                </span>
-                            </div>
-                        </div>
+                                {/* Stats Grid */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {/* Start Date */}
+                                    <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                        <div className="w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-500 shrink-0">
+                                            <Calendar className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Start Date</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{formatDate(offers.startDate)}</p>
+                                        </div>
+                                    </div>
 
-                        {/* Stats Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                <div className="w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-500 shrink-0">
-                                    <Calendar className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Start Date</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{offers.startDate}</p>
-                                </div>
-                            </div>
-                            <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                <div className="w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-500 shrink-0">
-                                    <Calendar className="w-5 h-5 text-red-600" />
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">End Date</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{offers.endDate}</p>
-                                </div>
-                            </div>
-                            <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-500 shrink-0">
-                                    <Users className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Target Users</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{offers.target}</p>
-                                </div>
-                            </div>
+                                    {/* End Date */}
+                                    <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                        <div className="w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center shrink-0">
+                                            <Calendar className="w-5 h-5 text-red-400" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">End Date</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{formatDate(offers.endDate)}</p>
+                                        </div>
+                                    </div>
 
-                            {(() => {
-                                const { Icon, bg, text } = getStatusIconInfo(offers.status);
-                                return (
+                                    {/* Target */}
+                                    <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                        <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-500 shrink-0">
+                                            <Users className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Target</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{offers.target}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Status with Toggle */}
                                     <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                                         <div className={`w-10 h-10 rounded-full ${bg} flex items-center justify-center ${text} shrink-0`}>
                                             <Icon className="w-5 h-5" />
                                         </div>
-                                        <div>
+                                        <div className="flex-1">
                                             <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Status</p>
-                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{offers.status}</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{label}</p>
+                                        </div>
+                                        {/* Toggle Switch */}
+                                        <button
+                                            type="button"
+                                            onClick={handleToggle}
+                                            disabled={!canToggle || isPending}
+                                            title={!canToggle ? `Cannot toggle a ${label} offer` : isActive ? 'Set Inactive' : 'Set Active'}
+                                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300 focus:outline-none
+                                                ${!canToggle || isPending ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}
+                                                ${isActive ? 'bg-emerald-500' : 'bg-gray-300'}
+                                            `}
+                                        >
+                                            <span
+                                                className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300
+                                                    ${isActive ? 'translate-x-6' : 'translate-x-1'}
+                                                `}
+                                            />
+                                        </button>
+                                    </div>
+
+                                    {/* Offer Type */}
+                                    <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                        <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-500 shrink-0">
+                                            <Tag className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Offer Type</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{offers.offerType?.toLowerCase() ?? '—'}</p>
                                         </div>
                                     </div>
-                                )
-                            })()}
 
-                            <div className="col-span-2 bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm ">
+                                    {/* Discount */}
+                                    <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
+                                        <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 shrink-0">
+                                            <Percent className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Discount</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{formatDiscount(offers.offerType ?? '', offers.discount ?? '—')}</p>
+                                        </div>
+                                    </div>
 
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Description</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{offers.offerDesc}</p>
+                                    {/* Description */}
+                                    {description !== '—' && (
+                                        <div className="col-span-2 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-1.5">Description</p>
+                                            <p className="text-[14px] text-[#1a1a2e] leading-relaxed">{description}</p>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        </div>
+                            </>
+                        ) : (
+                            <p className="text-center text-[#8b9ab0] py-8">No offer data available.</p>
+                        )}
                     </div>
 
-                    {/* Fixed Footer Buttons */}
+                    {/* Footer */}
                     <div className="p-4 border-t border-slate-100 flex justify-end gap-3 bg-white mt-auto shrink-0">
                         <button
                             type="button"
@@ -148,5 +245,4 @@ export default function ViewModal({ isOpen, onClose, offers }: ViewModalProps) {
             </div>
         </div>
     )
-
 }

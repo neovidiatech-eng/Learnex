@@ -1,4 +1,4 @@
-﻿import {
+import {
   X,
   Package,
   Video,
