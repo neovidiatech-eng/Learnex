@@ -1,15 +1,11 @@
 import { ArrowLeftIcon } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { useGetCourseById } from "../../hooks/useCourses";
+import { useNavigate } from "react-router-dom";
 import CourseHeader from "./components/CourseHeader";
 import StatsCard from "./components/StatsCard";
 import CourseTabs from "./components/CourseTabs";
 
 export default function CourseDetails() {
     const navigate = useNavigate();
-    const { id } = useParams();
-    const { data } = useGetCourseById(id);
-    const course = data?.data?.course;
 
     return (
         <div className="flex flex-col gap-2 max-w-350 w-full animate-in fade-in duration-500">
