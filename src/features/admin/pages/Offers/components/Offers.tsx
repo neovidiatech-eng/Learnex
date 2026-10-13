@@ -24,47 +24,19 @@ export type OfferRow = {
 const columnHelper = createColumnHelper<OfferRow>();
 
 const getStatusColor = (status: string) => {
-    switch (status) {
-        case 'Active': return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20 shadow-[0_2px_10px_rgba(26,160,109,0.1)]'
-        case 'Inactive': return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20'
-        default: return 'bg-gray-100 text-gray-800 border border-gray-200'
+    switch (status?.toUpperCase()) {
+        case 'ACTIVE': return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20 shadow-[0_2px_10px_rgba(26,160,109,0.1)]';
+        case 'INACTIVE': return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20';
+        case 'SCHEDULED': return 'bg-[#fff8e6] text-[#f2a71b] border border-[#f2a71b]/20';
+        case 'EXPIRED': return 'bg-red-50 text-red-600 border border-red-200';
+        default: return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
 }
-
-
-const offersCardData: OffersNotifCardProps[] = [
-    {
-        title: "Total Offers",
-        number: "24",
-        icon: Tag,
-        ishiddenArrow: true
-    },
-    {
-        title: "Active Offers",
-        number: "18",
-        icon: CheckCircle,
-        upOrDown: true,
-        numberOfUpDown: "+2 this week",
-    },
-    {
-        title: "Expiring Soon",
-        number: "4",
-        icon: Clock,
-        upOrDown: false,
-        numberOfUpDown: "Needs attention",
-    },
-    {
-        title: "Expired",
-        number: "2",
-        icon: Percent,
-        ishiddenArrow: true
-    }
-]
 
 export default function Offers() {
 
     const [isViewOpen, setIsViewOpen] = useState(false);
-    const [selectedOffer, setSelectedOffer] = useState<OfferRow | null>(null);
+    const [selectedOffer, setSelectedOffer] = useState<Offer | OfferRow | null>(null);
     const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -143,19 +115,22 @@ export default function Offers() {
             header: 'ACTIONS',
             cell: (info) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
-                    <button className="hover:text-primary transition-colors" aria-label="View"
+                    <button className="hover:text-primary transition-colors cursor-pointer" aria-label="View"
                         onClick={() => {
-                            setIsViewOpen(true)
-                            setSelectedOfferId(info.row.original.id)
-                            setSelectedOffer(info.row.original)
+                            setSelectedOfferId(info.row.original.id);
+                            const fullOffer = offersResponse?.data?.offers?.find((o: Offer) => o.id === info.row.original.id);
+                            setSelectedOffer(fullOffer ?? info.row.original);
+                            setIsViewOpen(true);
                         }}
                     >
                         <EyeIcon className='w-4 h-4' />
                     </button>
                     <button className="hover:text-primary transition-colors cursor-pointer" aria-label="Edit"
                         onClick={() => {
+                            setSelectedOfferId(info.row.original.id);
+                            const fullOffer = offersResponse?.data?.offers?.find((o: Offer) => o.id === info.row.original.id);
+                            setSelectedOffer(fullOffer ?? info.row.original);
                             setIsEditOpen(true);
-                            setSelectedOffer(info.row.original)
                         }}
                     >
                         <Edit className='w-4 h-4' />
@@ -163,7 +138,7 @@ export default function Offers() {
                     <button className="hover:text-red-500 cursor-pointer transition-colors" aria-label="Delete"
                         onClick={() => {
                             setIsDeleteOpen(true);
-                            setSelectedOffer(info.row.original)
+                            setSelectedOffer(info.row.original);
                         }}
                     >
                         <Trash className='w-4 h-4' />
@@ -174,10 +149,46 @@ export default function Offers() {
 
     ]
 
+    const stats = offersResponse?.data?.stats;
+    const totalOffers = stats?.totalOffers ?? offersResponse?.data?.totalOffers ?? (offersResponse?.data?.offers?.length ?? 0);
+    const activeOffers = stats?.activeOffers ?? offersResponse?.data?.activeOffers ?? 0;
+    const activeThisWeek = stats?.activeThisWeek ?? 0;
+    const expiringSoon = stats?.expiringSoon ?? offersResponse?.data?.expiringSoon ?? 0;
+    const expired = stats?.expired ?? stats?.expiredOffers ?? offersResponse?.data?.expired ?? 0;
+
+    const cardsData: OffersNotifCardProps[] = [
+        {
+            title: "Total Offers",
+            number: String(totalOffers),
+            icon: Tag,
+            ishiddenArrow: true
+        },
+        {
+            title: "Active Offers",
+            number: String(activeOffers),
+            icon: CheckCircle,
+            upOrDown: true,
+            numberOfUpDown: `+${activeThisWeek} this week`,
+        },
+        {
+            title: "Expiring Soon",
+            number: String(expiringSoon),
+            icon: Clock,
+            upOrDown: false,
+            numberOfUpDown: expiringSoon > 0 ? "Needs attention" : "All on track",
+        },
+        {
+            title: "Expired",
+            number: String(expired),
+            icon: Percent,
+            ishiddenArrow: true
+        }
+    ];
+
     return (
         <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 w-full">
-                {offersCardData.map((card, index) => (
+                {cardsData.map((card, index) => (
                     <OffersNotifCard key={index} {...card} />
                 ))}
             </div>
@@ -198,15 +209,30 @@ export default function Offers() {
                 <Table data={isLoading ? [] : tableData} columns={columns} pagination={true} pageSize={8} />
                 <ViewModal
                     isOpen={isViewOpen}
-                    onClose={() => { setIsViewOpen(false); setSelectedOfferId(null); }}
-                    offers={offerByIdResponse?.data?.offer ?? null}
-                    isLoading={isOfferLoading}
+                    onClose={() => {
+                        setIsViewOpen(false);
+                        setSelectedOfferId(null);
+                        setSelectedOffer(null);
+                    }}
+                    offers={
+                        offerByIdResponse?.data?.offer ??
+                        ((offersResponse?.data?.offers?.find((o: Offer) => o.id === selectedOfferId) || (selectedOffer as any)?.translations ? selectedOffer : null) as Offer | null)
+                    }
+                    isLoading={isOfferLoading && !offersResponse?.data?.offers?.some((o: Offer) => o.id === selectedOfferId)}
                 />
-                <EditModal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false) }} offer={selectedOffer} />
+                <EditModal
+                    isOpen={isEditOpen}
+                    onClose={() => {
+                        setIsEditOpen(false);
+                        setSelectedOffer(null);
+                        setSelectedOfferId(null);
+                    }}
+                    offer={offerByIdResponse?.data?.offer ?? selectedOffer}
+                />
                 <DeleteModal
                     isOpen={isDeleteOpen}
                     onClose={() => { setIsDeleteOpen(false) }}
-                    name={selectedOffer?.name ?? ''}
+                    name={(selectedOffer as any)?.name ?? (selectedOffer as any)?.translations?.[0]?.name ?? ''}
                     onDelete={() => {
                         if (selectedOffer?.id) deleteOffer(selectedOffer.id);
                     }}

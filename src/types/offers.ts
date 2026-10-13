@@ -10,11 +10,29 @@ export interface OfferTranslation {
   [key: string]: unknown;
 }
 
+export interface CourseTranslationItem {
+  locale: string;
+  title: string;
+}
+
 export interface OfferCourse {
   id: string;
+  thumbnail?: string | null;
+  originalPrice?: string;
+  salePrice?: string | null;
+  translations?: CourseTranslationItem[];
   title?: string;
   name?: string;
   [key: string]: unknown;
+}
+
+export interface OfferStats {
+  totalOffers: number;
+  activeOffers: number;
+  activeThisWeek: number;
+  expiringSoon: number;
+  expired: number;
+  expiredOffers: number;
 }
 
 export interface Offer {
@@ -26,11 +44,13 @@ export interface Offer {
   endDate: string;
   status: OfferStatus;
   courseId: string | null;
-  teacherCourseId: string | null;
+  teacherCourseId?: string | null;
   createdAt: string;
   updatedAt: string;
   course: OfferCourse | null;
   translations: OfferTranslation[];
+  studentIds?: string[];
+  teacherIds?: string[];
 }
 
 export interface Pagination {
@@ -42,6 +62,11 @@ export interface Pagination {
 }
 
 export interface OffersData {
+  stats?: OfferStats;
+  totalOffers?: number;
+  activeOffers?: number;
+  expiringSoon?: number;
+  expired?: number;
   offers: Offer[];
   pagination: Pagination;
 }
@@ -64,7 +89,10 @@ export interface CreateOfferPayload {
   discount: string | number;
   startDate: string;
   endDate: string;
+  status?: OfferStatus;
   courseId?: string | null;
+  studentIds?: string[];
+  teacherIds?: string[];
   teacherCourseId?: string | null;
   translations?: OfferTranslation[];
 }

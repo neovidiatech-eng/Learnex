@@ -22,7 +22,7 @@ export const createOffer = async (payload: CreateOfferPayload) =>{
 }
 
 export const updateOffer = async (offerId: string , payload: UpdateOfferPayload) =>{
-    const response = await api.put(`/api/v1/admin/offers/${offerId}` , payload);
+    const response = await api.patch(`/api/v1/admin/offers/${offerId}` , payload);
     return response.data
 }
 
