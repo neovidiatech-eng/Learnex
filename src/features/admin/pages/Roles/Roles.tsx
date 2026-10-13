@@ -1,138 +1,151 @@
-import { Plus, Shield } from "lucide-react";
+import { Plus } from "lucide-react";
 import RolesStats from "./components/RolesStats";
 import PermissionMatrix from "./components/PermissionMatrix";
 import { useState } from "react";
 import AddRoleModal from "../../../../components/models/Roles/AddRoleModal";
-import AddPermissionModal from "../../../../components/models/Roles/AddPermissionModal";
 import { type RolesFormValues } from "../../../../lib/schema/RolesSchema";
 import DeleteModal from "../../../../components/models/DeleteModal";
-
-export interface RoleData {
-  id: string;
-  name: string;
-  description: string;
-  color: string;
-  permissions: string[];
-}
-
-const INITIAL_ROLES: RoleData[] = [
-  {
-    id: "1",
-    name: "Super Admin",
-    description: "Full system access with all permissions",
-    color: "#163f5f",
-    permissions: ["Manage Users", "Manage Courses", "View Reports", "Manage Finance", "System Settings", "Assign Roles", "Send Notifications", "Export Data"]
-  },
-  {
-    id: "2",
-    name: "Admin",
-    description: "Manage users, courses, and view reports",
-    color: "#0d9488",
-    permissions: ["Manage Users", "Manage Courses", "View Reports", "Manage Teachers", "Manage Students"]
-  },
-  {
-    id: "3",
-    name: "Instructor",
-    description: "Create and manage courses",
-    color: "#7c3aed",
-    permissions: ["Manage Courses", "Manage Students"]
-  },
-  {
-    id: "4",
-    name: "Student",
-    description: "Access enrolled courses only",
-    color: "#059669",
-    permissions: ["Manage Courses"]
-  }
-];
+import { useCreateRole, useDeleteRole, usePermissions, useRoles, useUpdateRole } from "../../hooks/useRoles";
+import type { Role } from "../../../../types/role";
 
 export default function Roles() {
-  const [roles, setRoles] = useState<RoleData[]>(INITIAL_ROLES);
-  const [selectedRole, setSelectedRole] = useState<RoleData | undefined>(undefined);
+  const [selectedRole, setSelectedRole] = useState<Role | undefined>(undefined);
   const [addRoleModal, setAddRoleModal] = useState(false);
-  const [permissionModal, setPermissionModal] = useState(false);
-  const[deleteModal, setDeleteModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [page] = useState(1);
+  const [limit] = useState(10);
 
-  const handleEdit = (role: RoleData) => {
+  const { data: permissionsData, isLoading: isPermissionsLoading } = usePermissions(1, 100);
+  const { data: rolesResponse, isLoading: isRolesLoading } = useRoles(page, limit);
+
+  const { mutate: createRoleMutate, isPending: isCreating } = useCreateRole();
+  const { mutate: updateRoleMutate, isPending: isUpdating } = useUpdateRole();
+  const { mutate: deleteRoleMutate } = useDeleteRole();
+
+  const rolesList = rolesResponse?.data?.roles ?? [];
+  const permissionsList = permissionsData?.data?.permissions?.items ?? [];
+
+  const handleEdit = (role: Role) => {
     setSelectedRole(role);
     setAddRoleModal(true);
   };
 
-  const handleDelete = (role: RoleData) => {
+  const handleDelete = (role: Role) => {
     setSelectedRole(role);
     setDeleteModal(true);
   };
 
   const handleFormSubmit = (data: RolesFormValues) => {
+    const slug = data.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
+
     if (selectedRole) {
-      setRoles(prev => prev.map(r => r.id === selectedRole.id ? { ...r, ...data, description: data.description || "" } : r));
+      updateRoleMutate(
+        {
+          id: selectedRole.id,
+          data: {
+            name: data.name,
+            slug,
+            color: data.color,
+            permissionIds: data.permissions,
+            permissions: data.permissions
+          }
+        },
+        {
+          onSuccess: () => {
+            setAddRoleModal(false);
+            setSelectedRole(undefined);
+          }
+        }
+      );
     } else {
-      const newRole: RoleData = {
-        id: Date.now().toString(),
-        name: data.name,
-        description: data.description || "",
-        color: data.color,
-        permissions: data.permissions
-      };
-      setRoles(prev => [...prev, newRole]);
+      createRoleMutate(
+        {
+          name: data.name,
+          slug,
+          color: data.color,
+          permissionIds: data.permissions,
+          permissions: data.permissions
+        },
+        {
+          onSuccess: () => {
+            setAddRoleModal(false);
+            setSelectedRole(undefined);
+          }
+        }
+      );
     }
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!selectedRole) return;
+    deleteRoleMutate(selectedRole.id, {
+      onSuccess: () => {
+        setDeleteModal(false);
+        setSelectedRole(undefined);
+      }
+    });
+  };
+
+  const getRoleDisplayName = (role?: Role) => {
+    if (!role) return "";
+    return (
+      role.roleTranslations?.find((t) => t.locale === "en" || t.lang === "en")?.name ||
+      role.roleTranslations?.[0]?.name ||
+      role.slug ||
+      ""
+    );
   };
 
   return (
     <>
-    <div className="flex justify-between">
-      <div>
-        <h1 className="page-title">Roles & Permissions</h1>
-        <span className="text-gray-400 text-[13px]">Manage access control for platform users </span>
+      <div className="flex justify-between">
+        <div>
+          <h1 className="page-title">Roles & Permissions</h1>
+          <span className="text-gray-400 text-[13px]">Manage access control for platform users </span>
+        </div>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => {
+              setSelectedRole(undefined);
+              setAddRoleModal(true);
+            }}
+            className="h-8 px-4 rounded-lg text-white text-xs font-medium flex gap-1 items-center bg-primary hover:cursor-pointer"
+          >
+            <Plus className="w-3 h-3"/>
+            Add Role
+          </button>
+        </div>
       </div>
-      <div className="flex gap-2">
-        <button 
-        onClick={() => {
-          setPermissionModal(true);
-        }}
-        className="h-8 px-4 rounded-lg text-primary text-xs font-medium flex gap-1 items-center bg-[#d9e4ee] hover:cursor-pointer">
-          <Shield className="w-3 h-3"/>
-          Permission Matrix
-        </button>
-        <button 
-          onClick={() => {
-            setSelectedRole(undefined);
-            setAddRoleModal(true);
-          }}
-          className="h-8 px-4 rounded-lg text-white text-xs font-medium flex gap-1 items-center bg-primary hover:cursor-pointer"
-        >
-          <Plus className="w-3 h-3"/>
-          Add Role
-        </button>
-      </div>
-    </div>
-    <RolesStats roles={roles} onEdit={handleEdit} onDelete={handleDelete} />
-    <PermissionMatrix />
-    <AddRoleModal 
-      isOpen={addRoleModal} 
-      onClose={() => {
-        setAddRoleModal(false);
-        setSelectedRole(undefined);
-      }} 
-      roleToEdit={selectedRole}
-      onSubmitSuccess={handleFormSubmit}
-    />
-    <DeleteModal 
+
+      <RolesStats roles={rolesList} onEdit={handleEdit} onDelete={handleDelete} />
+
+      <PermissionMatrix
+        permissions={permissionsList}
+        roles={rolesList}
+        isLoading={isPermissionsLoading || isRolesLoading}
+      />
+
+      <AddRoleModal 
+        isOpen={addRoleModal} 
+        onClose={() => {
+          setAddRoleModal(false);
+          setSelectedRole(undefined);
+        }} 
+        roleToEdit={selectedRole}
+        availablePermissions={permissionsList}
+        onSubmitSuccess={handleFormSubmit}
+        isLoading={isCreating || isUpdating}
+      />
+
+      <DeleteModal 
         isOpen={deleteModal}
         onClose={() => {
           setDeleteModal(false);
           setSelectedRole(undefined);
-        } } name={selectedRole?.name || ''}    
-    />
-    <AddPermissionModal
-      isOpen={permissionModal}
-      onClose={() => setPermissionModal(false)}
-      roles={roles}
-      onSave={(updatedRoles) => {
-        setRoles(updatedRoles);
-        setPermissionModal(false);
-      }}
-    />
+        }}
+        name={getRoleDisplayName(selectedRole)}
+        onDelete={handleDeleteConfirm}
+      />
     </>
   );
 }

@@ -7,8 +7,10 @@ import { useState } from "react";
 import ViewModal from "../../../../../components/models/Offers/ViewModel";
 import EditModal from "../../../../../components/models/Offers/EditModal";
 import DeleteModal from "../../../../../components/models/DeleteModal";
+import { useOffers, useOfferById, useDeleteOffer } from "../../../hooks/useOffers";
+import type { Offer } from "../../../../../types/offers";
 
-export type OffersData = {
+export type OfferRow = {
     id: string;
     name: string;
     target: string;
@@ -16,24 +18,10 @@ export type OffersData = {
     offerDesc: string;
     startDate: string;
     endDate: string;
-    status: "Active" | "Inactive" | "Scheduled";
+    status: "Active" | "Inactive" | "Scheduled" | "Expired";
 }
 
-export const mockData = [
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" },
-    { id: "1", name: "Course Discount", target: "All Users", offerType: "Amount", offerDesc: "10% off", startDate: "10/7/2026", endDate: "11/7/2026", status: "Active" }
-
-]
-
-const columnHelper = createColumnHelper<OffersData>();
+const columnHelper = createColumnHelper<OfferRow>();
 
 const getStatusColor = (status: string) => {
     switch (status) {
@@ -76,10 +64,34 @@ const offersCardData: OffersNotifCardProps[] = [
 export default function Offers() {
 
     const [isViewOpen, setIsViewOpen] = useState(false);
-    const [selectedOffer, setSelectedOffer] = useState<OffersData | null>(null);
+    const [selectedOffer, setSelectedOffer] = useState<OfferRow | null>(null);
+    const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [page] = useState("1");
+    const [limit] = useState("10");
 
+    const { data: offersResponse, isLoading } = useOffers(page, limit, "en")
+    const { data: offerByIdResponse, isLoading: isOfferLoading } = useOfferById(selectedOfferId ?? "")
+    const { mutate: deleteOffer } = useDeleteOffer()
+
+    const tableData: OfferRow[] = (offersResponse?.data?.offers ?? []).map((offer: Offer) => ({
+        id: offer.id,
+        name: offer.translations?.find((t) => t.locale === "en")?.name ?? offer.translations?.[0]?.name ?? "-",
+        target: offer.target,
+        offerType: offer.offerType,
+        offerDesc: offer.discount,
+        startDate: new Date(offer.startDate).toLocaleDateString(),
+        endDate: new Date(offer.endDate).toLocaleDateString(),
+        status: (offer.status.charAt(0).toUpperCase() + offer.status.slice(1).toLowerCase()) as OfferRow["status"],
+    }))
+
+
+    const assignSign = (value: string) => {
+        if (value === "PERCENTAGE") return "%"
+        if (value === "FIXED") return "$"
+        return ""
+    }
     const columns: any[] = [
         columnHelper.accessor("name", {
             header: "Name",
@@ -100,9 +112,9 @@ export default function Offers() {
             )
         }),
         columnHelper.accessor("offerDesc", {
-            header: "Offer Description",
+            header: "Offer Dicount",
             cell: (info) => (
-                <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
+                <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()} {assignSign(info.row.original.offerType)}</span>
             )
         }),
         columnHelper.accessor("startDate", {
@@ -131,16 +143,16 @@ export default function Offers() {
             header: 'ACTIONS',
             cell: (info) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
-                    <button className="hover:text-[#163f5f] transition-colors" aria-label="View"
+                    <button className="hover:text-primary transition-colors" aria-label="View"
                         onClick={() => {
                             setIsViewOpen(true)
+                            setSelectedOfferId(info.row.original.id)
                             setSelectedOffer(info.row.original)
-
                         }}
                     >
                         <EyeIcon className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#163f5f] transition-colors cursor-pointer" aria-label="Edit"
+                    <button className="hover:text-primary transition-colors cursor-pointer" aria-label="Edit"
                         onClick={() => {
                             setIsEditOpen(true);
                             setSelectedOffer(info.row.original)
@@ -170,23 +182,35 @@ export default function Offers() {
                 ))}
             </div>
             {/* Table Container */}
-            <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] mt-4">
+            <div className="flex flex-col bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] mt-4">
                 {/* Toolbar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-[#163f5f]/10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
                         <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2 ' />
                         <input
                             type="text"
                             placeholder="Search offers..."
-                            className="w-full h-10 bg-[#f8fafc] border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 focus:bg-white transition-colors"
+                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
                 </div>
                 {/* Table */}
-                <Table data={mockData} columns={columns} pagination={true} pageSize={8} />
-                <ViewModal isOpen={isViewOpen} onClose={() => { setIsViewOpen(false) }} offers={selectedOffer} />
+                <Table data={isLoading ? [] : tableData} columns={columns} pagination={true} pageSize={8} />
+                <ViewModal
+                    isOpen={isViewOpen}
+                    onClose={() => { setIsViewOpen(false); setSelectedOfferId(null); }}
+                    offers={offerByIdResponse?.data?.offer ?? null}
+                    isLoading={isOfferLoading}
+                />
                 <EditModal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false) }} offer={selectedOffer} />
-                <DeleteModal isOpen={isDeleteOpen} onClose={() => { setIsDeleteOpen(false) }} name={selectedOffer?.name || ''} />
+                <DeleteModal
+                    isOpen={isDeleteOpen}
+                    onClose={() => { setIsDeleteOpen(false) }}
+                    name={selectedOffer?.name ?? ''}
+                    onDelete={() => {
+                        if (selectedOffer?.id) deleteOffer(selectedOffer.id);
+                    }}
+                />
             </div>
 
         </div>

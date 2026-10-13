@@ -14,9 +14,10 @@ export interface PaginationProps {
     page: number;
     setPage: React.Dispatch<React.SetStateAction<number>> | ((page: number | ((prev: number) => number)) => void);
     itemName?: string;
+    className?: string;
 }
 
-export default function Pagination({ pagination, page, setPage, itemName = "categories" }: PaginationProps) {
+export default function Pagination({ pagination, page, setPage, itemName = "categories", className }: PaginationProps) {
     if (!pagination) {
         return null;
     }
@@ -33,7 +34,7 @@ export default function Pagination({ pagination, page, setPage, itemName = "cate
     const hasNext = pagination.hasNextPage !== undefined ? pagination.hasNextPage : currentPage < totalPages;
 
     return (
-        <div className="flex items-center justify-end gap-3 mt-4 w-full">
+        <div className={`flex items-center justify-end gap-3 ${className !== undefined ? className : "mt-4 w-full"}`}>
             {/* Range & Total Text */}
             <p className="text-xs text-[#8b9ab0] font-medium">
                 Showing <span className="font-semibold text-[#163f5f]">{startItem}–{endItem}</span> of{" "}
