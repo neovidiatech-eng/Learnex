@@ -1,6 +1,13 @@
 import { X, Shield, Check } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { RoleData } from "../../../features/admin/pages/Roles/Roles";
+
+export interface RoleData {
+  id: string;
+  name: string;
+  permissions: string[];
+  color?: string | null;
+  [key: string]: unknown;
+}
 
 interface AddPermissionModalProps {
   isOpen: boolean;
@@ -37,7 +44,7 @@ export default function AddPermissionModal({ isOpen, onClose, roles, onSave }: A
         if (role.id !== roleId) return role;
         const hasPermission = role.permissions.includes(permissionId);
         const newPermissions = hasPermission
-          ? role.permissions.filter(p => p !== permissionId)
+          ? role.permissions.filter((p: string) => p !== permissionId)
           : [...role.permissions, permissionId];
         return { ...role, permissions: newPermissions };
       })
@@ -111,7 +118,7 @@ export default function AddPermissionModal({ isOpen, onClose, roles, onSave }: A
                               type="button"
                               onClick={() => handleToggle(role.id, perm.id)}
                               className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                hasPermission ? 'bg-[#163f5f]' : 'bg-slate-200'
+                                hasPermission ? 'bg-primary' : 'bg-slate-200'
                               }`}
                             >
                               <span
@@ -142,7 +149,7 @@ export default function AddPermissionModal({ isOpen, onClose, roles, onSave }: A
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 text-[13px] font-bold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 Save Permissions
