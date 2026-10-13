@@ -1,10 +1,10 @@
 import { Pencil, Shield, Trash } from "lucide-react";
-import { type RoleData } from "../Roles";
+import type { Role } from "../../../../../types/role";
 
 interface RolesStatsProps {
-  roles: RoleData[];
-  onEdit: (role: RoleData) => void;
-  onDelete: (role: RoleData) => void;
+  roles: Role[];
+  onEdit: (role: Role) => void;
+  onDelete: (role: Role) => void;
 }
 
 export default function RolesStats({ roles, onEdit, onDelete }: RolesStatsProps) {
@@ -17,13 +17,17 @@ export default function RolesStats({ roles, onEdit, onDelete }: RolesStatsProps)
               <Shield
                 className="size-8 rounded-full p-2"
                 style={{
-                  color: role.color,
-                  backgroundColor: `${role.color}15`
+                  color: role.color || "#163f5f",
+                  backgroundColor: `${role.color || "#163f5f"}15`
                 }}
               />
-              <h2 className="text-md font-semibold text-gray-800 mt-1">{role.name}</h2>
+              <h2 className="text-md font-semibold text-gray-800 mt-1">
+                {role.roleTranslations?.find((t) => t.locale === "en" || t.lang === "en")?.name ||
+                  role.roleTranslations?.[0]?.name ||
+                  role.slug}
+              </h2>
               <span className="text-[11px] text-gray-400 line-clamp-2">
-                {role.description || "No description provided."}
+                {role.rolePermissions?.length ? `${role.rolePermissions.length} permissions assigned` : "No permissions assigned."}
               </span>
             </div>
             

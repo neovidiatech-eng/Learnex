@@ -20,10 +20,10 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
     const { mutate: createTeacher, isPending } = useCreateTeacher();
     const { data: courses } = useCourses(page, limit);
 
-    const enrolledCourses = courses?.data?.courses?.map((course) => ({
+   const enrolledCourses = courses?.data?.courses?.map((course) => ({
         value: course.id,
-        label: course.translations[0].title
-    }));
+        label: course?.translations?.[0].title 
+    })); 
 
     const {
         register,
@@ -149,7 +149,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                                         mode="multiple"
                                         placeholder="Select courses"
                                         className="w-full custom-select"
-                                        options={enrolledCourses}
+                                        options={enrolledCourses||[]}
                                         status={errors.courseIds ? 'error' : ''}
                                     />
                                 )}

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Offers from "./components/Offers";
-import { mockData } from "./components/Offers";
 import AddButton from "../../../../components/ui/AddButton";
 import Notifications from "./components/Notifications";
 import AddOfferModal from "../../../../components/models/Offers/AddModal"
@@ -19,7 +18,7 @@ function OffersNotif() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
                 <div className='flex flex-col'>
                     <h1 className="page-title">Offers & Notifications</h1>
-                    <p className='text-[#8b9ab0] text-sm font-medium m-0'>{mockData.length} Offers & Notifications found</p>
+                    <p className='text-[#8b9ab0] text-sm font-medium m-0'>Manage your offers & notifications</p>
                 </div>
                 <div className='flex items-end'>
                     <AddButton
