@@ -1,0 +1,49 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getAllNotifications, markAllNotificationsAsRead , deleteNotification , createNotification, readNotification} from "../services/certificatesServices";
+
+export const useNotifications = (page: number = 1, limit: number = 10) => {
+    return useQuery({
+        queryKey: ["notifications", page, limit],
+        queryFn: () => getAllNotifications(page, limit),
+    });
+};
+
+export const useMarkAllNotificationsAsRead = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: markAllNotificationsAsRead,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+    });
+}
+
+export const useMarkNotificationAsRead = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (id: string) => readNotification(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+    });
+}
+
+export const useDeleteNotification = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (id: string) => deleteNotification(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+    });
+}
+
+export const useCreateNotification = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: createNotification,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+    });
+}

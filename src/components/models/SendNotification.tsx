@@ -1,235 +1,430 @@
-import { X, Bell, Mail, Phone, Send, ChevronDown, XCircle } from "lucide-react";
+import { useState } from "react";
+import { 
+  X, 
+  Send, 
+  ChevronDown, 
+  Megaphone, 
+  Info, 
+  Loader2, 
+  Globe, 
+  Link2, 
+  BellRing,
+  Sparkles,
+  Users,
+  Shield,
+  Server
+} from "lucide-react";
 import { SendNotificationSchema, type SendNotificationFormValues } from "../../lib/schema/SendNotification";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useCreateNotification } from "../../features/admin/hooks/useNotifications";
 
 interface SendNotificationProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type NotificationType = "Push" | "Email" | "SMS";
-type PriorityType = "low" | "normal" | "high" | "critical";
+type NotificationType = "SYSTEM" | "PROMOTION";
+type PriorityType = "LOW" | "MEDIUM" | "HIGH";
+type ReceiverType = "USER" | "ADMIN" | "SYSTEM";
 
 export default function SendNotification({ isOpen, onClose }: SendNotificationProps) {
+  const [showPreview, setShowPreview] = useState(true);
+  const { mutate: createNotification, isPending } = useCreateNotification();
 
-
-  if (!isOpen) return null;
-
- 
-
-  const { register, handleSubmit, formState: { errors }, reset, watch, setValue } = useForm<SendNotificationFormValues>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+    watch,
+    setValue,
+  } = useForm<SendNotificationFormValues>({
     resolver: zodResolver(SendNotificationSchema),
     defaultValues: {
-      type: "Push",
-      audience: "All Users",
+      type: "SYSTEM",
+      receiverType: "USER",
+      receiverId: "GLOBAL",
       title: "",
       message: "",
-      deepLink: "",
-      priority: "normal",
+      link: "",
+      priority: "MEDIUM",
+      locale: "en",
     },
   });
 
-  const type = watch("type");
-  const priority = watch("priority");
+  const type = watch("type") as NotificationType;
+  const priority = watch("priority") as PriorityType;
+  const locale = watch("locale");
+  const receiverType = watch("receiverType") as ReceiverType;
+  const title = watch("title");
+  const message = watch("message");
+  const link = watch("link");
 
-  const setType = (val: NotificationType) => setValue("type", val);
-  const setPriority = (val: PriorityType) => setValue("priority", val);
+  const setType = (val: NotificationType) => setValue("type", val, { shouldValidate: true, shouldDirty: true });
+  const setPriority = (val: PriorityType) => setValue("priority", val, { shouldValidate: true, shouldDirty: true });
+  const setLocale = (val: "en" | "ar") => setValue("locale", val, { shouldValidate: true, shouldDirty: true });
 
-  const onSubmit = (data: SendNotificationFormValues) => {
-    console.log(data);
+  const handleClose = () => {
     reset();
     onClose();
   };
 
+  const onSubmit = (data: SendNotificationFormValues) => {
+    const payload = {
+      receiverId: data.receiverId || "GLOBAL",
+      receiverType: data.receiverType || "USER",
+      type: data.type || type || "SYSTEM",
+      priority: data.priority || priority || "MEDIUM",
+      link: data.link?.trim() ? data.link.trim() : undefined,
+      translations: [
+        {
+          locale: data.locale || locale || "en",
+          title: data.title,
+          message: data.message,
+        },
+      ],
+    };
+
+    console.log("Submitting Notification Payload:", payload);
+
+    createNotification(payload, {
+      onSuccess: () => {
+        handleClose();
+      },
+    });
+  };
+
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
-        onClick={onClose}
-      ></div>
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-md transition-opacity duration-300"
+        onClick={handleClose}
+      />
 
-      {/* Modal Content */}
-      <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-lg flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 shrink-0">
-          <h2 className="text-[16px] font-bold text-slate-900">Create Notification</h2>
+      {/* Modal Card */}
+      <div className="relative z-50 bg-white rounded-3xl shadow-2xl border border-slate-100/80 w-full max-w-xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto">
+        {/* Header with Gradient Accent */}
+        <div className="relative p-6 pb-5 border-b border-slate-100 bg-linear-to-r from-slate-50 via-white to-sky-50/30 flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-primary to-[#1a4f77] text-white flex items-center justify-center shadow-lg shadow-primary/20 ring-4 ring-primary/10">
+              <BellRing className="w-6 h-6 animate-pulse" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900 tracking-tight">Create Notification</h2>
+                <span className="px-2 py-0.5 text-[10px] font-semibold bg-primary/10 text-primary rounded-full uppercase tracking-wider">
+                  Admin Broadcast
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">Send alerts, announcements, or updates to users</p>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={onClose}
-            className="text-slate-400 hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+            onClick={handleClose}
+            className="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-2 rounded-xl transition-all cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-y-auto scrollbar-hide max-h-[80vh] p-6 space-y-5">
-          {/* Notification Type Selector */}
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              {...register("type", {
-                required: "Please select notification type",
-              })}
-              onClick={() => setType("Push")}
-              className={`flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
-                type === "Push"
-                  ? "bg-primary border-primary text-white shadow-sm"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <Bell className="w-4 h-4" />
-              <span>Push</span>
-            </button>
-            {
-              errors.type && <p className="text-red-500 text-sm">{errors.type.message}</p>
-            }
-            <button
-              type="button"
-              {...register("type", {
-                required: "Please select notification type",
-              })}
-              onClick={() => setType("Email")}
-              className={`flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
-                type === "Email"
-                  ? "bg-primary border-primary text-white shadow-sm"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <Mail className="w-4 h-4" />
-              <span>Email</span>
-            </button>
-            <button
-              type="button"
-              {...register("type", {
-                required: "Please select notification type",
-              })}
-              onClick={() => setType("SMS")}
-              className={`flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
-                type === "SMS"
-                  ? "bg-primary border-primary text-white shadow-sm"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <Phone className="w-4 h-4" />
-              <span>SMS</span>
-            </button>
-          </div>
+        {/* Form Body */}
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-y-auto max-h-[75vh] p-6 space-y-5 scrollbar-hide">
+          
+          {/* Hidden Form Inputs to guarantee React Hook Form registration */}
+          <input type="hidden" {...register("type")} />
+          <input type="hidden" {...register("priority")} />
+          <input type="hidden" {...register("locale")} />
+          <input type="hidden" {...register("receiverId")} />
 
-          {/* Audience */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-bold text-slate-700">Audience</label>
-            <div className="relative">
-              <select
-                {...register("audience", {
-                  required: "Please select audience",
-                })}
-                className="w-full rounded-xl border border-slate-200 p-2.5 pr-10 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white appearance-none cursor-pointer"
+          {/* 1. Notification Category Pills */}
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Notification Type</span>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setType("SYSTEM")}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-3.5 rounded-2xl text-xs font-bold transition-all duration-200 cursor-pointer border ${
+                  type === "SYSTEM"
+                    ? "bg-primary/10 border-primary text-primary shadow-sm ring-2 ring-primary/20"
+                    : "bg-slate-50/60 border-slate-200/80 text-slate-600 hover:bg-slate-100"
+                }`}
               >
-                <option value="All Users">All Users</option>
-                <option value="Students Only">Students Only</option>
-                <option value="Teachers Only">Teachers Only</option>
-                <option value="Subscribed Users">Subscribed Users</option>
-              </select>
-              <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
-                <ChevronDown className="w-4 h-4" />
-              </div>
+                <div className={`p-1.5 rounded-lg ${type === "SYSTEM" ? "bg-primary text-white" : "bg-slate-200 text-slate-600"}`}>
+                  <Info className="w-3.5 h-3.5" />
+                </div>
+                <div className="flex flex-col items-start">
+                  <span className="text-xs font-bold">System</span>
+                  <span className="text-[10px] font-normal text-slate-500">Updates & alerts</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setType("PROMOTION")}
+                className={`flex items-center justify-center gap-2.5 py-2.5 px-3.5 rounded-2xl text-xs font-bold transition-all duration-200 cursor-pointer border ${
+                  type === "PROMOTION"
+                    ? "bg-amber-50 border-amber-300 text-amber-800 shadow-sm ring-2 ring-amber-400/20"
+                    : "bg-slate-50/60 border-slate-200/80 text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <div className={`p-1.5 rounded-lg ${type === "PROMOTION" ? "bg-amber-500 text-white" : "bg-slate-200 text-slate-600"}`}>
+                  <Megaphone className="w-3.5 h-3.5" />
+                </div>
+                <div className="flex flex-col items-start">
+                  <span className="text-xs font-bold">Promotion</span>
+                  <span className="text-[10px] font-normal text-slate-500">Marketing & courses</span>
+                </div>
+              </button>
             </div>
-            {
-              errors.audience && <p className="text-red-500 text-sm">{errors.audience.message}</p>
-            }
+            {errors.type && <p className="text-red-500 text-xs font-medium">{errors.type.message}</p>}
           </div>
 
-          {/* Title */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-bold text-slate-700">
-              Title <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              {...register("title", {
-                required: "Please enter title",
-                minLength: { value: 3, message: "Title must be at least 3 characters" },
-              })}
-              placeholder="Notification title..."
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white"
-            />
-            {errors.title && <p className="text-red-500 text-sm">{errors.title.message}</p>}
-          </div>
+          {/* 2. Target Audience & Language Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Target Audience */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <span>Audience</span>
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                  {receiverType === "USER" && <Users className="w-4 h-4 text-primary" />}
+                  {receiverType === "ADMIN" && <Shield className="w-4 h-4 text-purple-600" />}
+                  {receiverType === "SYSTEM" && <Server className="w-4 h-4 text-slate-600" />}
+                </div>
+                <select
+                  {...register("receiverType")}
+                  className="w-full rounded-2xl border border-slate-200/90 py-2.5 pl-9.5 pr-10 text-xs font-semibold text-slate-800 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/50 hover:bg-white appearance-none cursor-pointer"
+                >
+                  <option value="USER">All Users (Students & Teachers)</option>
+                  <option value="ADMIN">Administrators</option>
+                  <option value="SYSTEM">System Broadcast</option>
+                </select>
+                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+                  <ChevronDown className="w-4 h-4" />
+                </div>
+              </div>
+              {errors.receiverType && <p className="text-red-500 text-xs font-medium">{errors.receiverType.message}</p>}
+            </div>
 
-          {/* Message */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-bold text-slate-700">
-              Message <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              {...register("message", {
-                required: "Please enter message",
-                minLength: { value: 10, message: "Message must be at least 10 characters" },
-              })}
-              placeholder="Write your message..."
-              rows={4}
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white resize-none"
-            />
-            {errors.message && <p className="text-red-500 text-sm">{errors.message.message}</p>}
-          </div>
-
-          {/* Deep Link URL */}
-          <div className="flex flex-col gap-1">
-            <label className="text-[12px] font-bold text-slate-700">Deep Link URL</label>
-            <input
-              type="url"
-              {...register("deepLink")}
-              placeholder="https://app.preplypery.com/..."
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white"
-            />
-            <span className="text-[11px] text-slate-400 font-medium">Optional: where to navigate on tap</span>
-            {errors.deepLink && <p className="text-red-500 text-sm">{errors.deepLink.message}</p>}
-          </div>
-
-          {/* Priority */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-bold text-slate-700">Priority</label>
-            <div className="flex gap-2">
-              {(["low", "normal", "high", "critical"] as PriorityType[]).map((p) => (
+            {/* Language Selector */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <span>Language</span>
+              </label>
+              <div className="flex items-center justify-between p-1 bg-slate-100/80 rounded-2xl border border-slate-200/80 h-10.5">
                 <button
-                  key={p}
                   type="button"
-                  onClick={() => setPriority(p)}
-                  className={`flex-1 py-1.5 rounded-lg text-[12px] font-semibold border transition-all capitalize cursor-pointer ${
-                    priority === p
-                      ? "bg-primary border-primary text-white"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                  onClick={() => setLocale("en")}
+                  className={`flex-1 h-full rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
+                    locale === "en"
+                      ? "bg-white text-primary shadow-xs ring-1 ring-slate-200"
+                      : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  {p}
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>English (EN)</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setLocale("ar")}
+                  className={`flex-1 h-full rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
+                    locale === "ar"
+                      ? "bg-white text-primary shadow-xs ring-1 ring-slate-200"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <span>العربية (AR)</span>
+                </button>
+              </div>
             </div>
-            {errors.priority && <p className="text-red-500 text-sm">{errors.priority.message}</p>}
+          </div>
+
+          {/* 3. Priority Selector */}
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Priority Level</label>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setPriority("LOW")}
+                className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+                  priority === "LOW"
+                    ? "bg-emerald-50 border-emerald-400 text-emerald-700 ring-2 ring-emerald-500/20"
+                    : "bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${priority === "LOW" ? "bg-emerald-500 animate-ping" : "bg-emerald-400"}`} />
+                <span>Low</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPriority("MEDIUM")}
+                className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+                  priority === "MEDIUM"
+                    ? "bg-primary/10 border-primary text-primary ring-2 ring-primary/20"
+                    : "bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${priority === "MEDIUM" ? "bg-primary animate-ping" : "bg-slate-400"}`} />
+                <span>Medium</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPriority("HIGH")}
+                className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+                  priority === "HIGH"
+                    ? "bg-rose-50 border-rose-400 text-rose-700 ring-2 ring-rose-500/20"
+                    : "bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${priority === "HIGH" ? "bg-rose-500 animate-ping" : "bg-rose-400"}`} />
+                <span>High Alert</span>
+              </button>
+            </div>
+            {errors.priority && <p className="text-red-500 text-xs font-medium">{errors.priority.message}</p>}
+          </div>
+
+          {/* 4. Title Input */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Title <span className="text-rose-500">*</span>
+              </label>
+              <span className="text-[11px] text-slate-400 font-medium">{title?.length || 0} chars</span>
+            </div>
+            <input
+              type="text"
+              {...register("title")}
+              dir={locale === "ar" ? "rtl" : "ltr"}
+              placeholder={locale === "ar" ? "عنوان الإشعار..." : "e.g. New Course Available!"}
+              className="w-full rounded-2xl border border-slate-200/90 p-3 text-xs font-medium text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/40 hover:bg-white placeholder:text-slate-400"
+            />
+            {errors.title && <p className="text-red-500 text-xs font-medium">{errors.title.message}</p>}
+          </div>
+
+          {/* 5. Message Textarea */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Message Body <span className="text-rose-500">*</span>
+              </label>
+              <span className="text-[11px] text-slate-400 font-medium">{message?.length || 0} chars</span>
+            </div>
+            <textarea
+              {...register("message")}
+              dir={locale === "ar" ? "rtl" : "ltr"}
+              placeholder={locale === "ar" ? "نص الإشعار التفصيلي..." : "e.g. Explore the new Full Stack AI Bootcamp now live on LearnX."}
+              rows={3}
+              className="w-full rounded-2xl border border-slate-200/90 p-3 text-xs font-medium text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/40 hover:bg-white resize-none placeholder:text-slate-400 leading-relaxed"
+            />
+            {errors.message && <p className="text-red-500 text-xs font-medium">{errors.message.message}</p>}
+          </div>
+
+          {/* 6. Link URL Input */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
+              <span>Deep Link / Route</span>
+              <span className="text-[10px] text-slate-400 font-normal lowercase">(optional)</span>
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                <Link2 className="w-4 h-4" />
+              </div>
+              <input
+                type="text"
+                {...register("link")}
+                placeholder="e.g. /courses/python-bootcamp"
+                className="w-full rounded-2xl border border-slate-200/90 py-2.5 pl-9.5 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/40 hover:bg-white placeholder:text-slate-400"
+              />
+            </div>
+            {errors.link && <p className="text-red-500 text-xs font-medium">{errors.link.message}</p>}
+          </div>
+
+          {/* 7. Live Interactive Preview Card */}
+          <div className="rounded-2xl border border-slate-200/80 bg-linear-to-br from-slate-50/70 to-white p-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Live Preview</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreview(!showPreview)}
+                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+              >
+                {showPreview ? "Hide" : "Show"}
+              </button>
+            </div>
+
+            {showPreview && (
+              <div 
+                dir={locale === "ar" ? "rtl" : "ltr"}
+                className="p-3 bg-white rounded-xl border border-slate-100 shadow-sm flex items-start gap-3 transition-all"
+              >
+                <div className={`p-2 rounded-xl shrink-0 mt-0.5 ${
+                  priority === "HIGH" ? "bg-rose-100 text-rose-600" :
+                  priority === "MEDIUM" ? "bg-primary/10 text-primary" : "bg-emerald-100 text-emerald-600"
+                }`}>
+                  <BellRing className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold text-slate-900 truncate">
+                      {title?.trim() || "Notification Title"}
+                    </h4>
+                    <span className="text-[10px] text-slate-400 shrink-0 font-medium">Just now</span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                    {message?.trim() || "Your notification body will appear here for the selected audience."}
+                  </p>
+                  {link?.trim() && (
+                    <div className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary/5 px-2 py-0.5 rounded-md">
+                      <Link2 className="w-3 h-3" />
+                      <span className="truncate max-w-50">{link}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 bg-white mt-auto shrink-0">
-            <div className="flex gap-2 justify-end w-full">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2.5 text-[13px] font-bold text-slate-700 border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <XCircle className="w-4 h-4 text-slate-500" />
-                <span> Close</span>
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#0f293e] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Send Now</span>
-              </button>
-            </div>
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={isPending}
+              className="px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-6 py-2.5 text-xs font-bold text-white bg-linear-to-r from-primary to-[#184d77] hover:from-[#133754] hover:to-primary rounded-xl transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 disabled:opacity-50"
+            >
+              {isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Broadcasting...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  <span>Send Notification</span>
+                </>
+              )}
+            </button>
           </div>
         </form>
       </div>

@@ -150,7 +150,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-[#0A3565] hover:bg-[#082a52] disabled:opacity-70 disabled:cursor-not-allowed text-white h-12 rounded-[14px] text-[15.5px] font-bold transition-all shadow-[0_4px_14px_rgba(10,53,101,0.2)] hover:shadow-[0_6px_20px_rgba(10,53,101,0.3)] flex items-center justify-center gap-2"
+          className="w-full bg-[#0A3565] hover:bg-[#082a52] disabled:opacity-70 disabled:cursor-not-allowed text-white h-12 rounded-[14px] text-[15.5px] font-bold transition-all shadow-[0_4px_14px_rgba(10,53,101,0.2)] hover:shadow-[0_6px_20px_rgba(10,53,101,0.3)] flex items-center justify-center gap-2 hover:cursor-pointer"
         >
           {isLoading ? (
             <><LoadingOutlined className="text-[18px]" /> Signing in...</>
