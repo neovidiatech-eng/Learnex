@@ -1,5 +1,4 @@
 import { Bell, User } from 'lucide-react'
-import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { navGroups } from './SideBar'
 
@@ -10,7 +9,6 @@ interface HeaderProps {
 }
 
 const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
-  const [searchFocused, setSearchFocused] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -42,7 +40,7 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
 
       <h3 className='font-bold text-black tracking-wider pl-1 lg:pl-3 hidden sm:block'>{pageTitle}</h3>
       {/* Center: Search */}
-      <div className={`flex-1 max-w-110 relative flex items-center rounded-xl border transition-all duration-200
+      {/* <div className={`flex-1 max-w-110 relative flex items-center rounded-xl border transition-all duration-200
         ${searchFocused
           ? 'bg-white border-[#163f5f] shadow-[0_0_0_3px_rgba(22,63,95,0.12)]'
           : 'bg-[#f4f7fa] border-[#163f5f]/15'}`}>
@@ -59,10 +57,7 @@ const Header = ({onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
           onFocus={() => setSearchFocused(true)}
           onBlur={() => setSearchFocused(false)}
         />
-        {/* <kbd className="absolute right-3 text-[11px] text-[#8b9ab0] bg-[#e4ecf2] border border-[#ccd8e2] rounded px-[7px] py-[2px] font-[inherit]">
-          ⌘K
-        </kbd> */}
-      </div>
+      </div> */}
 
       {/* Right: Actions */}
       <div className="flex items-center gap-3 ml-auto shrink-0">

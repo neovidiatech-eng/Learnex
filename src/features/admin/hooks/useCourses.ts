@@ -49,6 +49,7 @@ export const useGetCourseById = (id?: string) => {
         queryKey: ['course', id],
         queryFn: () => getCourseById(id!),
         enabled: !!id,
+        retry: 1,
     });
 };
 
