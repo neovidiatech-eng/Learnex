@@ -1,4 +1,6 @@
-import { Calendar, Users, X, Activity, XCircle, Clock, Tag, Percent } from "lucide-react";
+import { Calendar, Users, X, Activity, XCircle, Clock, Tag, Percent, Power, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { message } from "antd";
 import type { Offer } from "../../../types/offers";
 import { useUpdateStatus } from "../../../features/admin/hooks/useOffers";
 
@@ -13,17 +15,17 @@ const getStatusIconInfo = (status: string) => {
         case 'expired':
             return { Icon: XCircle, bg: 'bg-gray-100', text: 'text-gray-400', label: 'Expired' };
         default:
-            return { Icon: Activity, bg: 'bg-[#F4F7FA]', text: 'text-[#8b9ab0]', label: status };
+            return { Icon: Activity, bg: 'bg-[#F4F7FA]', text: 'text-[#8b9ab0]', label: status || 'Unknown' };
     }
 }
 
 const getStatusBadge = (status: string) => {
     switch (status?.toLowerCase()) {
-        case 'active': return 'bg-[#e2f5ed] text-[#1aa06d]';
-        case 'inactive': return 'bg-[#f4f7fa] text-[#8b9ab0]';
-        case 'scheduled': return 'bg-[#fff8e6] text-[#f2a71b]';
-        case 'expired': return 'bg-gray-100 text-gray-400';
-        default: return 'bg-gray-100 text-gray-600';
+        case 'active': return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20';
+        case 'inactive': return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20';
+        case 'scheduled': return 'bg-[#fff8e6] text-[#f2a71b] border border-[#f2a71b]/20';
+        case 'expired': return 'bg-red-50 text-red-600 border border-red-200';
+        default: return 'bg-gray-100 text-gray-600 border border-gray-200';
     }
 }
 
@@ -52,6 +54,13 @@ interface ViewModalProps {
 
 export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewModalProps) {
     const { mutate: updateStatus, isPending } = useUpdateStatus();
+    const [currentStatus, setCurrentStatus] = useState<string>(offers?.status || 'INACTIVE');
+
+    useEffect(() => {
+        if (offers?.status) {
+            setCurrentStatus(offers.status);
+        }
+    }, [offers?.status]);
 
     if (!isOpen) return null;
 
@@ -63,17 +72,28 @@ export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewMo
         ?? offers?.translations?.[0]?.offerDesc
         ?? '—';
 
-    const { Icon, bg, text, label } = offers?.status
-        ? getStatusIconInfo(offers.status)
-        : { Icon: Activity, bg: '', text: '', label: '' };
-
-    const isActive = offers?.status?.toUpperCase() === 'ACTIVE';
-    const canToggle = offers?.status?.toUpperCase() === 'ACTIVE' || offers?.status?.toUpperCase() === 'INACTIVE';
+    const activeStatus = currentStatus || offers?.status || 'INACTIVE';
+    const isActive = activeStatus.toUpperCase() === 'ACTIVE';
+    const { Icon, bg, text, label } = getStatusIconInfo(activeStatus);
 
     const handleToggle = () => {
-        if (!offers?.id || !canToggle || isPending) return;
+        if (!offers?.id || isPending) return;
         const newStatus = isActive ? 'INACTIVE' : 'ACTIVE';
-        updateStatus({ offerId: offers.id, payload: { status: newStatus } });
+        setCurrentStatus(newStatus);
+
+        updateStatus(
+            { offerId: offers.id, payload: { status: newStatus } },
+            {
+                onSuccess: () => {
+                    message.success(`Offer marked as ${newStatus === 'ACTIVE' ? 'Active' : 'Inactive'} successfully`);
+                },
+                onError: (error: any) => {
+                    setCurrentStatus(offers?.status || (isActive ? 'ACTIVE' : 'INACTIVE'));
+                    const errorMsg = error?.response?.data?.message || error?.message || 'Failed to update offer status';
+                    message.error(errorMsg);
+                }
+            }
+        );
     };
 
     return (
@@ -106,7 +126,7 @@ export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewMo
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
-                        {isLoading ? (
+                        {isLoading && !offers ? (
                             /* Loading Skeleton */
                             <div className="space-y-4 animate-pulse">
                                 <div className="bg-[#EEF4F9] rounded-2xl p-6 h-24" />
@@ -127,7 +147,7 @@ export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewMo
                                             {formatDate(offers.startDate)} — {formatDate(offers.endDate)}
                                         </span>
                                     </div>
-                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${getStatusBadge(offers.status)}`}>
+                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition-colors ${getStatusBadge(activeStatus)}`}>
                                         {label}
                                     </span>
                                 </div>
@@ -169,29 +189,37 @@ export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewMo
 
                                     {/* Status with Toggle */}
                                     <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                        <div className={`w-10 h-10 rounded-full ${bg} flex items-center justify-center ${text} shrink-0`}>
+                                        <div className={`w-10 h-10 rounded-full ${bg} flex items-center justify-center ${text} shrink-0 transition-colors`}>
                                             <Icon className="w-5 h-5" />
                                         </div>
                                         <div className="flex-1">
                                             <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Status</p>
-                                            <p className="text-[14px] font-bold text-[#1a1a2e]">{label}</p>
+                                            <div className="flex items-center gap-2">
+                                                <p className="text-[14px] font-bold text-[#1a1a2e]">{label}</p>
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${getStatusBadge(activeStatus)}`}>
+                                                    {isActive ? 'Active' : 'Inactive'}
+                                                </span>
+                                            </div>
                                         </div>
                                         {/* Toggle Switch */}
                                         <button
                                             type="button"
+                                            role="switch"
+                                            aria-checked={isActive}
                                             onClick={handleToggle}
-                                            disabled={!canToggle || isPending}
-                                            title={!canToggle ? `Cannot toggle a ${label} offer` : isActive ? 'Set Inactive' : 'Set Active'}
-                                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300 focus:outline-none
-                                                ${!canToggle || isPending ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}
-                                                ${isActive ? 'bg-emerald-500' : 'bg-gray-300'}
-                                            `}
+                                            disabled={!offers?.id || isPending}
+                                            title={isActive ? 'Click to deactivate' : 'Click to activate'}
+                                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300 focus:outline-none cursor-pointer ${
+                                                isActive ? 'bg-emerald-500' : 'bg-slate-300'
+                                            } ${isPending ? 'opacity-70 cursor-wait' : ''}`}
                                         >
                                             <span
-                                                className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300
-                                                    ${isActive ? 'translate-x-6' : 'translate-x-1'}
-                                                `}
-                                            />
+                                                className={`flex items-center justify-center h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ${
+                                                    isActive ? 'translate-x-6' : 'translate-x-1'
+                                                }`}
+                                            >
+                                                {isPending && <Loader2 className="w-2.5 h-2.5 text-slate-500 animate-spin" />}
+                                            </span>
                                         </button>
                                     </div>
 
@@ -232,11 +260,31 @@ export default function ViewModal({ isOpen, onClose, offers, isLoading }: ViewMo
                     </div>
 
                     {/* Footer */}
-                    <div className="p-4 border-t border-slate-100 flex justify-end gap-3 bg-white mt-auto shrink-0">
+                    <div className="p-4 border-t border-slate-100 flex items-center justify-between bg-white mt-auto shrink-0">
+                        {offers && (
+                            <button
+                                type="button"
+                                disabled={!offers?.id || isPending}
+                                onClick={handleToggle}
+                                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50 border ${
+                                    isActive
+                                        ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200"
+                                        : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200"
+                                }`}
+                            >
+                                {isPending ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                    <Power className="w-3.5 h-3.5" />
+                                )}
+                                <span>{isActive ? "Deactivate Offer" : "Activate Offer"}</span>
+                            </button>
+                        )}
+
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
+                            className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer ml-auto"
                         >
                             Close
                         </button>

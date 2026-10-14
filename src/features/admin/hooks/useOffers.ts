@@ -37,8 +37,12 @@ export const useUpdateOffer = () =>{
 
     return useMutation({
         mutationFn : ({payload, offerId}: {payload: UpdateOfferPayload, offerId: string})=> updateOffer(offerId, payload),
-        onSuccess : () => {
-            queryClient.invalidateQueries({queryKey: ["offers"]})
+        onSuccess : (_data, variables) => {
+            queryClient.invalidateQueries({queryKey: ["offers"]});
+            if (variables?.offerId) {
+                queryClient.invalidateQueries({queryKey: ["offer", variables.offerId]});
+            }
+            queryClient.invalidateQueries({queryKey: ["offer"]});
         }
     })
 }
@@ -48,8 +52,12 @@ export const useUpdateStatus =() =>{
     
     return useMutation({
         mutationFn : ({ offerId, payload}: { offerId: string, payload: UpdateOfferStatusPayload})=> updateOfferStatus(offerId, payload),
-        onSuccess : () => {
-            queryClient.invalidateQueries({queryKey: ["offers"]})
+        onSuccess : (_data, variables) => {
+            queryClient.invalidateQueries({queryKey: ["offers"]});
+            if (variables?.offerId) {
+                queryClient.invalidateQueries({queryKey: ["offer", variables.offerId]});
+            }
+            queryClient.invalidateQueries({queryKey: ["offer"]});
         }
     })
 }
