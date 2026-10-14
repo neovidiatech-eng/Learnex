@@ -33,6 +33,7 @@ const Finance = lazy(() => import('../features/admin/pages/Finance'))
 const ActivityLogs = lazy(() => import('../features/admin/pages/ActivityLogs'))
 const SupportChat = lazy(() => import('../features/admin/pages/SupportChat'))
 const Calender = lazy(() => import('../features/admin/pages/Calender'))
+const Settings = lazy(() => import('../features/admin/pages/Settings'))
 
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
@@ -88,7 +89,7 @@ export default function AppRoutes() {
           <Route path="/finance"      element={<Finance />} />
           <Route path="/roles"        element={<Roles />} />
           <Route path="/users"        element={<Users />} />
-          <Route path="/settings"     element={<Page title="Settings" />} />
+          <Route path="/settings"     element={<Settings />} />
           <Route path="/profile"      element={<Profile />} />
           </Route>
         </Route>

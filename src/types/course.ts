@@ -163,3 +163,116 @@ export interface CreateCoursePayload {
     previewVideo?: File;
     translations: CourseTranslationPayload[];
 }
+
+export interface TeacherCourseItem {
+    id: string;
+    sectionId: string;
+    title: string;
+    description?: string | null;
+    materialType: 'VIDEO' | 'PDF' | string;
+    materialLink: string;
+    order: number;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
+export interface TeacherCourseQuiz {
+    id: string;
+    sectionId: string;
+    title: string;
+    description?: string | null;
+    duration?: number;
+    passingScore?: number;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
+export interface TeacherCourseSection {
+    id: string;
+    courseId: string;
+    name: string;
+    order: number;
+    createdAt?: string;
+    updatedAt?: string;
+    items: TeacherCourseItem[];
+    quiz: TeacherCourseQuiz | null;
+}
+
+export interface TeacherCourseUser {
+    id: string;
+    fullName: string;
+    email: string;
+    phone?: string;
+    profilePhoto?: string | null;
+}
+
+export interface TeacherCourseTeacher {
+    id: string;
+    userId: string;
+    experienceYears?: number;
+    cvUrl?: string | null;
+    introVideoUrl?: string | null;
+    referralCode?: string | null;
+    subject?: string;
+    headline?: string;
+    bio?: string;
+    linkedinUrl?: string | null;
+    isAvailable?: boolean;
+    sessionPrice50Min?: string;
+    currency?: string;
+    avgRating?: string;
+    totalStudentsCount?: number;
+    reviewsCount?: number;
+    totalCoursesCount?: number;
+    rejectionReason?: string | null;
+    createdAt?: string;
+    updatedAt?: string;
+    user?: TeacherCourseUser;
+}
+
+export interface TeacherCourse {
+    id: string;
+    teacherId: string;
+    wallPaper: string | null;
+    name: string;
+    description: string;
+    price: string;
+    totalHours: number;
+    status: 'APPROVED' | 'PENDING' | 'REJECTED' | string;
+    rejectionReason: string | null;
+    createdAt: string;
+    updatedAt: string;
+    teacher: TeacherCourseTeacher;
+    sections: TeacherCourseSection[];
+    type?: string;
+}
+
+export interface TeacherCoursesResponse {
+    message: string;
+    data: {
+        type?: string;
+        courses: TeacherCourse[];
+        pagination: Pagination;
+    };
+}
+
+export interface GetTeacherCoursesParams {
+    page?: number;
+    limit?: number;
+    search?: string;
+    teacherId?: string;
+    status?: string;
+    sort?: string;
+}
+
+export interface GetAdminCoursesParams {
+    page?: number;
+    limit?: number;
+    search?: string;
+    categoryId?: string;
+    instructorId?: string;
+    level?: string;
+    status?: string;
+    enrollmentType?: string;
+    sort?: string;
+}

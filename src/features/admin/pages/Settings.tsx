@@ -1,0 +1,593 @@
+import { useState, useEffect, useRef } from 'react';
+import {
+    Save,
+    ChevronRight,
+    GraduationCap,
+    Shield,
+    FileText,
+    Clock,
+    Globe,
+    Upload,
+    Sliders,
+    Building2,
+    Share2,
+    ImageIcon
+} from 'lucide-react';
+import { message } from 'antd';
+import type { Settings, Type, SettingsTranslation, UpdateAppInfoPayload } from '../../../types/settings';
+import {
+    useSettings,
+    useUpdatePageContent,
+    // useAppInfo,
+    useUpdateAppInfo
+} from '../hooks/useSettings';
+import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+
+export default function Settings() {
+    const { data, isLoading, isError, error } = useSettings();
+    // const { data: appInfoResponse } = useAppInfo();
+    const updatePageMutation = useUpdatePageContent();
+    const updateAppInfoMutation = useUpdateAppInfo();
+
+    // Active Tab: 'app-info' for Platform Info & Logo, or a Page ID for CMS pages
+    const [activeTab, setActiveTab] = useState<string>('app-info');
+
+    // CMS Pages state
+    const [pages, setPages] = useState<Settings[]>([]);
+
+    // Platform Info state
+    const [appInfoForm, setAppInfoForm] = useState<UpdateAppInfoPayload>({
+        appName: '',
+        appVersion: '',
+        aboutUs: '',
+        facebookUrl: '',
+        instaUrl: '',
+        websiteUrl: '',
+        copyright: '',
+    });
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [logoPreview, setLogoPreview] = useState<string>('');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Sync CMS Pages
+    useEffect(() => {
+        if (data?.data?.pages) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setPages(data.data.pages);
+        }
+    }, [data]);
+
+    // Sync App Info
+    // useEffect(() => {
+    //     if (appInfoResponse?.data) {
+    //         const d = appInfoResponse.data;
+    //         const trans =
+    //             d.translations?.find((t) => t.locale === 'ar') ||
+    //             d.translations?.find((t) => t.locale === 'en') ||
+    //             d.translations?.[0];
+
+    //         // eslint-disable-next-line react-hooks/set-state-in-effect
+    //         setAppInfoForm({
+    //             appName: trans?.appName || '',
+    //             appVersion: d.appVersion || '',
+    //             aboutUs: trans?.aboutUs || '',
+    //             facebookUrl: d.facebookUrl || '',
+    //             instaUrl: d.instaUrl || '',
+    //             websiteUrl: d.websiteUrl || '',
+    //             copyright: trans?.copyright || '',
+    //         });
+
+    //         if (d.logoUrl) {
+    //             setLogoPreview(d.logoUrl);
+    //         }
+    //     }
+    // }, [appInfoResponse]);
+
+    const activePage = pages.find((p) => p.id === activeTab);
+    const activeTranslation = activePage?.translations?.[0] || activePage?.translation;
+
+    const getTabIcon = (page?: Settings) => {
+        if (!page) return <FileText className="w-3.5 h-3.5 shrink-0" />;
+        if (page.type === 'TEACHER') return <GraduationCap className="w-3.5 h-3.5 shrink-0" />;
+        if (page.type === 'GENERAL' || page.slug.includes('privacy')) return <Shield className="w-3.5 h-3.5 shrink-0" />;
+        return <FileText className="w-3.5 h-3.5 shrink-0" />;
+    };
+
+    const handleFieldChange = (field: 'title' | 'slug' | 'type' | 'content', value: string) => {
+        if (!activePage) return;
+
+        setPages((prevPages) =>
+            prevPages.map((page): Settings => {
+                if (page.id !== activePage.id) return page;
+
+                if (field === 'slug') {
+                    return { ...page, slug: value };
+                }
+                if (field === 'type') {
+                    return { ...page, type: value as Type };
+                }
+                if (field === 'title' || field === 'content') {
+                    const currentTrans = page.translations?.[0] || page.translation;
+                    const updatedTrans: SettingsTranslation = currentTrans
+                        ? { ...currentTrans, [field]: value }
+                        : { id: '', locale: 'en', title: '', content: '', [field]: value };
+
+                    return {
+                        ...page,
+                        translation: updatedTrans,
+                        translations: [updatedTrans],
+                    };
+                }
+                return page;
+            })
+        );
+    };
+
+    const handleAppInfoChange = (field: keyof UpdateAppInfoPayload, value: string) => {
+        setAppInfoForm((prev) => ({ ...prev, [field]: value }));
+    };
+
+    const handleLogoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setLogoFile(file);
+            setLogoPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const isPending = updatePageMutation.isPending || updateAppInfoMutation.isPending;
+
+    const handleSave = () => {
+        if (activeTab === 'app-info') {
+            updateAppInfoMutation.mutate(
+                {
+                    ...appInfoForm,
+                    logo_url: logoFile || undefined,
+                },
+                {
+                    onSuccess: () => {
+                        message.success('Platform info updated successfully!');
+                    },
+                    onError: (err) => {
+                        const axiosErr = err as { response?: { data?: { message?: string; error?: string } } };
+                        const errorMsg =
+                            axiosErr.response?.data?.message ||
+                            axiosErr.response?.data?.error ||
+                            err.message ||
+                            'Failed to update platform info';
+                        message.error(errorMsg);
+                    },
+                }
+            );
+            return;
+        }
+
+        if (!activePage) return;
+
+        updatePageMutation.mutate(
+            {
+                slug: activePage.slug,
+                data: {
+                    title: activeTranslation?.title || '',
+                    content: activeTranslation?.content || '',
+                    locale: activeTranslation?.locale || 'en',
+                },
+            },
+            {
+                onSuccess: () => {
+                    message.success('Settings updated successfully!');
+                },
+                onError: (err) => {
+                    const axiosErr = err as { response?: { data?: { message?: string; error?: string } } };
+                    const errorMsg =
+                        axiosErr.response?.data?.message ||
+                        axiosErr.response?.data?.error ||
+                        err.message ||
+                        'Failed to update settings';
+                    message.error(errorMsg);
+                },
+            }
+        );
+    };
+
+    if (isLoading && pages.length === 0) {
+        return (
+            <div className="flex items-center justify-center min-h-[300px] w-full">
+                <LoadingSpinner />
+            </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <div className="p-4 bg-red-50 text-red-600 rounded-lg text-sm border border-red-100">
+                Failed to load settings: {error?.message || 'Unknown error'}
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-4 w-full max-w-5xl animate-in fade-in duration-200">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-xl font-bold text-[#163f5f] tracking-tight leading-tight">Settings</h1>
+                    <p className="text-[12px] text-[#8b9ab0] mt-0.5 font-normal">
+                        Customize your platform, brand identity, and configure CMS settings
+                    </p>
+                </div>
+
+                <button
+                    onClick={handleSave}
+                    disabled={isPending}
+                    className="bg-[#163f5f] hover:bg-[#1a4d74] hover:-translate-y-0.5 text-white px-4 py-1.5 rounded-[10px] text-[13px] font-semibold transition-all cursor-pointer duration-200 flex items-center gap-2 self-start sm:self-auto shadow-[0_2px_8px_rgba(22,63,95,0.15)] active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+            </div>
+
+            {/* Main Two-Column Layout */}
+            <div className="flex flex-col md:flex-row items-start gap-4 w-full">
+                {/* Left Column: Sidebar Navigation Tabs */}
+                <div className="w-full md:w-56 shrink-0 bg-white rounded-xl border border-gray-100 p-1.5 shadow-[0_2px_10px_rgba(22,63,95,0.02)]">
+                    <div className="flex flex-col gap-1">
+                        {/* Tab 1: Platform & App Info */}
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('app-info')}
+                            className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all text-left cursor-pointer ${
+                                activeTab === 'app-info'
+                                    ? 'bg-[#163f5f]/10 text-[#163f5f] font-semibold'
+                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                            }`}
+                        >
+                            <div className="flex items-center gap-2.5 truncate">
+                                <span className={activeTab === 'app-info' ? 'text-[#163f5f]' : 'text-gray-400'}>
+                                    <Sliders className="w-3.5 h-3.5 shrink-0" />
+                                </span>
+                                <span className="truncate">Platform & Logo</span>
+                            </div>
+                            {activeTab === 'app-info' && (
+                                <ChevronRight className="w-3.5 h-3.5 text-[#163f5f] shrink-0 ml-1.5" />
+                            )}
+                        </button>
+
+                        {/* Static Pages Heading */}
+                        {pages.length > 0 && (
+                            <div className="px-3 pt-2.5 pb-1 text-[10.5px] font-semibold tracking-wider text-gray-400 uppercase border-t border-gray-100 mt-1">
+                                Static Pages
+                            </div>
+                        )}
+
+                        {/* CMS Static Pages */}
+                        {pages.map((page) => {
+                            const trans = page.translations?.[0] || page.translation;
+                            const isActive = activeTab === page.id;
+
+                            return (
+                                <button
+                                    key={page.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(page.id)}
+                                    className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all text-left cursor-pointer ${
+                                        isActive
+                                            ? 'bg-[#163f5f]/10 text-[#163f5f] font-semibold'
+                                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-2.5 truncate">
+                                        <span className={isActive ? 'text-[#163f5f]' : 'text-gray-400'}>
+                                            {getTabIcon(page)}
+                                        </span>
+                                        <span className="truncate">
+                                            {trans?.title || page.slug.replace('-', ' ')}
+                                        </span>
+                                    </div>
+
+                                    {isActive && (
+                                        <ChevronRight className="w-3.5 h-3.5 text-[#163f5f] shrink-0 ml-1.5" />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Right Column: Content Card */}
+                <div className="flex-1 w-full bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-[0_2px_10px_rgba(22,63,95,0.02)] flex flex-col gap-4">
+                    {/* VIEW 1: Platform & App Info Form */}
+                    {activeTab === 'app-info' ? (
+                        <div className="flex flex-col gap-4">
+                            {/* Card Top Title Row */}
+                            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                                <div className="flex items-center gap-2 text-gray-800">
+                                    <span className="text-[#163f5f]">
+                                        <Building2 className="w-4 h-4" />
+                                    </span>
+                                    <h2 className="text-[14px] font-semibold tracking-tight text-gray-800">
+                                        Platform Info & Logo Branding
+                                    </h2>
+                                </div>
+
+                                {/* {appInfoResponse?.data?.updatedAt && (
+                                    <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+                                        <Clock className="w-3 h-3 text-gray-400" />
+                                        <span>
+                                            Updated:{' '}
+                                            <span className="text-gray-600 font-medium">
+                                                {new Date(appInfoResponse.data.updatedAt).toLocaleDateString(undefined, {
+                                                    year: 'numeric',
+                                                    month: 'short',
+                                                    day: 'numeric'
+                                                })}
+                                            </span>
+                                        </span>
+                                    </div>
+                                )} */}
+                            </div>
+
+                            {/* App Logo Section */}
+                            <div className="flex flex-col gap-2 p-3.5 rounded-lg bg-[#f8fafc] border border-gray-100">
+                                <label className="text-[11.5px] font-semibold text-gray-700 flex items-center gap-1.5">
+                                    <ImageIcon className="w-3.5 h-3.5 text-[#163f5f]" />
+                                    Platform Logo
+                                </label>
+                                <div className="flex items-center gap-4">
+                                    <div className="w-16 h-16 rounded-lg border border-gray-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                                        {logoPreview ? (
+                                            <img
+                                                src={logoPreview}
+                                                alt="Platform Logo"
+                                                className="w-full h-full object-contain p-1"
+                                            />
+                                        ) : (
+                                            <Building2 className="w-7 h-7 text-gray-300" />
+                                        )}
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        <input
+                                            type="file"
+                                            ref={fileInputRef}
+                                            onChange={handleLogoSelect}
+                                            accept="image/*"
+                                            className="hidden"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => fileInputRef.current?.click()}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 hover:border-[#163f5f] hover:text-[#163f5f] text-gray-700 rounded-lg text-[11.5px] font-medium transition-all cursor-pointer shadow-xs"
+                                        >
+                                            <Upload className="w-3 h-3" />
+                                            <span>{logoFile ? 'Change Logo' : 'Upload Logo'}</span>
+                                        </button>
+                                        <span className="text-[10.5px] text-gray-400">
+                                            {logoFile ? logoFile.name : 'PNG, JPG, or SVG. Recommended size: 256x256.'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Main Form Fields */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                {/* App Name */}
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[11.5px] font-semibold text-gray-600">
+                                        App Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={appInfoForm.appName || ''}
+                                        onChange={(e) => handleAppInfoChange('appName', e.target.value)}
+                                        placeholder="e.g. LearnX Academy"
+                                        className="w-full h-9 px-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                    />
+                                </div>
+
+                                {/* App Version */}
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[11.5px] font-semibold text-gray-600">
+                                        App Version
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={appInfoForm.appVersion || ''}
+                                        onChange={(e) => handleAppInfoChange('appVersion', e.target.value)}
+                                        placeholder="e.g. 1.2.0"
+                                        className="w-full h-9 px-3 text-[12.5px] font-mono bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Social & Web Links */}
+                            <div className="flex flex-col gap-2.5">
+                                <label className="text-[11.5px] font-semibold text-gray-700 flex items-center gap-1.5">
+                                    <Share2 className="w-3.5 h-3.5 text-[#163f5f]" />
+                                    Web & Social Links
+                                </label>
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    {/* Website URL */}
+                                    <div className="flex flex-col gap-1">
+                                        <label className="text-[10.5px] font-medium text-gray-500">Website URL</label>
+                                        <div className="relative flex items-center">
+                                            <Globe className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 pointer-events-none" />
+                                            <input
+                                                type="url"
+                                                value={appInfoForm.websiteUrl || ''}
+                                                onChange={(e) => handleAppInfoChange('websiteUrl', e.target.value)}
+                                                placeholder="https://learnx.com"
+                                                className="w-full h-9 pl-8 pr-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Facebook URL */}
+                                    <div className="flex flex-col gap-1">
+                                        <label className="text-[10.5px] font-medium text-gray-500">Facebook URL</label>
+                                        <input
+                                            type="url"
+                                            value={appInfoForm.facebookUrl || ''}
+                                            onChange={(e) => handleAppInfoChange('facebookUrl', e.target.value)}
+                                            placeholder="https://facebook.com/learnx"
+                                            className="w-full h-9 px-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                        />
+                                    </div>
+
+                                    {/* Instagram URL */}
+                                    <div className="flex flex-col gap-1">
+                                        <label className="text-[10.5px] font-medium text-gray-500">Instagram URL</label>
+                                        <input
+                                            type="url"
+                                            value={appInfoForm.instaUrl || ''}
+                                            onChange={(e) => handleAppInfoChange('instaUrl', e.target.value)}
+                                            placeholder="https://instagram.com/learnx"
+                                            className="w-full h-9 px-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* About Us */}
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[11.5px] font-semibold text-gray-600">
+                                    About Us Description
+                                </label>
+                                <textarea
+                                    rows={4}
+                                    value={appInfoForm.aboutUs || ''}
+                                    onChange={(e) => handleAppInfoChange('aboutUs', e.target.value)}
+                                    placeholder="Write a brief overview about the academy..."
+                                    className="w-full p-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800 leading-relaxed resize-y font-sans"
+                                />
+                            </div>
+
+                            {/* Copyright */}
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[11.5px] font-semibold text-gray-600">
+                                    Copyright Notice
+                                </label>
+                                <input
+                                    type="text"
+                                    value={appInfoForm.copyright || ''}
+                                    onChange={(e) => handleAppInfoChange('copyright', e.target.value)}
+                                    placeholder="e.g. All rights reserved © 2026 LearnX"
+                                    className="w-full h-9 px-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                />
+                            </div>
+                        </div>
+                    ) : (
+                        /* VIEW 2: CMS Static Page Form */
+                        <div className="flex flex-col gap-4">
+                            {/* Card Top Title Row */}
+                            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                                <div className="flex items-center gap-2 text-gray-800">
+                                    <span className="text-[#163f5f]">{getTabIcon(activePage)}</span>
+                                    <h2 className="text-[13.5px] font-semibold lowercase tracking-tight">
+                                        {activePage?.slug.replace('-', ' ')}
+                                    </h2>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+                                    <Clock className="w-3 h-3 text-gray-400" />
+                                    <span>
+                                        Updated:{' '}
+                                        <span className="text-gray-600 font-medium">
+                                            {activePage?.updatedAt
+                                                ? new Date(activePage.updatedAt).toLocaleDateString(undefined, {
+                                                    year: 'numeric',
+                                                    month: 'short',
+                                                    day: 'numeric'
+                                                })
+                                                : '—'}
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Form Fields */}
+                            <div className="flex flex-col gap-3.5">
+                                {/* Page Title */}
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[11.5px] font-semibold text-gray-600">
+                                        Page Title
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={activeTranslation?.title || ''}
+                                        onChange={(e) => handleFieldChange('title', e.target.value)}
+                                        placeholder="Page Title"
+                                        className="w-full max-w-md h-9 px-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                    />
+                                </div>
+
+                                {/* Slug */}
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[11.5px] font-semibold text-gray-600">
+                                        URL Slug
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={activePage?.slug || ''}
+                                        onChange={(e) => handleFieldChange('slug', e.target.value)}
+                                        placeholder="slug-path"
+                                        className="w-full max-w-md h-9 px-3 text-[12.5px] font-mono bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                    />
+                                </div>
+
+                                {/* Policy Category (Type) */}
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[11.5px] font-semibold text-gray-600">
+                                        Policy Category (Type)
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleFieldChange('type', 'TEACHER')}
+                                            className={`px-3 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                                                activePage?.type === 'TEACHER'
+                                                    ? 'bg-[#163f5f]/10 text-[#163f5f] border-[#163f5f]/25 shadow-xs'
+                                                    : 'bg-[#f8fafc] text-gray-600 border-gray-200/80 hover:bg-gray-100'
+                                            }`}
+                                        >
+                                            TEACHER
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleFieldChange('type', 'GENERAL')}
+                                            className={`px-3 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                                                activePage?.type === 'GENERAL'
+                                                    ? 'bg-[#163f5f]/10 text-[#163f5f] border-[#163f5f]/25 shadow-xs'
+                                                    : 'bg-[#f8fafc] text-gray-600 border-gray-200/80 hover:bg-gray-100'
+                                            }`}
+                                        >
+                                            GENERAL
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Page Content */}
+                                <div className="flex flex-col gap-1">
+                                    <div className="flex items-center justify-between">
+                                        <label className="text-[11.5px] font-semibold text-gray-600">
+                                            Page Content
+                                        </label>
+                                        <span className="text-[10.5px] text-gray-400">
+                                            {(activeTranslation?.content || '').length} characters
+                                        </span>
+                                    </div>
+                                    <textarea
+                                        rows={6}
+                                        value={activeTranslation?.content || ''}
+                                        onChange={(e) => handleFieldChange('content', e.target.value)}
+                                        placeholder="Enter content..."
+                                        className="w-full p-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800 leading-relaxed resize-y font-sans"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}

@@ -8,17 +8,12 @@ export const toPreviewUrl = (val: any): string | null => {
     let str = val.trim();
     if (str.startsWith("blob:") || str.startsWith("data:")) return str;
 
-    if (str.includes("learnx.agro-plus.net")) {
-      str = str.replace(/^https?:\/\/learnx\.agro-plus\.net/, "");
-    }
-
     if (str.startsWith("http://") || str.startsWith("https://")) {
       return str;
     }
 
-    if (str.startsWith("/uploads/")) return str;
-    if (str.startsWith("uploads/")) return `/${str}`;
-    return `/uploads/courses/${str.replace(/^\//, "")}`;
+    const clean = str.replace(/^\/+/, "");
+    return `https://learnx.agro-plus.net/${clean}`;
   }
   return null;
 };
