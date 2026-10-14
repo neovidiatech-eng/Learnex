@@ -15,6 +15,12 @@ interface TableProps<TData, TValue> {
   pageSize?: number
   className?: string
   showHeader?: boolean
+  // Server-side pagination props
+  manualPagination?: boolean
+  pageCount?: number
+  currentPage?: number
+  onPageChange?: (newPage: number) => void
+  totalItems?: number
 }
 
 export function Table<TData, TValue>({
@@ -24,6 +30,11 @@ export function Table<TData, TValue>({
   pageSize = 10,
   className = '',
   showHeader = true,
+  manualPagination = false,
+  pageCount,
+  currentPage = 1,
+  onPageChange,
+  totalItems,
 }: TableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
 
@@ -31,12 +42,15 @@ export function Table<TData, TValue>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: pagination ? getPaginationRowModel() : undefined,
+    getPaginationRowModel: pagination && !manualPagination ? getPaginationRowModel() : undefined,
+    manualPagination: manualPagination,
+    pageCount: manualPagination ? pageCount : undefined,
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     initialState: {
       pagination: {
         pageSize,
+        pageIndex: manualPagination ? currentPage - 1 : 0,
       },
     },
     state: {
@@ -44,8 +58,53 @@ export function Table<TData, TValue>({
     },
   })
 
+  const effectivePage = manualPagination ? currentPage : table.getState().pagination.pageIndex + 1
+  const effectivePageCount = manualPagination ? (pageCount ?? 1) : table.getPageCount()
+  const canPrevious = manualPagination ? effectivePage > 1 : table.getCanPreviousPage()
+  const canNext = manualPagination ? effectivePage < effectivePageCount : table.getCanNextPage()
+
+  const handlePrevious = () => {
+    if (manualPagination) {
+      if (canPrevious) onPageChange?.(effectivePage - 1)
+    } else {
+      table.previousPage()
+    }
+  }
+
+  const handleNext = () => {
+    if (manualPagination) {
+      if (canNext) onPageChange?.(effectivePage + 1)
+    } else {
+      table.nextPage()
+    }
+  }
+
+  const handlePageClick = (pageNumber: number) => {
+    if (manualPagination) {
+      onPageChange?.(pageNumber)
+    } else {
+      table.setPageIndex(pageNumber - 1)
+    }
+  }
+
+  const getPageNumbers = () => {
+    const pages: number[] = []
+    const maxButtons = 5
+    let start = Math.max(1, effectivePage - 2)
+    let end = Math.min(effectivePageCount, start + maxButtons - 1)
+    if (end - start < maxButtons - 1) {
+      start = Math.max(1, end - maxButtons + 1)
+    }
+    for (let i = start; i <= end; i++) {
+      pages.push(i)
+    }
+    return pages
+  }
+
+  const shouldShowPagination = pagination && effectivePageCount > 1
+
   return (
-    <div className={`w-full  bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ${className}`}>
+    <div className={`w-full bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ${className}`}>
       <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
         <table className="w-full text-sm text-left">
           {showHeader && (
@@ -69,8 +128,8 @@ export function Table<TData, TValue>({
                               header.getContext()
                             )}
                             {{
-                              asc: ' ↑',
-                              desc: ' ↓',
+                              asc: ' 🔼',
+                              desc: ' 🔽',
                             }[header.column.getIsSorted() as string] ?? null}
                           </div>
                         )}
@@ -113,20 +172,20 @@ export function Table<TData, TValue>({
       </div>
 
       {/* Pagination Controls */}
-      {pagination && table.getPageCount() > 1 && (
+      {shouldShowPagination && (
         <div className="flex items-center justify-between px-8 py-3 bg-[#f8fafc] border-t border-[#163f5f]/10">
           <div className="flex-1 flex justify-between sm:hidden">
             <button
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="relative inline-flex items-center px-4 py-2 border border-[#163f5f]/15 text-sm font-medium rounded-md text-[#4a6680] bg-white hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              onClick={handlePrevious}
+              disabled={!canPrevious}
+              className="relative inline-flex items-center px-4 py-2 border border-[#163f5f]/15 text-sm font-medium rounded-md text-[#4a6680] bg-white hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Previous
             </button>
             <button
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="ml-3 relative inline-flex items-center px-4 py-2 border border-[#163f5f]/15 text-sm font-medium rounded-md text-[#4a6680] bg-white hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              onClick={handleNext}
+              disabled={!canNext}
+              className="ml-3 relative inline-flex items-center px-4 py-2 border border-[#163f5f]/15 text-sm font-medium rounded-md text-[#4a6680] bg-white hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Next
             </button>
@@ -134,29 +193,45 @@ export function Table<TData, TValue>({
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-[#8b9ab0]">
-                Page <span className="font-medium text-[#163f5f]">{table.getState().pagination.pageIndex + 1}</span> of{' '}
-                <span className="font-medium text-[#163f5f]">{table.getPageCount()}</span>
+                Page <span className="font-semibold text-[#163f5f]">{effectivePage}</span> of{' '}
+                <span className="font-semibold text-[#163f5f]">{effectivePageCount}</span>
+                {totalItems !== undefined && (
+                  <span className="ml-2 text-xs text-slate-400">({totalItems} total)</span>
+                )}
               </p>
             </div>
             <div>
-              <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <nav className="relative z-0 inline-flex rounded-lg shadow-xs -space-x-px" aria-label="Pagination">
                 <button
-                  onClick={() => table.previousPage()}
-                  disabled={!table.getCanPreviousPage()}
-                  className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-[#163f5f]/15 bg-white text-sm font-medium text-[#8b9ab0] hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  onClick={handlePrevious}
+                  disabled={!canPrevious}
+                  className="relative inline-flex items-center px-2.5 py-1.5 rounded-l-lg border border-[#163f5f]/15 bg-white text-sm font-medium text-[#8b9ab0] hover:bg-[#f4f7fa] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <span className="sr-only">Previous</span>
-                  <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 </button>
+                {getPageNumbers().map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => handlePageClick(p)}
+                    className={`relative inline-flex items-center px-3 py-1.5 border text-xs font-bold transition-colors cursor-pointer ${
+                      p === effectivePage
+                        ? 'z-10 bg-[#163f5f] text-white border-[#163f5f]'
+                        : 'bg-white border-[#163f5f]/15 text-[#4a6680] hover:bg-[#f4f7fa]'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
                 <button
-                  onClick={() => table.nextPage()}
-                  disabled={!table.getCanNextPage()}
-                  className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-[#163f5f]/15 bg-white text-sm font-medium text-[#8b9ab0] hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  onClick={handleNext}
+                  disabled={!canNext}
+                  className="relative inline-flex items-center px-2.5 py-1.5 rounded-r-lg border border-[#163f5f]/15 bg-white text-sm font-medium text-[#8b9ab0] hover:bg-[#f4f7fa] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <span className="sr-only">Next</span>
-                  <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                   </svg>
                 </button>

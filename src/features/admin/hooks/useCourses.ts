@@ -1,15 +1,47 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import { deleteCourses, getCourseById, getCourses, createCourse, updateCourse } from "../services/coursesServices";
-import type { CreateCoursePayload } from "../../../types/course";
+import {
+    deleteCourses,
+    getCourseById,
+    getCourses,
+    getTeacherCourses,
+    createCourse,
+    updateCourse,
+} from "../services/coursesServices";
+import type {
+    CreateCoursePayload,
+    GetAdminCoursesParams,
+    GetTeacherCoursesParams,
+} from "../../../types/course";
 
-export const useCourses = (page: number = 1, limit: number = 10) => {
+export const useCourses = (
+    page: number = 1,
+    limit: number = 10,
+    params?: Omit<GetAdminCoursesParams, "page" | "limit">,
+    options?: { enabled?: boolean }
+) => {
     return useQuery({
-        queryKey: ["courses", page, limit],
-        queryFn: () => getCourses(page, limit),
+        queryKey: ["courses", page, limit, params],
+        queryFn: () => getCourses(page, limit, params),
         staleTime: 5 * 60 * 1000,
         refetchOnWindowFocus: false,
-    })
-}
+        enabled: options?.enabled !== undefined ? options.enabled : true,
+    });
+};
+
+export const useTeacherCourses = (
+    page: number = 1,
+    limit: number = 10,
+    params?: Omit<GetTeacherCoursesParams, "page" | "limit">,
+    options?: { enabled?: boolean }
+) => {
+    return useQuery({
+        queryKey: ["teacher-courses", page, limit, params],
+        queryFn: () => getTeacherCourses(page, limit, params),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
+        enabled: options?.enabled !== undefined ? options.enabled : true,
+    });
+};
 
 
 export const useGetCourseById = (id?: string) => {

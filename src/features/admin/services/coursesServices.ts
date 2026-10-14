@@ -1,5 +1,12 @@
 import api from "../../../lib/axios";
-import type { CourseDetailsResponse, CoursesResponse, CreateCoursePayload } from "../../../types/course";
+import type {
+    CourseDetailsResponse,
+    CoursesResponse,
+    CreateCoursePayload,
+    GetAdminCoursesParams,
+    GetTeacherCoursesParams,
+    TeacherCoursesResponse,
+} from "../../../types/course";
 
 
 const createCourseFormData = (data: CreateCoursePayload): FormData => {
@@ -48,8 +55,42 @@ const createCourseFormData = (data: CreateCoursePayload): FormData => {
     return formData;
 };
 
-export const getCourses = async (page: number = 1, limit: number = 10): Promise<CoursesResponse> => {
-    const response = await api.get(`/api/v1/admin/courses?page=${page}&limit=${limit}`);
+export const getCourses = async (
+    page: number = 1,
+    limit: number = 10,
+    params?: Omit<GetAdminCoursesParams, "page" | "limit">
+): Promise<CoursesResponse> => {
+    const query = new URLSearchParams();
+    query.append("page", String(page));
+    query.append("limit", String(limit));
+    if (params?.search?.trim()) query.append("search", params.search.trim());
+    if (params?.categoryId && params.categoryId !== "all") query.append("categoryId", params.categoryId);
+    if (params?.instructorId) query.append("instructorId", params.instructorId);
+    if (params?.level && params.level !== "all") query.append("level", params.level);
+    if (params?.status && params.status !== "all") query.append("status", params.status);
+    if (params?.enrollmentType && params.enrollmentType !== "all") query.append("enrollmentType", params.enrollmentType);
+    if (params?.sort) query.append("sort", params.sort);
+
+    const queryString = query.toString();
+    const response = await api.get(`/api/v1/admin/courses?${queryString}`);
+    return response.data;
+};
+
+export const getTeacherCourses = async (
+    page: number = 1,
+    limit: number = 10,
+    params?: Omit<GetTeacherCoursesParams, "page" | "limit">
+): Promise<TeacherCoursesResponse> => {
+    const query = new URLSearchParams();
+    query.append("page", String(page));
+    query.append("limit", String(limit));
+    if (params?.search?.trim()) query.append("search", params.search.trim());
+    if (params?.teacherId) query.append("teacherId", params.teacherId);
+    if (params?.status && params.status !== "all") query.append("status", params.status);
+    if (params?.sort) query.append("sort", params.sort);
+
+    const queryString = query.toString();
+    const response = await api.get(`/api/v1/admin/courses/teacher-courses?${queryString}`);
     return response.data;
 };
 

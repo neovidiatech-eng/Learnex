@@ -1,15 +1,11 @@
 import { ArrowLeftIcon } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { useGetCourseById } from "../../hooks/useCourses";
+import { useNavigate } from "react-router-dom";
 import CourseHeader from "./components/CourseHeader";
 import StatsCard from "./components/StatsCard";
 import CourseTabs from "./components/CourseTabs";
 
 export default function CourseDetails() {
     const navigate = useNavigate();
-    const { id } = useParams();
-    const { data } = useGetCourseById(id);
-    const course = data?.data?.course;
 
     return (
         <div className="flex flex-col gap-2 max-w-350 w-full animate-in fade-in duration-500">
@@ -36,7 +32,7 @@ export default function CourseDetails() {
                 {/* Right Column */}
                 <div className="grid gap-3 auto-rows-max">
                     {/* Action Card */}
-                    <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
+                    {/* <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
                         <h2 className="text-[25px] font-bold text-[#1a1a2e] tracking-tight mb-6">
                             ${course?.originalPrice ?? 0}
                         </h2>
@@ -46,7 +42,7 @@ export default function CourseDetails() {
                         <button className="w-full bg-white hover:bg-[#f4f7fa] text-[#163f5f] border border-[#163f5f]/20 text-[14px] font-semibold py-1.5 rounded-lg transition-colors">
                             Preview Course
                         </button>
-                    </div>
+                    </div> */}
 
                     {/* Stats Card */}
                     <StatsCard />
