@@ -34,7 +34,7 @@ const ActivityLogs = lazy(() => import('../features/admin/pages/ActivityLogs'))
 const SupportChat = lazy(() => import('../features/admin/pages/SupportChat'))
 const Calender = lazy(() => import('../features/admin/pages/Calender'))
 const Settings = lazy(() => import('../features/admin/pages/Settings'))
-
+const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -66,7 +66,7 @@ export default function AppRoutes() {
           <Route path="/courses"      element={<Courses />} />
           <Route path="/courses/:id"  element={<CourseDetails />} />
           <Route path="/categories"   element={<Categories />} />
-          {/* <Route path="/plans"        element={<Plans />} /> */}
+          <Route path="/plans"        element={<Plans />} />
           <Route path="/sessions"     element={<Sessions />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/calender"     element={<Calender />} />
