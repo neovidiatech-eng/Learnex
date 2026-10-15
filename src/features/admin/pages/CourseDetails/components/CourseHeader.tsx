@@ -29,7 +29,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
         : (adminCourse?.category?.translations?.[0]?.name || adminCourse?.category?.slug || "General");
 
     // Status Badge
-    const status = (isTeacher ? teacherCourse?.status : adminCourse?.status || "").toUpperCase();
+    const status = ((isTeacher ? teacherCourse?.status : adminCourse?.status) || "").toUpperCase();
     const getStatusBadge = () => {
         if (isTeacher) {
             switch (status) {

@@ -103,6 +103,17 @@ export default function Certificates() {
   const [certificateToDelete, setCertificateToDelete] = useState<CertificateItem | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+  const filteredCertificates = useMemo(() => {
+    if (!searchTerm.trim()) return certificates;
+    const query = searchTerm.toLowerCase();
+    return certificates.filter((c) =>
+      c.studentName.toLowerCase().includes(query) ||
+      c.courseName.toLowerCase().includes(query) ||
+      (c.credentialId && c.credentialId.toLowerCase().includes(query)) ||
+      (c.studentEmail && c.studentEmail.toLowerCase().includes(query))
+    );
+  }, [certificates, searchTerm]);
+
 
   // Handlers
   const handleView = (certificate: CertificateItem) => {
@@ -135,7 +146,7 @@ export default function Certificates() {
         id: "studentName",
         header: "STUDENT",
         cell: (info) => (
-          <div className="flex items-center gap-3 min-w-[200px]">
+          <div className="flex items-center gap-3 min-w-50">
             <div className="w-9 h-9 rounded-full bg-primary/10 text-primary border border-primary/15 flex items-center justify-center text-xs font-bold shrink-0">
               {getInitials(info.getValue())}
             </div>
@@ -158,8 +169,8 @@ export default function Certificates() {
         id: "courseName",
         header: "COURSE",
         cell: (info) => (
-          <div className="flex items-center gap-2.5 min-w-[220px]">
-            <div className="w-8 h-8 rounded-lg bg-[#f4f7fa] flex items-center justify-center text-[#163f5f] shrink-0 border border-[#163f5f]/5">
+          <div className="flex items-center gap-2.5 min-w-55">
+            <div className="w-8 h-8 rounded-lg bg-[#f4f7fa] flex items-center justify-center text-primary shrink-0 border border-primary/5">
               <BookOpen className="w-4 h-4" />
             </div>
             <div className="flex flex-col leading-tight">
@@ -243,7 +254,7 @@ export default function Certificates() {
         <div>
           <h1 className="page-title">Certificates</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
-            {INITIAL_CERTIFICATES.length} certificates found
+            {filteredCertificates.length} certificates found
           </p>
         </div>
       </div>
@@ -269,7 +280,7 @@ export default function Certificates() {
 
         {/* TanStack Table */}
         <Table
-          data={INITIAL_CERTIFICATES}
+          data={filteredCertificates}
           columns={columns}
           pagination={true}
           pageSize={8}
