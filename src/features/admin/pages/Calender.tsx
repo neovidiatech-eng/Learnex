@@ -6,7 +6,7 @@ import CalendarTable from "../components/CalendarTable";
 export default function Calender() {
   return (
     <>
-    <div className="flex justify-between items-center bg-[#163f5f] p-6 text-white rounded-xl ">
+    <div className="flex justify-between items-center bg-primary p-6 text-white rounded-xl ">
         <div>
             <h1 className="text-xl font-bold">Session Calendar</h1>
             <p className="text-gray-300 text-sm">Manage and track all study sessions</p>
