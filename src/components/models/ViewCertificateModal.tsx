@@ -1,0 +1,162 @@
+import { X, Download, Award, CheckCircle2, QrCode } from "lucide-react";
+
+export interface CertificateModalData {
+  id: string;
+  studentName: string;
+  studentEmail?: string;
+  courseName: string;
+  courseCategory?: string;
+  issueDate: string;
+  credentialId: string;
+  instructorName?: string;
+  grade?: string;
+}
+
+interface ViewCertificateModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  certificate: CertificateModalData | null;
+}
+
+export default function ViewCertificateModal({
+  isOpen,
+  onClose,
+  certificate,
+}: ViewCertificateModalProps) {
+  if (!isOpen || !certificate) return null;
+
+  const formattedDate = certificate.issueDate
+    ? new Date(certificate.issueDate).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "N/A";
+
+  const handleDownload = () => {
+    // Printable view / download trigger
+    window.print();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        onClick={onClose}
+      />
+
+      {/* Modal Container */}
+      <div
+        dir="ltr"
+        className="relative bg-white rounded-3xl shadow-2xl shadow-slate-900/20 w-full max-w-2xl overflow-hidden z-10 border border-slate-100 animate-in fade-in zoom-in-95 duration-200"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#163f5f]/10 text-[#163f5f] flex items-center justify-center">
+              <Award className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#163f5f]">
+                Certificate Preview
+              </h3>
+              <p className="text-xs text-[#8b9ab0] font-mono">
+                {certificate.credentialId}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Certificate Card Canvas */}
+        <div className="p-6 bg-slate-50/50">
+          <div className="relative bg-white rounded-2xl border-4 border double border-[#163f5f]/20 p-8 shadow-sm flex flex-col items-center text-center">
+            {/* Corner Decorative Ornaments */}
+            <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#163f5f]" />
+            <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#163f5f]" />
+            <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-[#163f5f]" />
+            <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#163f5f]" />
+
+            {/* Platform Brand */}
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xs font-black tracking-widest uppercase text-[#f37f25]">
+                LEARNIX ACADEMY
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-serif font-bold text-[#163f5f] tracking-wide mb-1">
+              Certificate of Completion
+            </h2>
+            <p className="text-xs text-[#8b9ab0] italic mb-6">
+              This is proudly presented to
+            </p>
+
+            {/* Student Name */}
+            <h3 className="text-2xl font-bold text-[#1a1a2e] border-b-2 border-[#f37f25]/40 pb-2 px-6 mb-4">
+              {certificate.studentName}
+            </h3>
+
+            {/* Course Details */}
+            <p className="text-xs text-[#4a6680] max-w-md leading-relaxed mb-6">
+              for successfully mastering and completing all required coursework,
+              assessments, and practical projects in
+              <span className="block font-bold text-sm text-[#163f5f] mt-1">
+                {certificate.courseName}
+              </span>
+            </p>
+
+            {/* Certificate Footer / Metadata */}
+            <div className="w-full grid grid-cols-3 items-end pt-4 border-t border-gray-100 text-xs">
+              <div className="flex flex-col items-center text-left">
+                <div className="w-20 border-b border-gray-400 mb-1" />
+                <span className="font-semibold text-gray-700">
+                  {certificate.instructorName || "Lead Instructor"}
+                </span>
+                <span className="text-[10px] text-gray-400">Instructor Signature</span>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div className="w-10 h-10 rounded-full bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-600 mb-1 shadow-xs">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                </div>
+                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                  Verified
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <QrCode className="w-8 h-8 text-[#163f5f] mb-1" />
+                <span className="text-[10px] text-gray-400 font-mono">
+                  {formattedDate}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Modal Actions */}
+        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-white border-t border-gray-100">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+          >
+            Close
+          </button>
+          <button
+            onClick={handleDownload}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] transition-all shadow-xs cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

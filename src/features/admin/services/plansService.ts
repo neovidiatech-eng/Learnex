@@ -1,7 +1,5 @@
-﻿import api from "../../../lib/axios";
-import type { Plan } from "../../../types/plan";
-
-
+import api from "../../../lib/axios";
+import type { Plan, PlansResponse } from "../../../types/plan";
 
 export interface GetPlanParams {
   page?: number;
@@ -10,10 +8,9 @@ export interface GetPlanParams {
   teacherId?: string;
   sortOrder?: "asc" | "desc";
   lang?: string;
-
 }
 
-export const getPlans = async (params: GetPlanParams = {}) => {
+export const getPlans = async (params: GetPlanParams = {}): Promise<PlansResponse> => {
   const {
     page = 1,
     limit = 10,

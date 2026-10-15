@@ -1,12 +1,14 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Package, Search, User, ArrowUpDown, ChevronDown } from "lucide-react";
 import PlanCard from "./components/PlanCard";
 import ViewPlanModal from "../../../../components/models/Plan/ViewPlanModal";
 import type { Plan } from "../../../../types/plan";
 import { useGetPlans } from "../../hooks/usePlans";
 import { useTeachers } from "../../hooks/useTeachers";
+import Pagination from "../../../../components/ui/Pagination";
 
 export default function Plans() {
+  const [page, setPage] = useState(1);
   const [viewingPlanId, setViewingPlanId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [debounceSearch, setDebounceSearch] = useState("");
@@ -25,7 +27,7 @@ export default function Plans() {
 
   // Fetch plans with filters
   const { data: plansData, isLoading } = useGetPlans({
-    page: 1,
+    page,
     limit: 10,
     search: debounceSearch,
     teacherId: selectedTeacherId || undefined,
@@ -36,19 +38,12 @@ export default function Plans() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebounceSearch(searchTerm);
+      setPage(1);
     }, 500);
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const plans: Plan[] = Array.isArray(plansData?.data?.items)
-    ? plansData.data.items
-    : Array.isArray(plansData?.data?.plans)
-    ? plansData.data.plans
-    : Array.isArray(plansData?.data)
-    ? plansData.data
-    : Array.isArray(plansData)
-    ? plansData
-    : [];
+  const plans: Plan[] = plansData?.data?.items || [];
 
   return (
     <div dir="ltr" className="flex flex-col gap-6 w-full animate-in fade-in duration-300 text-left">
@@ -80,7 +75,10 @@ export default function Plans() {
         <div className="relative sm:w-56 md:w-64 shrink-0">
           <select
             value={selectedTeacherId}
-            onChange={(e) => setSelectedTeacherId(e.target.value)}
+            onChange={(e) => {
+              setSelectedTeacherId(e.target.value);
+              setPage(1);
+            }}
             disabled={isTeachersLoading}
             className="w-full bg-white border border-gray-200/90 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-medium text-slate-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all appearance-none cursor-pointer disabled:bg-gray-50 disabled:cursor-not-allowed"
           >
@@ -103,7 +101,10 @@ export default function Plans() {
         <div className="relative sm:w-48 md:w-52 shrink-0">
           <select
             value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value as "asc" | "desc")}
+            onChange={(e) => {
+              setSortOrder(e.target.value as "asc" | "desc");
+              setPage(1);
+            }}
             className="w-full bg-white border border-gray-200/90 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-medium text-slate-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all appearance-none cursor-pointer"
           >
             <option value="desc">Sort: Descending (desc)</option>
@@ -145,7 +146,14 @@ export default function Plans() {
           </p>
         </div>
       )}
-
+      {!isLoading && plans.length > 0 && plansData?.data?.pagination && (
+        <Pagination
+          pagination={plansData.data.pagination}
+          page={page}
+          setPage={setPage}
+          itemName="subscription plans"
+        />
+      )}
       {/* Modals */}
       <ViewPlanModal
         isOpen={Boolean(viewingPlanId)}

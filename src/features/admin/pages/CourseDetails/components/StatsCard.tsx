@@ -1,57 +1,57 @@
 import { Users, Layers, DollarSign, Percent, Star } from "lucide-react";
-import { useParams } from "react-router-dom";
-import { useGetCourseById } from "../../../hooks/useCourses";
+import type { Course, TeacherCourse } from "../../../../../types/course";
 
-export default function StatsCard() {
-    const { id } = useParams();
-    const { data } = useGetCourseById(id);
-    const course = data?.data?.course;
+interface StatsCardProps {
+    course: Course | TeacherCourse;
+    isTeacher?: boolean;
+}
 
-    const totalStudents = course?.totalStudentsCount ?? course?._count?.enrollments ?? 0;
-    const totalLessons = course?.totalLessonsCount ?? course?._count?.sections ?? 0;
-    const totalRevenue = course?.totalRevenue ? `$${Number(course.totalRevenue).toLocaleString()}` : "$0";
-    const completionRate = course?.completionRate ? `${course.completionRate}%` : "0%";
-    const avgRating = course?.avgRating ? `${Number(course.avgRating).toFixed(1)} / 5.0` : "0.0 / 5.0";
+export default function StatsCard({ course, isTeacher = false }: StatsCardProps) {
+    const teacherCourse = isTeacher ? (course as TeacherCourse) : null;
+    const adminCourse = !isTeacher ? (course as Course) : null;
+    const stats = teacherCourse?.stats;
+
+    const totalStudents = isTeacher
+        ? (stats?.totalStudents ?? teacherCourse?.teacher?.totalStudentsCount ?? 0)
+        : (adminCourse?.totalStudentsCount ?? adminCourse?._count?.enrollments ?? 0);
+
+    const totalLessons = isTeacher
+        ? (stats?.totalLessons ?? teacherCourse?.sections?.reduce((acc, s) => acc + (s.items?.length || 0), 0) ?? 0)
+        : (adminCourse?.totalLessonsCount ?? adminCourse?._count?.sections ?? 0);
+
+    const totalRevenue = isTeacher
+        ? `$${Number(stats?.totalRevenue ?? 0).toLocaleString()}`
+        : (adminCourse?.totalRevenue ? `$${Number(adminCourse.totalRevenue).toLocaleString()}` : "$0");
+
+    const completionRate = isTeacher
+        ? `${stats?.completionRate ?? 0}%`
+        : (adminCourse?.completionRate ? `${adminCourse.completionRate}%` : "0%");
+
+    const avgRating = isTeacher
+        ? `${Number(stats?.avgRating ?? teacherCourse?.avgRating ?? teacherCourse?.teacher?.avgRating ?? 4.7).toFixed(1)} / 5.0`
+        : `${Number(adminCourse?.avgRating ?? 0).toFixed(1)} / 5.0`;
+
+    const statsList = [
+        { icon: Users, label: "Total Students", value: totalStudents.toLocaleString() },
+        { icon: Layers, label: "Total Lessons", value: totalLessons },
+        { icon: DollarSign, label: "Total Revenue", value: totalRevenue },
+        { icon: Percent, label: "% Completion Rate", value: completionRate },
+        { icon: Star, label: "Avg. Rating", value: avgRating },
+    ];
 
     return (
         <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
             <h3 className="text-[16px] font-bold text-[#163f5f] mb-5">Course Stats</h3>
             <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-[#8b9ab0]">
-                        <Users className="w-4 h-4" />
-                        <span className="text-[13px] font-medium">Total Students</span>
+                {statsList.map((stat, i) => (
+                    <div key={i} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5 text-[#8b9ab0]">
+                            <stat.icon className="w-4 h-4" />
+                            <span className="text-[13px] font-medium">{stat.label}</span>
+                        </div>
+                        <span className="text-[14px] font-bold text-[#1a1a2e]">{stat.value}</span>
                     </div>
-                    <span className="text-[14px] font-bold text-[#1a1a2e]">{totalStudents.toLocaleString()}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-[#8b9ab0]">
-                        <Layers className="w-4 h-4" />
-                        <span className="text-[13px] font-medium">Total Lessons</span>
-                    </div>
-                    <span className="text-[14px] font-bold text-[#1a1a2e]">{totalLessons}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-[#8b9ab0]">
-                        <DollarSign className="w-4 h-4" />
-                        <span className="text-[13px] font-medium">Total Revenue</span>
-                    </div>
-                    <span className="text-[14px] font-bold text-[#1a1a2e]">{totalRevenue}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-[#8b9ab0]">
-                        <Percent className="w-4 h-4" />
-                        <span className="text-[13px] font-medium">Completion Rate</span>
-                    </div>
-                    <span className="text-[14px] font-bold text-[#1a1a2e]">{completionRate}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-[#8b9ab0]">
-                        <Star className="w-4 h-4" />
-                        <span className="text-[13px] font-medium">Avg. Rating</span>
-                    </div>
-                    <span className="text-[14px] font-bold text-[#1a1a2e]">{avgRating}</span>
-                </div>
+                ))}
             </div>
         </div>
     );
