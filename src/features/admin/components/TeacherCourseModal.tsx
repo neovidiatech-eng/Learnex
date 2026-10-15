@@ -308,11 +308,10 @@ export default function TeacherCourseModal({
                                 >
                                   <div className="flex items-start gap-2.5 flex-1 min-w-0">
                                     <div
-                                      className={`p-1.5 rounded-lg shrink-0 mt-0.5 ${
-                                        isVideo
+                                      className={`p-1.5 rounded-lg shrink-0 mt-0.5 ${isVideo
                                           ? "bg-blue-50 text-blue-600"
                                           : "bg-amber-50 text-amber-600"
-                                      }`}
+                                        }`}
                                     >
                                       {isVideo ? (
                                         <Video className="w-4 h-4" />

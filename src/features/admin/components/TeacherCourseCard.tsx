@@ -1,12 +1,14 @@
 import { BookOpen, Clock, Eye, Star, User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import type { TeacherCourse } from "../../../types/course";
 
 interface TeacherCourseCardProps {
   course: TeacherCourse;
-  onViewDetails: (course: TeacherCourse) => void;
+  onViewDetails?: (course: TeacherCourse) => void;
 }
 
 export default function TeacherCourseCard({ course, onViewDetails }: TeacherCourseCardProps) {
+  const navigate = useNavigate();
   const title = course.name || "Untitled Course";
   const teacherName = course.teacher?.user?.fullName || "Instructor";
   const subject = course.teacher?.subject || "Teacher Course";
@@ -121,7 +123,12 @@ export default function TeacherCourseCard({ course, onViewDetails }: TeacherCour
       <div className="px-5 py-3.5 border-t border-[#163f5f]/5 flex items-center justify-between bg-[#f4f7fa]/30">
         <button
           type="button"
-          onClick={() => onViewDetails(course)}
+          onClick={() => {
+            if (onViewDetails) {
+              onViewDetails(course);
+            }
+            navigate(`/courses/${course.id}`);
+          }}
           className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] hover:text-[#163f5f] text-[13px] font-semibold transition-colors cursor-pointer hover:bg-gray-200"
         >
           <Eye className="w-4 h-4" />

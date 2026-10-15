@@ -34,7 +34,6 @@ const formatRelativeTime = (dateStr?: string) => {
 }
 
 const Header = ({ onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
-  const [searchFocused, setSearchFocused] = useState(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
@@ -114,7 +113,7 @@ const Header = ({ onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
       <h3 className='font-bold text-black tracking-wider pl-1 lg:pl-3 hidden sm:block'>{pageTitle}</h3>
       
       {/* Center: Search */}
-      <div className={`flex-1 max-w-110 relative flex items-center rounded-xl border transition-all duration-200
+      {/* <div className={`flex-1 max-w-110 relative flex items-center rounded-xl border transition-all duration-200
         ${searchFocused
           ? 'bg-white border-primary shadow-[0_0_0_3px_rgba(22,63,95,0.12)]'
           : 'bg-[#f4f7fa] border-primary/15'}`}>
@@ -131,7 +130,7 @@ const Header = ({ onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
           onFocus={() => setSearchFocused(true)}
           onBlur={() => setSearchFocused(false)}
         />
-      </div>
+      </div> */}
 
       {/* Right: Actions */}
       <div className="flex items-center gap-3 ml-auto shrink-0">

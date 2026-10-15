@@ -230,6 +230,32 @@ export interface TeacherCourseTeacher {
     user?: TeacherCourseUser;
 }
 
+export interface TeacherCourseReview {
+    id: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+    student: {
+        id: string;
+        fullName: string;
+        profilePhoto?: string | null;
+    };
+}
+
+export interface TeacherCourseStats {
+    totalStudents?: number;
+    totalLessons?: number;
+    totalSections?: number;
+    totalReviews?: number;
+    totalRevenue?: number;
+    avgRating?: number;
+    completionRate?: number;
+    sections?: number;
+    lessons?: number;
+    enrollments?: number;
+    reviews?: number;
+}
+
 export interface TeacherCourse {
     id: string;
     teacherId: string;
@@ -245,6 +271,11 @@ export interface TeacherCourse {
     teacher: TeacherCourseTeacher;
     sections: TeacherCourseSection[];
     type?: string;
+    enrollments?: any[];
+    reviews?: TeacherCourseReview[];
+    reviewsCount?: number;
+    avgRating?: number | string;
+    stats?: TeacherCourseStats;
 }
 
 export interface TeacherCoursesResponse {

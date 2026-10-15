@@ -2,12 +2,10 @@ import { useState, useMemo } from 'react';
 import { Search, AlertCircle, RefreshCw, BookOpen, GraduationCap } from 'lucide-react';
 import CourseCard from '../components/CourseCard';
 import TeacherCourseCard from '../components/TeacherCourseCard';
-import TeacherCourseModal from '../components/TeacherCourseModal';
 import AddButton from '../../../components/ui/AddButton';
 import Pagination from '../../../components/ui/Pagination';
 import { useNavigate } from 'react-router-dom';
 import { useCourses, useTeacherCourses } from '../hooks/useCourses';
-import type { TeacherCourse } from '../../../types/course';
 
 export default function Courses() {
   const navigate = useNavigate();
@@ -18,7 +16,6 @@ export default function Courses() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [selectedTeacherCourse, setSelectedTeacherCourse] = useState<TeacherCourse | null>(null);
 
   // Queries
   const {
@@ -356,7 +353,7 @@ export default function Courses() {
             <TeacherCourseCard
               key={course.id}
               course={course}
-              onViewDetails={(c) => setSelectedTeacherCourse(c)}
+              onViewDetails={(c) => navigate(`/courses/${c.id}`)}
             />
           ))}
         </div>
@@ -409,13 +406,6 @@ export default function Courses() {
           itemName={activeTab === 'admin' ? 'admin courses' : 'teacher courses'}
         />
       )}
-
-      {/* Teacher Course Details Modal */}
-      <TeacherCourseModal
-        isOpen={!!selectedTeacherCourse}
-        onClose={() => setSelectedTeacherCourse(null)}
-        course={selectedTeacherCourse}
-      />
     </div>
   );
 }
