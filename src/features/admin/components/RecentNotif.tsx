@@ -1,66 +1,91 @@
-import { Bell, CircleCheckBig, CircleAlert, type LucideIcon } from "lucide-react"
+import { Bell, CircleAlert, BookOpen, Info, type LucideIcon } from "lucide-react"
+import dayjs from "dayjs"
+import relativeTime from "dayjs/plugin/relativeTime"
+import type { DashboardNotification } from "../../../types/dashboard"
 
+dayjs.extend(relativeTime)
 
-export interface RecentNotif {
-    icon: LucideIcon;
-    title: string;
-    p: string;
-    iconColor: string;
-    bgColor: string;
+interface RecentNotifProps {
+  notifications?: DashboardNotification[]
 }
-const dummy: RecentNotif[] = [
-    {
-        icon: Bell,
-        title: "New Student Registration",
-        p: "Sarah Johnson just registered for Complete Web Development 2024.",
-        iconColor: "text-blue-600",
-        bgColor: "bg-blue-50"
-    },
-    {
-        icon: CircleCheckBig,
-        title: "Payment Received",
-        p: "$89.00 payment received from Ethan Brown.",
-        iconColor: "text-green-600",
-        bgColor: "bg-green-50"
-    },
-    {
-        icon: CircleCheckBig,
-        title: "Course Approved",
-        p: "Machine Learning with Python has been reviewed and approved.",
-        iconColor: "text-green-600",
-        bgColor: "bg-green-50"
-    },
-    {
-        icon: CircleAlert,
-        title: "Teacher Application",
-        p: "New teacher application from Prof. Carlos Rivera pending review.",
-        iconColor: "text-orange-600",
-        bgColor: "bg-orange-50"
-    }
-]
 
-function RecentNotif() {
-    return (
-        <div className='bg-white w-full flex-1 p-5 rounded-xl shadow-lg flex flex-col'>
-            <div className="flex flex-row justify-between items-center">
-                <h3 className='font-bold text-black ml-3 mb-4'>Recent Notifications</h3>
-                <span className="text-[#163f5f] ml-3 mb-3 text-sm font-medium mr-2 cursor-pointer">View All</span>
-            </div>
-            <div className="flex flex-col gap-4 overflow-y-auto">
-                {dummy.map((item, index) => (
-                    <div key={index} className="flex flex-row items-center gap-4 p-2 border-b border-gray-100 last:border-0">
-                        <div className={`p-2 rounded-lg flex items-center justify-center ${item.bgColor}`}>
-                            <item.icon size={23} className={item.iconColor} />
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="font-medium text-sm text-gray-800">{item.title}</span>
-                            <span className="text-xs text-gray-400 mt-1">{item.p}</span>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    )
+const getNotificationStyle = (type: string, priority: string): { icon: LucideIcon; iconColor: string; bgColor: string } => {
+  if (type === "SYSTEM" || priority === "HIGH") {
+    return {
+      icon: CircleAlert,
+      iconColor: "text-amber-600",
+      bgColor: "bg-amber-50",
+    }
+  }
+  if (type === "COURSE_UPDATE") {
+    return {
+      icon: BookOpen,
+      iconColor: "text-blue-600",
+      bgColor: "bg-blue-50",
+    }
+  }
+  if (type === "INFO") {
+    return {
+      icon: Info,
+      iconColor: "text-emerald-600",
+      bgColor: "bg-emerald-50",
+    }
+  }
+  return {
+    icon: Bell,
+    iconColor: "text-[#163f5f]",
+    bgColor: "bg-sky-50",
+  }
+}
+
+function RecentNotif({ notifications }: RecentNotifProps) {
+  const hasNotifications = notifications && notifications.length > 0
+
+  return (
+    <div className='bg-white w-full flex-1 p-5 rounded-xl shadow-lg flex flex-col'>
+      <div className="flex flex-row justify-between items-center mb-3">
+        <h3 className='font-bold text-black ml-3'>Recent Notifications</h3>
+        <span className="text-primary text-sm font-medium mr-2 cursor-pointer hover:underline">
+          View All
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-3 overflow-y-auto max-h-90 scrollbar-hide">
+        {!hasNotifications ? (
+          <div className="text-sm text-gray-400 py-6 text-center">No recent notifications</div>
+        ) : (
+          notifications.map((item) => {
+            const style = getNotificationStyle(item.type, item.priority)
+            const IconComponent = style.icon
+            const timeAgo = item.createdAt ? dayjs(item.createdAt).fromNow() : ""
+
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-row items-start gap-4 p-3 rounded-lg transition-colors border-b border-gray-100 last:border-0 ${
+                  !item.isRead ? "bg-slate-50/60" : ""
+                }`}
+              >
+                <div className={`p-2 rounded-lg shrink-0 flex items-center justify-center ${style.bgColor}`}>
+                  <IconComponent size={20} className={style.iconColor} />
+                </div>
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-sm text-gray-800 truncate">{item.title}</span>
+                    {timeAgo && <span className="text-[11px] text-gray-400 shrink-0">{timeAgo}</span>}
+                  </div>
+                  <span className="text-xs text-gray-500 mt-1 line-clamp-2">{item.message}</span>
+                </div>
+                {!item.isRead && (
+                  <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 mt-2 self-start" />
+                )}
+              </div>
+            )
+          })
+        )}
+      </div>
+    </div>
+  )
 }
 
 export default RecentNotif
