@@ -199,7 +199,7 @@ export default function Certificates() {
         },
       }),
 
-      // 4. Actions (الأكشنز)
+      // 4. Actions 
       columnHelper.display({
         id: "actions",
         header: "ACTIONS",
