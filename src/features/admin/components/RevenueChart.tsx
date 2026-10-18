@@ -1,75 +1,89 @@
 import { XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart, CartesianGrid } from 'recharts';
+import type { YearlyOverviewItem } from '../../../types/dashboard';
 
-
-
-export interface RevenueChart {
-    name: string;
-    revenue: number;
+interface RevenueChartProps {
+  yearlyOverview?: YearlyOverviewItem[];
 }
-const data: RevenueChart[] = [
-    { name: "Feb", revenue: 30 },
-    { name: "Apr", revenue: 90 },
-    { name: "Jun", revenue: 60 },
-    { name: "Aug", revenue: 70 },
-    { name: "Oct", revenue: 120 },
-    { name: "Dec", revenue: 100 },
-]
 
-function RevenueChart() {
+const defaultData = [
+  { name: "Jan", revenue: 0 },
+  { name: "Feb", revenue: 0 },
+  { name: "Mar", revenue: 0 },
+  { name: "Apr", revenue: 0 },
+  { name: "May", revenue: 0 },
+  { name: "Jun", revenue: 0 },
+  { name: "Jul", revenue: 0 },
+  { name: "Aug", revenue: 0 },
+  { name: "Sep", revenue: 0 },
+  { name: "Oct", revenue: 0 },
+  { name: "Nov", revenue: 0 },
+  { name: "Dec", revenue: 0 },
+];
 
-    return (
+function RevenueChart({ yearlyOverview }: RevenueChartProps) {
+  const chartData = yearlyOverview && yearlyOverview.length > 0
+    ? yearlyOverview.map((item) => ({
+        name: item.month,
+        revenue: item.revenue,
+      }))
+    : defaultData;
 
-        <div className='w-full h-full min-h-[350px] p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
-            <div className='flex flex-row justify-between items-start ml-3 mr-3 shrink-0'>
-                <div className='flex flex-col gap-1'>
-                    <h3 className='font-bold text-black ml-3'>Revenue Growth</h3>
-                    <h4 className='text-gray-500 text-sm ml-3'>Total revenue over the year</h4>
-                </div>
-            </div>
-            <div className='flex-1 w-full min-h-0'>
-                <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 5, right: 30, left: 10, bottom: 15 }}>
-
-                    <defs>
-                        <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#163f5f" stopOpacity={0.15} />
-                            <stop offset="95%" stopColor="#163f5f" stopOpacity={0.01} />
-                        </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                        strokeDasharray="3 3"
-                        vertical={false}
-                        stroke="#f3f4f6"
-                    />
-                    <XAxis
-                        dataKey="name"
-                        tick={{
-                            fontSize: 16,
-                            fontWeight: '400',
-                            fill: '#6b7280',
-                            fontFamily: 'Times New Roman'
-                        }}
-                        tickLine={false}
-                        axisLine={false} />
-                    <YAxis
-                        tick={{
-                            fontSize: 16,
-                            fill: '#6b7280',
-                            fontWeight: '400',
-                            fontFamily: 'Times New Roman'
-                        }}
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={(value) => `$${value}`}
-                    />
-                    <Tooltip formatter={(value) => [`$${value}`, 'Revenue']} />
-                    <Area type="monotone" strokeWidth={4} dataKey="revenue" stroke="#163f5f" fillOpacity={1} fill="url(#colorRevenue)" />
-                </AreaChart>
-            </ResponsiveContainer>
-            </div>
+  return (
+    <div className='w-full h-full min-h-87.5 p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
+      <div className='flex flex-row justify-between items-start ml-3 mr-3 shrink-0'>
+        <div className='flex flex-col gap-1'>
+          <h3 className='font-bold text-black ml-3'>Revenue Growth</h3>
+          <h4 className='text-gray-500 text-sm ml-3'>Total revenue over the year</h4>
         </div>
-
-    )
+      </div>
+      <div className='flex-1 w-full min-h-0'>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={chartData} margin={{ top: 5, right: 30, left: 10, bottom: 15 }}>
+            <defs>
+              <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#f3f4f6"
+            />
+            <XAxis
+              dataKey="name"
+              tick={{
+                fontSize: 13,
+                fontWeight: '400',
+                fill: '#6b7280',
+              }}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              tick={{
+                fontSize: 13,
+                fill: '#6b7280',
+                fontWeight: '400',
+              }}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(value) => `$${value}`}
+            />
+            <Tooltip formatter={(value: any) => [`$${Number(value).toLocaleString()}`, 'Revenue']} />
+            <Area
+              type="monotone"
+              strokeWidth={3}
+              dataKey="revenue"
+              stroke="#10b981"
+              fillOpacity={1}
+              fill="url(#colorRevenue)"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
 }
 
-export default RevenueChart
+export default RevenueChart;
