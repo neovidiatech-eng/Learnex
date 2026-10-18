@@ -29,7 +29,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
         : (adminCourse?.category?.translations?.[0]?.name || adminCourse?.category?.slug || "General");
 
     // Status Badge
-    const status = (isTeacher ? teacherCourse?.status : adminCourse?.status || "").toUpperCase();
+    const status = ((isTeacher ? teacherCourse?.status : adminCourse?.status) || "").toUpperCase();
     const getStatusBadge = () => {
         if (isTeacher) {
             switch (status) {
@@ -106,7 +106,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
     ];
 
     return (
-        <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
+        <div className="bg-white rounded-2xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
             {/* Carousel */}
             <div className="w-full h-72 md:h-80 bg-[#0f172a] relative overflow-hidden group select-none">
                 {slides[currentSlide]?.type === "image" ? (
@@ -162,7 +162,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                             onClick={() => setCurrentSlide(idx)}
                             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                                 currentSlide === idx
-                                    ? "bg-white text-[#163f5f] font-semibold shadow-sm"
+                                    ? "bg-white text-primary font-semibold shadow-sm"
                                     : "text-white/80 hover:text-white hover:bg-white/20"
                             }`}
                         >
@@ -184,7 +184,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
 
             {/* Header Badges & Actions */}
             <div className="flex items-center justify-between mb-4 mx-5 mt-5 flex-wrap gap-2">
-                <span className="px-3 py-1 bg-[#f4f7fa] text-[#4a6680] text-[12px] font-semibold rounded-full border border-[#163f5f]/5">
+                <span className="px-3 py-1 bg-[#f4f7fa] text-[#4a6680] text-[12px] font-semibold rounded-full border border-primary/5">
                     {categoryName}
                 </span>
                 <div className="flex items-center gap-3">
@@ -201,7 +201,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                         <button
                             type="button"
                             onClick={() => navigate(`/courses/edit/${course.id}`)}
-                            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] transition-colors rounded-md hover:bg-[#f4f7fa] cursor-pointer"
+                            className="p-1.5 text-[#8b9ab0] hover:text-primary transition-colors rounded-md hover:bg-[#f4f7fa] cursor-pointer"
                             title="Edit Course"
                         >
                             <Edit2 className="w-4 h-4" />
@@ -211,15 +211,15 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
             </div>
 
             {/* Title & Description */}
-            <h1 className="text-[24px] font-bold text-[#163f5f] mb-3 mx-5">{title}</h1>
+            <h1 className="text-[24px] font-bold text-primary mb-3 mx-5">{title}</h1>
             <p className="text-[#4a6680] text-[14px] leading-relaxed mb-6 px-5">
                 {description}
             </p>
 
             {/* Bottom Meta Bar */}
-            <div className="flex items-center gap-6 flex-wrap border-t border-[#163f5f]/5 py-5 mx-5">
+            <div className="flex items-center gap-6 flex-wrap border-t border-primary/5 py-5 mx-5">
                 <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-bold">
+                    <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">
                         {instructorName.slice(0, 2).toUpperCase()}
                     </div>
                     <span className="text-[14px] font-semibold text-[#1a1a2e]">{instructorName}</span>

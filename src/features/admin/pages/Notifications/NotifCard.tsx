@@ -1,67 +1,117 @@
-import { Send} from "lucide-react"
+import { Send, BellRing, CheckCheck, AlertTriangle, Sparkles, MessageSquare } from "lucide-react";
 
-type Stats = {
-    title: string;
-    number: string;
-    numberColor: string;
-
+interface NotifCardProps {
+  totalCount?: number;
+  unreadCount?: number;
+  highPriorityCount?: number;
+  onOpenCreate?: () => void;
 }
 
-type QuickSend = {
-    title: string;
-    icon: string;
-}
+export default function NotifCard({
+  totalCount = 0,
+  unreadCount = 0,
+  highPriorityCount = 0,
+  onOpenCreate,
+}: NotifCardProps) {
+  const stats = [
+    {
+      title: "Total Sent",
+      number: totalCount,
+      icon: BellRing,
+      color: "text-primary",
+      bg: "bg-primary/10",
+      pillBg: "bg-slate-100 text-slate-800",
+    },
+    {
+      title: "Unread",
+      number: unreadCount,
+      icon: CheckCheck,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50",
+      pillBg: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      title: "High Priority",
+      number: highPriorityCount,
+      icon: AlertTriangle,
+      color: "text-rose-600",
+      bg: "bg-rose-50",
+      pillBg: "bg-rose-50 text-rose-700",
+    },
+  ];
 
-const statsData: Stats[] = [
-    { title: "Total Notifications", number: "128", numberColor: "text-[#163f5f]" },
-    { title: "unread notifications", number: "128", numberColor: "text-[#059669]" },
-    { title: "alerts", number: "128", numberColor: "text-[#DC2626]" },
-    { title: "messages", number: "128", numberColor: "text-[#5A9BC4]" }
+  const quickTemplates = [
+    { title: "Course Update Alert", desc: "Notify students of new lectures", icon: Sparkles, color: "text-amber-500 bg-amber-50" },
+    { title: "System Maintenance", desc: "Scheduled platform downtime", icon: AlertTriangle, color: "text-rose-500 bg-rose-50" },
+    { title: "Welcome New Users", desc: "Onboarding broadcast", icon: MessageSquare, color: "text-primary bg-primary/10" },
+  ];
 
-
-]
-const quickSendData: QuickSend[] = [
-    { title: "Welcome New Students", icon: "message" },
-    { title: "Course Update Alert", icon: "message" },
-    { title: "Weekly Digest", icon: "message" },
-    { title: "Maintenance Notice", icon: "message" },
-
-
-]
-function NotifCard() {
-
-    return (
-        <div className="flex flex-col gap-4 w-full">
-            <div className="bg-white shadow-sm p-4 rounded-xl w-full">
-                <div className="flex flex-col gap-2 mb-4">
-                    <h3 className="font-bold text-[#163f5f] text-lg">Notification Stats</h3>
-                </div>
-                <div className="flex flex-col gap-3">
-                    {statsData.map((stat, index) => (
-                        <div key={index} className="flex items-center gap-2 justify-between">
-                            <h2 className="text-sm font-medium text-[#1a1a2e] capitalize">{stat.title}</h2>
-                            <p className={`text-sm font-bold ${stat.numberColor} bg-[#f4f7fa] px-3 py-1 rounded-full`}>{stat.number}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <div className="bg-white shadow-sm p-4 rounded-xl w-full">
-                <div className="flex flex-col gap-2 mb-4">
-                    <h3 className="font-bold text-[#163f5f] text-lg">Quick Actions</h3>
-                </div>
-                <div className="flex flex-col gap-3">
-                    {quickSendData.map((quickSend, index) => (
-                        <div key={index} className="flex items-center gap-3 cursor-pointer hover:bg-[#f4f7fa] p-2 rounded-lg transition-colors">
-                            <div className="bg-[#1aa06d]/10 p-2 flex items-center justify-center rounded-full">
-                                <Send className="w-5 h-5 text-[#1aa06d]" />
-                            </div>
-                            <h2 className="text-sm font-medium text-[#1a1a2e]">{quickSend.title}</h2>
-                        </div>
-                    ))}
-                </div>
-            </div>
+  return (
+    <div className="flex flex-col gap-5 w-full">
+      {/* 1. Statistics Card */}
+      <div className="bg-white shadow-sm border border-slate-100/80 p-5 rounded-2xl w-full">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-primary" />
+            <h3 className="font-bold text-slate-900 text-sm tracking-tight">Notification Overview</h3>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-md">Live</span>
         </div>
-    )
+
+        <div className="flex flex-col gap-2.5">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={index}
+                className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50/80 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-xl ${stat.bg} ${stat.color}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h4 className="text-xs font-semibold text-slate-700">{stat.title}</h4>
+                </div>
+                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${stat.pillBg}`}>
+                  {stat.number}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2. Quick Actions Card */}
+      <div className="bg-white shadow-sm border border-slate-100/80 p-5 rounded-2xl w-full">
+        <div className="flex items-center justify-between mb-3.5">
+          <h3 className="font-bold text-slate-900 text-sm tracking-tight">Quick Broadcasts</h3>
+          <span className="text-[11px] text-slate-400 font-medium">Templates</span>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          {quickTemplates.map((template, index) => {
+            const Icon = template.icon;
+            return (
+              <div
+                key={index}
+                onClick={onOpenCreate}
+                className="group flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200/60 transition-all cursor-pointer"
+              >
+                <div className={`p-2 rounded-xl shrink-0 mt-0.5 transition-transform group-hover:scale-110 ${template.color}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xs font-bold text-slate-800 group-hover:text-primary transition-colors truncate">
+                    {template.title}
+                  </h4>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">{template.desc}</p>
+                </div>
+                <Send className="w-3.5 h-3.5 text-slate-300 group-hover:text-primary transition-colors shrink-0 mt-1 opacity-0 group-hover:opacity-100" />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }
-export default NotifCard

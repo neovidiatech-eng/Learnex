@@ -12,14 +12,13 @@ const Teachers = lazy(() => import('../features/admin/pages/Teachers'))
 const Courses = lazy(() => import('../features/admin/pages/Courses'))
 const CourseDetails = lazy(() => import('../features/admin/pages/CourseDetails/CourseDetails'))
 const Categories = lazy(() => import('../features/admin/pages/Categories/Categories'))
-const AddCourseModal = lazy(() => import('../components/models/Course/AddCourseModal'))
-const Login = lazy(() => import('../pages/Auth/Login'))
+import Login from '../pages/Auth/Login'
+import AddCourseModal from '../components/models/Course/AddCourseModal'
 const Register = lazy(() => import('../pages/Auth/Register'))
 const ForgotPassword = lazy(() => import('../pages/Auth/ForgotPassword'))
 const ResetPassword = lazy(() => import('../pages/Auth/ResetPassword'))
 const VerifyOTP = lazy(() => import('../pages/Auth/VerifyOTP'))
 const Sessions = lazy(() => import('../features/admin/pages/Sessions'))
-const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
 const Reviews = lazy(() => import('../features/admin/pages/Reviews'))
 const Users = lazy(() => import('../features/admin/pages/Users'))
 const Requests = lazy(() => import('../features/admin/pages/Requests/Requests'))
@@ -35,8 +34,7 @@ const ActivityLogs = lazy(() => import('../features/admin/pages/ActivityLogs'))
 const SupportChat = lazy(() => import('../features/admin/pages/SupportChat'))
 const Calender = lazy(() => import('../features/admin/pages/Calender'))
 const Settings = lazy(() => import('../features/admin/pages/Settings'))
-const Certificates = lazy(() => import('../features/admin/pages/Certificates/Certificates'))
-
+const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
   <div className="flex flex-col gap-2">
@@ -72,7 +70,7 @@ export default function AppRoutes() {
           <Route path="/sessions"     element={<Sessions />} />
           <Route path="/enrollments"  element={<Page title="Enrollments" />} />
           <Route path="/calender"     element={<Calender />} />
-          <Route path="/certificates" element={<Certificates/>} />
+          <Route path="/certificates" element={<Page title="Certificates" />} />
           <Route path='/courses/addcourse' element={<AddCourseModal/>} />
           <Route path='/courses/edit/:id' element={<AddCourseModal/>} />
           
