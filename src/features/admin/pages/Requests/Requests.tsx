@@ -1,15 +1,35 @@
 import { Download, FileDownIcon } from "lucide-react";
 import RequestsTabs from "../../components/RequestsTabs";
 import { useExcel } from "../../../../hooks/useExcel";
-
-const allRequestsSummary = [
-  { type: "Student Requests", total: 15, pending: 5, approved: 10 },
-  { type: "Teacher Requests", total: 8, pending: 2, approved: 6 },
-  { type: "Withdrawal Requests", total: 12, pending: 4, approved: 8 }
-];
+import { useStatsRequests } from "../../hooks/useRequests";
+import { useMemo } from "react";
 
 export default function Requests() {
   const { exportToExcel } = useExcel();
+  const { data: studentStats } = useStatsRequests("STUDENT");
+  const { data: teacherStats } = useStatsRequests("TEACHER");
+  const { data: withdrawStats } = useStatsRequests("WITHDRAWAL");
+
+  const allRequestsSummary = useMemo(() => [
+    {
+      type: "Student Requests",
+      total: studentStats?.data?.total ?? studentStats?.data?.totalRequests ?? 0,
+      pending: studentStats?.data?.pending ?? studentStats?.data?.pendingRequests ?? 0,
+      approved: studentStats?.data?.approved ?? studentStats?.data?.approvedRequests ?? 0,
+    },
+    {
+      type: "Teacher Requests",
+      total: teacherStats?.data?.total ?? teacherStats?.data?.totalRequests ?? 0,
+      pending: teacherStats?.data?.pending ?? teacherStats?.data?.pendingRequests ?? 0,
+      approved: teacherStats?.data?.approved ?? teacherStats?.data?.approvedRequests ?? 0,
+    },
+    {
+      type: "Withdrawal Requests",
+      total: withdrawStats?.data?.total ?? withdrawStats?.data?.totalRequests ?? 0,
+      pending: withdrawStats?.data?.pending ?? withdrawStats?.data?.pendingRequests ?? 0,
+      approved: withdrawStats?.data?.approved ?? withdrawStats?.data?.approvedRequests ?? 0,
+    }
+  ], [studentStats, teacherStats, withdrawStats]);
 
   return (
     <>
