@@ -1,11 +1,11 @@
 import { X, Calendar } from 'lucide-react';
 import { ViewSessionDetails } from './components/ViewSessionDetails';
-import { ViewSessionRecurring } from './components/ViewSessionRecurring';
+import type {Session} from '../../../types/sessions'
 
 interface ViewSessionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  sessionData?: any; // To receive the actual session data
+  sessionData?: Session;
 }
 
 export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewSessionModalProps) {
@@ -13,11 +13,11 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-100 flex items-center justify-center p-4">
-      <div 
-        className="bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+      <div
+        className=" bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
-        
+
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 p-5">
           <div className="flex items-center gap-3">
@@ -26,12 +26,12 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
             </div>
             <div>
               <h2 className="text-[16px] font-bold text-slate-900">Session Details</h2>
-              <p className="text-[13px] font-medium text-slate-500">{sessionData?.title || 'FlutterFlow'}</p>
+              <p className="text-[13px] font-medium text-slate-500">{sessionData?.title}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[11px] font-bold rounded-lg tracking-wider uppercase">
-              {sessionData?.status || 'SCHEDULED'}
+              {sessionData?.status}
             </span>
             <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
               <X className="w-5 h-5" />
@@ -40,10 +40,8 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 overflow-hidden min-h-0">
-          
+        <div>
           <ViewSessionDetails sessionData={sessionData} />
-          <ViewSessionRecurring />
         </div>
 
         {/* Footer */}

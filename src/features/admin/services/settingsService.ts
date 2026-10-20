@@ -11,7 +11,7 @@ export const getSettings = async (
     page: number = 1,
     limit: number = 10,
     search: string = "",
-    locale: string = "en"
+    locale: string = "ar"
 ): Promise<SettingsResponse> => {
     const response = await api.get<SettingsResponse>(
         `/api/v1/admin/settings/pages?page=${page}&limit=${limit}&search=${search}&locale=${locale}`

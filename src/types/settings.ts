@@ -20,7 +20,6 @@ export interface Settings {
     slug: string;
     type: Type;
     updatedAt: string;
-    translation?: SettingsTranslation;
     translations?: SettingsTranslation[];
 }
 

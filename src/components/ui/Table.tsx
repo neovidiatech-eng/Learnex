@@ -10,7 +10,7 @@ import { useState } from 'react'
 
 interface TableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
-  data: TData[]
+  data?: TData[]
   pagination?: boolean
   pageSize?: number
   className?: string
@@ -25,7 +25,7 @@ interface TableProps<TData, TValue> {
 
 export function Table<TData, TValue>({
   columns,
-  data,
+  data = [],
   pagination = true,
   pageSize = 10,
   className = '',
