@@ -6,7 +6,7 @@ export const useSettings = (
     page: number = 1,
     limit: number = 10,
     search: string = "",
-    locale: string = "en"
+    locale: string = "ar"
 ) => {
     return useQuery({
         queryKey: ['settings', page, limit, search, locale],
