@@ -3,11 +3,12 @@ import StudentRequests from "../pages/Requests/components/StudentRequests";
 import TeacherRequests from "../pages/Requests/components/TeacherRequests";
 import WithdrawRequests from "../pages/Requests/components/WithdrawRequests";
 
-const Tabs = ["Student Requests", "Teacher Requests", "Withdrawal Requests"]
+const Tabs = ["Student", "Teacher", "Withdrawal"]
 
 
 export default function RequestsTabs() {
-    const [activeTab, setActiveTab] = useState("Student Requests");
+    const [activeTab, setActiveTab] = useState("Student");
+  
   return (
     <div className="mt-6">
         <div className="flex border-b border-gray-200 cursor-pointer">
@@ -21,9 +22,9 @@ export default function RequestsTabs() {
                 </button>
             ))}
         </div>
-        {activeTab === "Student Requests" && <StudentRequests />}
-        {activeTab === "Teacher Requests" && <TeacherRequests />}
-        {activeTab === "Withdrawal Requests" && <WithdrawRequests />}
+        {activeTab === "Student" && <StudentRequests />}
+        {activeTab === "Teacher" && <TeacherRequests />}
+        {activeTab === "Withdrawal" && <WithdrawRequests />}
     </div>  
   )
 }

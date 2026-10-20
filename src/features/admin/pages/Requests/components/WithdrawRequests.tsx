@@ -1,150 +1,230 @@
-import { Check, CheckCircle, ChevronDown, CreditCard, DollarSign, EyeIcon, Search, X, XCircle } from "lucide-react"
+import { Check, CheckCircle, ChevronDown, CreditCard, DollarSign, EyeIcon, Search, X, XCircle, Loader2 } from "lucide-react";
 import { Table } from "../../../../../components/ui/Table";
-import type { RequestCardProps } from "../../../components/RequestCard"
+import type { RequestCardProps } from "../../../components/RequestCard";
 import { createColumnHelper } from "@tanstack/react-table";
 import RequestCard from "../../../components/RequestCard";
-import { useState } from "react";
-import ViewModal from "../../../../../components/models/Requests/ViewModal";
-
-const withdrawalRequests: RequestCardProps[] = [
-    {
-        title: "Pending Amount",
-        number: "$4,060",
-        icon: CreditCard,
-        upOrDown: true,
-        numberOfUpDown: "Awaiting approval",
-    },
-    {
-        title: "Approved This Month",
-        number: "14",
-        icon: CheckCircle,
-        ishiddenArrow: true
-    },
-    {
-        title: "Rejected",
-        number: "3",
-        icon: XCircle,
-        ishiddenArrow: true
-    },
-    {
-        title: "Total Processed",
-        number: "$0",
-        icon: DollarSign,
-        ishiddenArrow: true
-    }
-]
-
-type WithdrawalRequest = {
-    id: string;
-    teacher: string;
-    amount: string;
-    method: string;
-    account: string;
-    date: string;
-    description: string;
-    status: 'Pending' | 'Approved' | 'Rejected';
-}
-
-const mockData: WithdrawalRequest[] = [
-    { id: "REQ-0001", teacher: "Dr. Emily Carter", amount: "$1,850", method: "Bank Transfer", account: "xxxx-xxxx-1234", date: "Apr 10, 2024", status: "Pending", description: "-" },
-    { id: "REQ-0002", teacher: "Prof. Marcus Lee", amount: "$920", method: "PayPal", account: "marcus@paypal.com", date: "Apr 9, 2024", status: "Approved", description: "-" },
-    { id: "REQ-0003", teacher: "Dr. Sophia Patel", amount: "$2,340", method: "Bank Transfer", account: "xxxx-xxxx-5678", date: "Apr 8, 2024", status: "Approved", description: "-" },
-    { id: "REQ-0004", teacher: "Prof. James Turner", amount: "$560", method: "Stripe", account: "acct_1Hxyz", date: "Apr 7, 2024", status: "Rejected", description: "-" },
-    { id: "REQ-0005", teacher: "Dr. Amelia Scott", amount: "$3,200", method: "Bank Transfer", account: "xxxx-xxxx-9012", date: "Apr 6, 2024", status: "Approved", description: "-" },
-    { id: "REQ-0006", teacher: "Prof. David Kim", amount: "$780", method: "PayPal", account: "david@paypal.com", date: "Apr 5, 2024", status: "Pending", description: "-" },
-    { id: "REQ-0007", teacher: "Prof. David Kim", amount: "$780", method: "PayPal", account: "david@paypal.com", date: "Apr 5, 2024", status: "Pending", description: "-" },
-]
+import { useEffect, useMemo, useState } from "react";
+import ViewModal, { type RequestData } from "../../../../../components/models/Requests/ViewModal";
+import ApproveModal from "../../../../../components/models/Requests/ApproveModal";
+import RejectModal from "../../../../../components/models/Requests/RejectModal";
+import { useRequests, useStatsRequests, useApproveRequest, useRejectRequest } from "../../../hooks/useRequests";
+import type { RequestItem } from "../../../../../types/requests";
 
 const getInitials = (name: string) => {
-    return name.split(' ').filter(n => !n.includes('.')).map(n => n[0]).join('').toUpperCase().slice(0, 2)
-}
+    return name.split(' ').filter(n => !n.includes('.')).map(n => n[0]).join('').toUpperCase().slice(0, 2);
+};
 
-const getStatusColor = (status: string) => {
-    switch (status) {
-        case 'Approved': return 'bg-[#f4f7fa] text-[#1aa06d] border border-[#1aa06d]/20'
-        case 'Rejected': return 'bg-[#f4f7fa] text-[#e53935] border border-[#e53935]/20'
-        case 'Pending': return 'bg-[#fff8e6] text-[#f2a71b] border border-[#f2a71b]/20 shadow-[0_2px_10px_rgba(242,167,27,0.1)]'
-        default: return 'bg-gray-100 text-gray-800 border border-gray-200'
+const getStatusColor = (status?: string) => {
+    switch (status?.toUpperCase()) {
+        case 'APPROVED': return 'bg-[#f4f7fa] text-[#1aa06d] border border-[#1aa06d]/20';
+        case 'REJECTED': return 'bg-[#f4f7fa] text-[#e53935] border border-[#e53935]/20';
+        case 'PENDING': return 'bg-[#fff8e6] text-[#f2a71b] border border-[#f2a71b]/20 shadow-[0_2px_10px_rgba(242,167,27,0.1)]';
+        default: return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
-}
+};
 
-const columnHelper = createColumnHelper<WithdrawalRequest>();
-
+const columnHelper = createColumnHelper<RequestItem>();
 
 export default function WithdrawRequests() {
+    const [page, setPage] = useState<number>(1);
+    const [limit] = useState<number>(10);
+    const [search, setSearch] = useState<string>("");
+    const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+    const [statusFilter, setStatusFilter] = useState<string>("");
 
-    const [isViewOpen, setIsViewOpen] = useState(false)
-    const [selectedData, setSelectedData] = useState<WithdrawalRequest | null>(null)
+    const [isViewOpen, setIsViewOpen] = useState(false);
+    const [selectedRequest, setSelectedRequest] = useState<RequestData | null>(null);
+    const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+
+    const [isApproveOpen, setIsApproveOpen] = useState(false);
+    const [isRejectOpen, setIsRejectOpen] = useState(false);
+    const [targetRequest, setTargetRequest] = useState<{ id: string; code: string; requesterName: string } | null>(null);
+
+    const { mutate: approve, isPending: isApproving } = useApproveRequest();
+    const { mutate: reject, isPending: isRejecting } = useRejectRequest();
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(search);
+            setPage(1);
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [search]);
+
+    const { data: responseData, isLoading } = useRequests({
+        tab: "WITHDRAWAL",
+        page,
+        limit,
+        search: debouncedSearch || undefined,
+        status: statusFilter ? (statusFilter.toUpperCase() as any) : undefined,
+    });
+
+    const { data: statsResponse } = useStatsRequests("WITHDRAWAL");
+    const stats = statsResponse?.data;
+
+    const requests = useMemo(() => responseData?.data?.requests ?? [], [responseData]);
+    const pagination = responseData?.data?.pagination;
+
+    const pendingRequests = requests.filter(r => r.status?.toUpperCase() === 'PENDING');
+    const approvedRequests = requests.filter(r => r.status?.toUpperCase() === 'APPROVED');
+    const rejectedRequests = requests.filter(r => r.status?.toUpperCase() === 'REJECTED');
+
+    const pendingCount = stats?.pending ?? stats?.pendingRequests ?? stats?.pendingReviews ?? pendingRequests.length;
+    const approvedCount = stats?.approved ?? stats?.approvedRequests ?? approvedRequests.length;
+    const rejectedCount = stats?.rejected ?? stats?.rejectedRequests ?? rejectedRequests.length;
+    const totalCount = stats?.total ?? stats?.totalRequests ?? pagination?.totalItems ?? requests.length;
+
+    const withdrawalCards: RequestCardProps[] = [
+        {
+            title: "Pending Reviews",
+            number: pendingCount.toString(),
+            icon: CreditCard,
+            upOrDown: true,
+            numberOfUpDown: "Awaiting approval",
+        },
+        {
+            title: "Approved Requests",
+            number: approvedCount.toString(),
+            icon: CheckCircle,
+            ishiddenArrow: true
+        },
+        {
+            title: "Rejected",
+            number: rejectedCount.toString(),
+            icon: XCircle,
+            ishiddenArrow: true
+        },
+        {
+            title: "Total Requests",
+            number: totalCount.toString(),
+            icon: DollarSign,
+            ishiddenArrow: true
+        }
+    ];
 
     const columns: any[] = [
-        columnHelper.accessor('id', {
-            header: 'Request ID',
+        columnHelper.accessor((row) => row.code || row.id, {
+            id: 'code',
+            header: 'REQUEST ID',
             cell: (info) => (
-                <div className="flex items-center gap-3">
-                    <span className="text-[13px] font-medium text-[#1a1a2e]">{info.getValue()}</span>
-                </div>
+                <span className="text-primary font-medium text-[13px]">{info.getValue()}</span>
             )
         }),
-
-        columnHelper.accessor('teacher', {
+        columnHelper.accessor((row) => row.requester?.fullName || row.requester?.email || '-', {
+            id: 'teacher',
             header: 'TEACHER',
             cell: (info) => (
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#163f5f] text-white flex items-center justify-center text-xs font-semibold ">
-                        {getInitials(info.getValue())}
+                    <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold">
+                        {getInitials(info.getValue() as string)}
                     </div>
-                    <span className="text-[13px] font-medium text-[#1a1a2e]">{info.getValue()}</span>
+                    <span className="text-xs font-medium text-[#1a1a2e]">{info.getValue() as string}</span>
                 </div>
             )
         }),
-        columnHelper.accessor('amount', {
+        columnHelper.accessor((row) => (row.details as any)?.amount ? `$${(row.details as any).amount}` : '-', {
+            id: 'amount',
             header: 'AMOUNT',
             cell: (info) => (
-                <span className="text-[#1a1a2e] font-semibold text-[13px]">{info.getValue()}</span>
+                <span className="font-semibold text-xs text-[#1a1a2e]">{info.getValue()}</span>
             )
         }),
-        columnHelper.accessor('method', {
+        columnHelper.accessor((row) => (row.details as any)?.method || 'Bank Transfer', {
+            id: 'method',
             header: 'METHOD',
             cell: (info) => (
-                <span className="text-[#4a6680] text-[13px]" >{info.getValue()}</span>
+                <span className="text-xs text-[#4a6680]">{info.getValue()}</span>
             )
         }),
-        columnHelper.accessor('account', {
-            header: 'WALLET / ACCOUNT',
+        columnHelper.accessor((row) => (row.details as any)?.account || '-', {
+            id: 'account',
+            header: 'ACCOUNT',
             cell: (info) => (
-                <span className="text-[#4a6680] text-[13px]" >{info.getValue()}</span>
+                <span className="text-xs text-[#4a6680] font-mono">{info.getValue()}</span>
             )
         }),
-        columnHelper.accessor('date', {
-            header: "REQUEST DATE",
+        columnHelper.accessor('createdAt', {
+            header: 'DATE',
             cell: (info) => (
-                <span className="text-[#4a6680] text-[13px]">{info.getValue()}</span>
+                <span className="text-xs text-[#4a6680]">
+                    {info.getValue() ? new Date(info.getValue()).toLocaleDateString() : '-'}
+                </span>
             )
         }),
         columnHelper.accessor('status', {
-            header: "STATUS",
+            header: 'STATUS',
             cell: (info) => (
-                <span className={`px-3 py-1.5 rounded-full text-[11px] font-medium ${getStatusColor(info.getValue())}`} >{info.getValue()}</span>
+                <span className={`px-2 py-1 rounded-md text-xs font-medium ${getStatusColor(info.getValue())}`}>
+                    {info.getValue()}
+                </span>
             )
         }),
         columnHelper.display({
             id: 'actions',
             header: 'ACTIONS',
-            cell: (info) => (
+            cell: ({ row }) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
-                    <button className="hover:text-[#163f5f] transition-colors hover:cursor-pointer" aria-label="View"
+                    <button
+                        className="hover:text-primary transition-colors hover:cursor-pointer"
+                        aria-label="View"
+                        title="View Details"
                         onClick={() => {
-
+                            setSelectedRequestId(row.original.id);
+                            setSelectedRequest({
+                                id: row.original.code || row.original.id,
+                                teacher: row.original.requester?.fullName,
+                                amount: (row.original.details as any)?.amount ? `$${(row.original.details as any).amount}` : undefined,
+                                method: (row.original.details as any)?.method,
+                                account: (row.original.details as any)?.account,
+                                status: row.original.status,
+                                date: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : '-',
+                                description: (row.original.details as any)?.description || ''
+                            });
                             setIsViewOpen(true);
-                            setSelectedData(info.row.original)
                         }}
                     >
                         <EyeIcon className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#1aa06d] transition-colors hover:cursor-pointer" aria-label="Approve">
+                    <button
+                        disabled={row.original.status?.toUpperCase() !== 'PENDING'}
+                        className={`transition-colors ${
+                            row.original.status?.toUpperCase() === 'PENDING'
+                                ? 'text-[#1aa06d] hover:text-[#147a53] hover:cursor-pointer'
+                                : 'text-gray-300 cursor-not-allowed opacity-40'
+                        }`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Approve Request" : `Cannot approve (${row.original.status})`}
+                        aria-label="Approve"
+                        onClick={() => {
+                            if (row.original.status?.toUpperCase() !== 'PENDING') return;
+                            setTargetRequest({
+                                id: row.original.id,
+                                code: row.original.code || row.original.id,
+                                requesterName: row.original.requester?.fullName || ''
+                            });
+                            setIsApproveOpen(true);
+                        }}
+                    >
                         <Check className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#e53935] transition-colors hover:cursor-pointer" aria-label="Reject">
+                    <button
+                        disabled={row.original.status?.toUpperCase() !== 'PENDING'}
+                        className={`transition-colors ${
+                            row.original.status?.toUpperCase() === 'PENDING'
+                                ? 'text-[#e53935] hover:text-[#b71c1c] hover:cursor-pointer'
+                                : 'text-gray-300 cursor-not-allowed opacity-40'
+                        }`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Reject Request" : `Cannot reject (${row.original.status})`}
+                        aria-label="Reject"
+                        onClick={() => {
+                            if (row.original.status?.toUpperCase() !== 'PENDING') return;
+                            setTargetRequest({
+                                id: row.original.id,
+                                code: row.original.code || row.original.id,
+                                requesterName: row.original.requester?.fullName || ''
+                            });
+                            setIsRejectOpen(true);
+                        }}
+                    >
                         <X className='w-4 h-4' />
                     </button>
                 </div>
@@ -155,41 +235,40 @@ export default function WithdrawRequests() {
     return (
         <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-5 w-full">
-                {withdrawalRequests.map((request, index) => (
+                {withdrawalCards.map((request, index) => (
                     <RequestCard key={index} {...request} />
                 ))}
             </div>
 
             {/* Table Container */}
-            <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)]  mt-4">
-
+            <div className="flex flex-col bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] mt-4">
                 {/* Toolbar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-[#163f5f]/10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2 ' />
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2' />
                         <input
                             type="text"
-                            placeholder="Search withdrawals..."
-                            className="w-full h-10 bg-[#f8fafc] border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-[#163f5f]/30 focus:bg-white transition-colors"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search requests..."
+                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
 
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                         <div className="relative w-full sm:w-36">
-                            <select className="w-full h-10 appearance-none bg-white border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-[#163f5f]/30 transition-colors hover:cursor-pointer">
-                                <option>All Status</option>
-                                <option>Pending</option>
-                                <option>Approved</option>
-                                <option>Rejected</option>
-                            </select>
-                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
-                        <div className="relative w-full sm:w-36">
-                            <select className="w-full h-10 appearance-none bg-white border border-[#163f5f]/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-[#163f5f]/30 transition-colors hover:cursor-pointer">
-                                <option>All Methods</option>
-                                <option>Bank Transfer</option>
-                                <option>PayPal</option>
-                                <option>Stripe</option>
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => {
+                                    setStatusFilter(e.target.value);
+                                    setPage(1);
+                                }}
+                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
+                            >
+                                <option value="">All Status</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="APPROVED">Approved</option>
+                                <option value="REJECTED">Rejected</option>
                             </select>
                             <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
@@ -197,10 +276,97 @@ export default function WithdrawRequests() {
                 </div>
 
                 {/* Table */}
-                <Table data={mockData} columns={columns} pagination={true} pageSize={6} />
+                {isLoading ? (
+                    <div className="flex items-center justify-center p-12 text-primary">
+                        <Loader2 className="w-6 h-6 animate-spin mr-2" />
+                        <span className="text-sm font-medium">Loading requests...</span>
+                    </div>
+                ) : (
+                    <Table
+                        data={requests}
+                        columns={columns}
+                        pagination={true}
+                        manualPagination={true}
+                        currentPage={page}
+                        pageCount={pagination?.totalPages || 1}
+                        totalItems={pagination?.totalItems ?? requests.length}
+                        onPageChange={(newPage) => setPage(newPage)}
+                        pageSize={limit}
+                    />
+                )}
+
                 {/* View Modal */}
-                <ViewModal isOpen={isViewOpen} onClose={() => setIsViewOpen(false)} requestedData={selectedData} />
+                <ViewModal
+                    isOpen={isViewOpen}
+                    requestId={selectedRequestId}
+                    requestedData={selectedRequest}
+                    onClose={() => {
+                        setIsViewOpen(false);
+                        setSelectedRequestId(null);
+                        setSelectedRequest(null);
+                    }}
+                    onApprove={(id) => {
+                        setTargetRequest({
+                            id,
+                            code: selectedRequest?.id || id,
+                            requesterName: selectedRequest?.teacher || ''
+                        });
+                        setIsApproveOpen(true);
+                    }}
+                    onReject={(id) => {
+                        setTargetRequest({
+                            id,
+                            code: selectedRequest?.id || id,
+                            requesterName: selectedRequest?.teacher || ''
+                        });
+                        setIsRejectOpen(true);
+                    }}
+                />
+
+                {/* Approve Modal */}
+                <ApproveModal
+                    isOpen={isApproveOpen}
+                    requestCode={targetRequest?.code}
+                    requesterName={targetRequest?.requesterName}
+                    isLoading={isApproving}
+                    onClose={() => {
+                        setIsApproveOpen(false);
+                        setTargetRequest(null);
+                    }}
+                    onConfirm={() => {
+                        if (!targetRequest) return;
+                        approve(targetRequest.id, {
+                            onSuccess: () => {
+                                setIsApproveOpen(false);
+                                setTargetRequest(null);
+                                if (isViewOpen) setIsViewOpen(false);
+                            }
+                        });
+                    }}
+                />
+
+                {/* Reject Modal */}
+                <RejectModal
+                    isOpen={isRejectOpen}
+                    requestCode={targetRequest?.code}
+                    requesterName={targetRequest?.requesterName}
+                    isLoading={isRejecting}
+                    onClose={() => {
+                        setIsRejectOpen(false);
+                        setTargetRequest(null);
+                    }}
+                    onConfirm={(reason) => {
+                        if (!targetRequest) return;
+                        reject({ requestId: targetRequest.id, rejectionReason: reason }, {
+                            onSuccess: () => {
+                                setIsRejectOpen(false);
+                                setTargetRequest(null);
+                                if (isViewOpen) setIsViewOpen(false);
+                            }
+                        });
+                    }}
+                />
             </div>
         </div>
-    )
+    );
 }
