@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { getRequests, getStatsRequests } from "../services/requestsServices";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { approveRequest, getRequestById, getRequests, getStatsRequests, rejectRequest } from "../services/requestsServices";
 import type {
     RequestFilterParams,
     RequestPriority,
@@ -7,6 +7,7 @@ import type {
     RequestTab,
     RequestType
 } from "../../../types/requests";
+import { message } from "antd";
 
 export const useRequests = (
     paramsOrPage: RequestFilterParams | string | number = "1",
@@ -41,5 +42,45 @@ export const useStatsRequests = (tab: RequestTab | string) => {
     return useQuery({
         queryKey: ["requests-stats", tab],
         queryFn: () => getStatsRequests(tab),
+    });
+};
+
+export const useRequestById = (requestId?: string | null, enabled: boolean = true) => {
+    return useQuery({
+        queryKey: ["requests", requestId],
+        queryFn: () => getRequestById(requestId!),
+        enabled: Boolean(requestId) && enabled,
+    });
+};
+
+export const useApproveRequest = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (requestId: string) => approveRequest(requestId),
+        onSuccess: (_data, requestId) => {
+            message.success("Request approved successfully");
+            queryClient.invalidateQueries({ queryKey: ["requests"] });
+            queryClient.invalidateQueries({ queryKey: ["requests-stats"] });
+            queryClient.invalidateQueries({ queryKey: ["requests", requestId] });
+        },
+        onError: (error: any) => {
+            message.error(error?.response?.data?.message || "Failed to approve request");
+        }
+    });
+};
+
+export const useRejectRequest = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({requestId, rejectionReason}: {requestId: string, rejectionReason: string}) => rejectRequest(requestId, rejectionReason),
+        onSuccess: (_data, { requestId }) => {
+            message.success("Request rejected successfully");
+            queryClient.invalidateQueries({ queryKey: ["requests"] });
+            queryClient.invalidateQueries({ queryKey: ["requests-stats"] });
+            queryClient.invalidateQueries({ queryKey: ["requests", requestId] });
+        },
+        onError: (error: any) => {
+            message.error(error?.response?.data?.message || "Failed to reject request");
+        }
     });
 };

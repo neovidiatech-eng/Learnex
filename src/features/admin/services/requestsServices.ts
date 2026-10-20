@@ -43,3 +43,17 @@ export const getStatsRequests = async (tab: RequestTab | string): Promise<Reques
     });
     return response.data;
 };
+
+export const getRequestById = async (requestId: string) => {
+    const response = await api.get(`/api/v1/admin/requests/${requestId}`);
+    return response.data;
+};
+export const approveRequest = async (requestId: string) => {
+    const response = await api.patch(`/api/v1/admin/requests/${requestId}/approve`);
+    return response.data;
+};
+export const rejectRequest = async (requestId: string, rejectionReason: string) => {
+    const response = await api.patch(`/api/v1/admin/requests/${requestId}/reject`, { rejectionReason });
+    return response.data;
+};
+    

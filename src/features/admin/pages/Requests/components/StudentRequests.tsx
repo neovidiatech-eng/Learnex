@@ -5,7 +5,9 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { Table } from "../../../../../components/ui/Table";
 import { useEffect, useMemo, useState } from "react";
 import ViewModal, { type RequestData } from "../../../../../components/models/Requests/ViewModal";
-import { useRequests, useStatsRequests } from "../../../hooks/useRequests";
+import ApproveModal from "../../../../../components/models/Requests/ApproveModal";
+import RejectModal from "../../../../../components/models/Requests/RejectModal";
+import { useRequests, useStatsRequests, useApproveRequest, useRejectRequest } from "../../../hooks/useRequests";
 import type { RequestItem, RequestPriority } from "../../../../../types/requests";
 
 const getInitials = (name: string) => {
@@ -43,6 +45,14 @@ export default function StudentRequests() {
 
     const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState<RequestData | null>(null);
+    const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+
+    const [isApproveOpen, setIsApproveOpen] = useState(false);
+    const [isRejectOpen, setIsRejectOpen] = useState(false);
+    const [targetRequest, setTargetRequest] = useState<{ id: string; code: string; requesterName: string } | null>(null);
+
+    const { mutate: approve, isPending: isApproving } = useApproveRequest();
+    const { mutate: reject, isPending: isRejecting } = useRejectRequest();
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -174,7 +184,9 @@ export default function StudentRequests() {
                     <button
                         className="hover:text-primary transition-colors hover:cursor-pointer"
                         aria-label="View"
+                        title="View Details"
                         onClick={() => {
+                            setSelectedRequestId(row.original.id);
                             setSelectedRequest({
                                 id: row.original.code || row.original.id,
                                 student: row.original.requester?.fullName,
@@ -189,10 +201,46 @@ export default function StudentRequests() {
                     >
                         <EyeIcon className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#1aa06d] transition-colors hover:cursor-pointer" aria-label="Approve">
+                    <button
+                        disabled={row.original.status?.toUpperCase() !== 'PENDING'}
+                        className={`transition-colors ${
+                            row.original.status?.toUpperCase() === 'PENDING'
+                                ? 'text-[#1aa06d] hover:text-[#147a53] hover:cursor-pointer'
+                                : 'text-gray-300 cursor-not-allowed opacity-40'
+                        }`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Approve Request" : `Cannot approve (${row.original.status})`}
+                        aria-label="Approve"
+                        onClick={() => {
+                            if (row.original.status?.toUpperCase() !== 'PENDING') return;
+                            setTargetRequest({
+                                id: row.original.id,
+                                code: row.original.code || row.original.id,
+                                requesterName: row.original.requester?.fullName || ''
+                            });
+                            setIsApproveOpen(true);
+                        }}
+                    >
                         <Check className='w-4 h-4' />
                     </button>
-                    <button className="hover:text-[#e53935] transition-colors hover:cursor-pointer" aria-label="Reject">
+                    <button
+                        disabled={row.original.status?.toUpperCase() !== 'PENDING'}
+                        className={`transition-colors ${
+                            row.original.status?.toUpperCase() === 'PENDING'
+                                ? 'text-[#e53935] hover:text-[#b71c1c] hover:cursor-pointer'
+                                : 'text-gray-300 cursor-not-allowed opacity-40'
+                        }`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Reject Request" : `Cannot reject (${row.original.status})`}
+                        aria-label="Reject"
+                        onClick={() => {
+                            if (row.original.status?.toUpperCase() !== 'PENDING') return;
+                            setTargetRequest({
+                                id: row.original.id,
+                                code: row.original.code || row.original.id,
+                                requesterName: row.original.requester?.fullName || ''
+                            });
+                            setIsRejectOpen(true);
+                        }}
+                    >
                         <X className='w-4 h-4' />
                     </button>
                 </div>
@@ -282,7 +330,76 @@ export default function StudentRequests() {
                 )}
 
                 {/* View Modal */}
-                <ViewModal isOpen={isViewOpen} requestedData={selectedRequest} onClose={() => setIsViewOpen(false)} />
+                <ViewModal
+                    isOpen={isViewOpen}
+                    requestId={selectedRequestId}
+                    requestedData={selectedRequest}
+                    onClose={() => {
+                        setIsViewOpen(false);
+                        setSelectedRequestId(null);
+                        setSelectedRequest(null);
+                    }}
+                    onApprove={(id) => {
+                        setTargetRequest({
+                            id,
+                            code: selectedRequest?.id || id,
+                            requesterName: selectedRequest?.student || ''
+                        });
+                        setIsApproveOpen(true);
+                    }}
+                    onReject={(id) => {
+                        setTargetRequest({
+                            id,
+                            code: selectedRequest?.id || id,
+                            requesterName: selectedRequest?.student || ''
+                        });
+                        setIsRejectOpen(true);
+                    }}
+                />
+
+                {/* Approve Modal */}
+                <ApproveModal
+                    isOpen={isApproveOpen}
+                    requestCode={targetRequest?.code}
+                    requesterName={targetRequest?.requesterName}
+                    isLoading={isApproving}
+                    onClose={() => {
+                        setIsApproveOpen(false);
+                        setTargetRequest(null);
+                    }}
+                    onConfirm={() => {
+                        if (!targetRequest) return;
+                        approve(targetRequest.id, {
+                            onSuccess: () => {
+                                setIsApproveOpen(false);
+                                setTargetRequest(null);
+                                if (isViewOpen) setIsViewOpen(false);
+                            }
+                        });
+                    }}
+                />
+
+                {/* Reject Modal */}
+                <RejectModal
+                    isOpen={isRejectOpen}
+                    requestCode={targetRequest?.code}
+                    requesterName={targetRequest?.requesterName}
+                    isLoading={isRejecting}
+                    onClose={() => {
+                        setIsRejectOpen(false);
+                        setTargetRequest(null);
+                    }}
+                    onConfirm={(reason) => {
+                        if (!targetRequest) return;
+                        reject({ requestId: targetRequest.id, rejectionReason: reason }, {
+                            onSuccess: () => {
+                                setIsRejectOpen(false);
+                                setTargetRequest(null);
+                                if (isViewOpen) setIsViewOpen(false);
+                            }
+                        });
+                    }}
+                />
             </div>
         </div>
     );
