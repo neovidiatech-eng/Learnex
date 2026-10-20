@@ -236,12 +236,26 @@ const columns: any = [
             </div>
 
             <button 
-              onClick={() => exportTeachers()}
+              onClick={() => {
+                exportTeachers(undefined, {
+                  onSuccess: (data: any) => {
+                    const blob = data instanceof Blob ? data : new Blob([data]);
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.setAttribute("download", "TeachersList.xlsx");
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    window.URL.revokeObjectURL(url);
+                  },
+                });
+              }}
               disabled={isExporting}
               className="h-9.5 px-4 bg-white hover:bg-[#f4f7fa] border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Download className='w-4 h-4' />
-              Export
+              {isExporting ? "Exporting..." : "Export"}
             </button>
           </div>
         </div>
