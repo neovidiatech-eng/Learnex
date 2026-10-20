@@ -1,69 +1,54 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { EditIcon, EyeIcon, Trash } from "lucide-react";
+import { EyeIcon } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
 import { useState, useMemo } from "react";
-import AddButton from "../../../components/ui/AddButton";
 import { Search } from "lucide-react";
 
-import AddSessionodal from "../../../components/models/Session/AddSessionodal";
 import ViewSessionModal from "../../../components/models/Session/ViewSessionModal";
 import { useNavigate } from "react-router-dom";
-import DeleteModal from "../../../components/models/DeleteModal";
+import { useGetAllSessions } from "../../../features/admin/hooks/useSessions";
+import type { Session } from "../../../types/sessions";
+import type { Tabs } from '../services/sessionService'
+import dayjs from "dayjs";
 
-type Sessions = {
-    id: string;
-    title: string;
-    date: string;
-    time: string;
-    category: string;
-    status: 'Upcoming' | 'Completed' | 'Cancelled';
-}
-const mockData: Sessions[] = [
-    { id: "1", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Upcoming" },
-    { id: "2", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Completed" },
-    { id: "3", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Upcoming" },
-    { id: "4", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Cancelled" },
-    { id: "5", title: "Web development", date: "2023-01-01", time: "10:00 AM", category: "Development", status: "Completed" },
-]
+const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "-";
+    return dayjs(dateStr).format("DD MMM YYYY");
+};
 
-const tutorData: any[] = [
-    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '7', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '8', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '9', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '10', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '11', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '12', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '1', name: 'Sarah Johnson', email: 'sarah@gmail.com', subject: 'Mathematics', country: 'United States', courses: 3, students: 23, status: 'Active', rating: 4.5, joined: 'Jan 15, 2024', progress: 78, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '2', name: 'James Wilson', email: 'james@gmail.com', subject: 'Physics', country: 'Canada', courses: 5, students: 32, status: 'Active', rating: 4.8, joined: 'Feb 3, 2024', progress: 92, avaliable: true, phone: '+1 (555) 000-0000' },
-    { id: '3', name: 'Emma Rodriguez', email: 'emma@gmail.com', subject: 'Chemistry', country: 'Spain', courses: 1, students: 12, status: 'Inactive', rating: 4.2, joined: 'Dec 20, 2023', progress: 23, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '4', name: 'Liam Thompson', email: 'liam@gmail.com', subject: 'Biology', country: 'UK', courses: 4, students: 45, status: 'Active', rating: 4.9, joined: 'Mar 8, 2024', progress: 65, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '5', name: 'Olivia Martinez', email: 'olivia@gmail.com', subject: 'Computer Science', country: 'Mexico', courses: 2, students: 28, status: 'Active', rating: 4.7, joined: 'Jan 22, 2024', progress: 88, avaliable: false, phone: '+1 (555) 000-0000' },
-    { id: '6', name: 'Noah Davis', email: 'noah@gmail.com', subject: 'English', country: 'Australia', courses: 0, students: 5, status: 'Pending', rating: 0, joined: 'Apr 1, 2024', progress: 0, avaliable: true, phone: '+1 (555) 000-0000' }
-]
+const formatTime = (dateStr?: string) => {
+    if (!dateStr) return "-";
+    return dayjs(dateStr).format("hh:mm A");
+};
 
-
-const columnHelper = createColumnHelper<Sessions>();
+const columnHelper = createColumnHelper<Session>();
 
 const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
 
-
-
 function Sessions() {
-    const [data] = useState<Sessions[]>(mockData);
-    const [currentTab, setCurrentTab] = useState("Today");
-    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [currentTab, setCurrentTab] = useState<Tabs>("today");
+    const [searchTerm, setSearchTerm] = useState("");
+    const { data } = useGetAllSessions(1, 10, currentTab, searchTerm);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [selectedSession, setSelectedSession] = useState<Sessions | undefined>(undefined);
-    const navigate = useNavigate()
+    const [selectedSession, setSelectedSession] = useState<Session | undefined>(undefined);
+    const navigate = useNavigate();
+
+    const sessions: Session[] = useMemo(() => {
+        if (!data) return [];
+        if (Array.isArray(data.data)) return data.data;
+        if (data.data && typeof data.data === "object" && Array.isArray((data.data as any).sessions)) {
+            return (data.data as any).sessions;
+        }
+        if (Array.isArray((data as any).sessions)) return (data as any).sessions;
+        return [];
+    }, [data]);
+
+    const pagination = (data?.data && typeof data.data === "object" && !Array.isArray(data.data))
+        ? (data.data as any).pagination
+        : data?.pagination;
+    const totalCount = pagination?.totalItems ?? sessions.length;
 
     const columns: any[] = useMemo(() => [
         columnHelper.accessor('title',
@@ -71,57 +56,64 @@ function Sessions() {
                 header: 'SESSION',
                 cell: (info) => (
                     <div className="flex items-center gap-3 min-w-32.5">
-                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold ">
-                            {getInitials(info.getValue())}
-                        </div>
                         <div className="flex flex-col leading-tight">
-                            {info.getValue().split(' ').map((word, i) => (
-                                <span key={i} className="font-semibold text-[#1a1a2e]">{word}</span>
-                            ))}
+                            {info.getValue()}
                         </div>
                     </div>
                 )
             }
         ),
-        columnHelper.accessor('date', {
-            header: 'DATE',
-            cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>,
+        columnHelper.accessor('teacher', {
+            header: 'Teacher',
+            cell: (info) => <span className="text-[#4a6680]">{info.getValue()?.fullName}</span>
         }),
-        columnHelper.accessor('time', {
-            header: 'TIME',
-            cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>
+        columnHelper.accessor('student', {
+            header: 'Student',
+            cell: (info) => <span className="text-[#4a6680]">{info.getValue()?.fullName}</span>
         }),
-        columnHelper.accessor('category', {
-            header: 'CATEGORY',
-            cell: (info) => <span className="text-[#4a6680]">{info.getValue()}</span>
-        }), columnHelper.display({
+
+        columnHelper.accessor('startAt', {
+            header: 'Start At',
+            cell: (info) => (
+                <div className="flex flex-col text-xs">
+                    <span className="font-medium text-[#1a1a2e]">{formatDate(info.getValue())}</span>
+                    <span className="text-[#8b9ab0]">{formatTime(info.getValue())}</span>
+                </div>
+            ),
+        }),
+        columnHelper.accessor('endAt', {
+            header: 'End At',
+            cell: (info) => (
+                <div className="flex flex-col text-xs">
+                    <span className="font-medium text-[#1a1a2e]">{formatDate(info.getValue())}</span>
+                    <span className="text-[#8b9ab0]">{formatTime(info.getValue())}</span>
+                </div>
+            ),
+        }),
+        columnHelper.accessor('createdAt', {
+            header: 'Created At',
+            cell: (info) => <span className="text-[#4a6680] text-xs">{formatDate(info.getValue())}</span>
+        }),
+        columnHelper.accessor('status', {
+            header: 'STATUS',
+            cell: (info) => (
+                <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[11px] font-bold rounded-lg tracking-wider uppercase inline-block">
+                    {info.getValue()}
+                </span>
+            ),
+        }),
+        columnHelper.display({
             id: 'actions',
             header: 'ACTIONS',
             cell: (info) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
-                    <button 
-                    onClick={() => {
-                        setSelectedSession(info.row.original);
-                        setIsViewModalOpen(true);
-                    }}
-                    className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="View">
-                        <EyeIcon className='w-4 h-4' />
-                    </button>
-                    <button 
-                    onClick={() => {
-                        setSelectedSession(info.row.original);
-                        setIsAddModalOpen(true);
-                    }}
-                    className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="Edit">
-                        <EditIcon className='w-4 h-4' />
-                    </button>
                     <button
-                    onClick={() => {
-                        setSelectedSession(info.row.original);
-                        setIsDeleteModalOpen(true);
-                    }}
-                    className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="Delete">
-                        <Trash className='w-4 h-4' />
+                        onClick={() => {
+                            setSelectedSession(info.row.original);
+                            setIsViewModalOpen(true);
+                        }}
+                        className="hover:text-primary transition-colors hover:cursor-pointer" aria-label="View">
+                        <EyeIcon className='w-4 h-4' />
                     </button>
                 </div>
             ),
@@ -133,14 +125,7 @@ function Sessions() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
                 <div>
                     <h1 className="page-title">Sessions</h1>
-                    <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{data.length} sessions found</p>
-                </div>
-                <div className="flex flex-col gap-4">
-                    <div className="flex bg-slate-100/80 p-1.5 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar items-center justify-center">
-                        <div onClick={() => { setSelectedSession(undefined); setIsAddModalOpen(true); }}>
-                            <AddButton>Add Session</AddButton>
-                        </div>
-                    </div>
+                    <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{totalCount} sessions found</p>
                 </div>
             </div>
             <div className="bg-white rounded-xl">
@@ -151,40 +136,46 @@ function Sessions() {
                             <input
                                 type="text"
                                 placeholder="Search sessions..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full h-9.5 bg-[#f4f7fa] border border-transparent rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/20 focus:bg-white transition-colors"
                             />
                         </div>
                         <div className="flex w-full sm:w-auto overflow-x-auto no-scrollbar h-full bg-slate-100/80 p-1.5 rounded-lg">
-                            {["History", "Today", "Upcoming"].map((tab) => (
+                            {([
+                                { label: "History", value: "history" as const },
+                                { label: "Today", value: "today" as const },
+                                { label: "Upcoming", value: "upcoming" as const },
+                            ]).map((tab) => (
                                 <button
-                                    key={tab}
-                                    onClick={() => setCurrentTab(tab)}
-                                    className={`flex-1 md:min-w-30 px-4 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all whitespace-nowrap ${currentTab === tab ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"} hover:cursor-pointer`}
+                                    key={tab.value}
+                                    onClick={() => setCurrentTab(tab.value)}
+                                    className={`flex-1 md:min-w-30 px-4 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all whitespace-nowrap ${currentTab === tab.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"} hover:cursor-pointer`}
                                 >
-                                    {tab}
+                                    {tab.label}
                                 </button>
                             ))}
                         </div>
                     </div>
                 </div>
-                <Table data={data} columns={columns} pagination={true} pageSize={8} />
+                <Table data={sessions} columns={columns} pagination={true} pageSize={8} />
             </div>
             <div className="flex flex-col bg-white p-3 rounded-xl w-full lg:w-[40%] h-95 shadow-sm border border-primary/10 mt-6 lg:mt-0">
                 <div className="flex flex-row justify-between p-3 shrink-0">
                     <div className="text-sm font-semibold text-primary pb-3">Instructor Availability</div>
                     <button
-                    onClick={()=>(navigate('/calender'))}
-                    className="text-xs font-bold text-primary hover:text-primary hover:cursor-pointer transition-colors">View Calendar</button>
+                        onClick={() => (navigate('/calender'))}
+                        className="text-xs font-bold text-primary hover:text-primary hover:cursor-pointer transition-colors">View Calendar</button>
                 </div>
 
                 <div className="flex flex-col overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
-                    {tutorData?.filter((item) => item.avaliable)?.map((item, index) => (
-                        <div className="p-4 flex flex-row gap-3" key={index}>
+                    {sessions.filter((item) => item.status?.toLowerCase() === "upcoming").map((item, index) => (
+                        <div className="p-4 flex flex-row gap-3" key={item.id || index}>
                             <div className="flex flex-col gap-2">
                                 <div className="flex flex-row gap-3">
-                                    <div className="rounded-full w-8 h-8 bg-primary text-white flex items-center justify-center text-xs font-semibold shrink-0">{getInitials(item.name)}</div>
+                                    <div className="rounded-full w-8 h-8 bg-primary text-white flex items-center justify-center text-xs font-semibold shrink-0">{getInitials(item.teacher?.fullName || item.title)}</div>
                                     <div className="flex flex-col">
-                                        <h2 className="text-md font-semibold text-sm text-black">{item.name}</h2>
+                                        <h2 className="text-md font-semibold text-sm text-black">{item.teacher?.fullName || item.title}</h2>
                                         <div className="flex flex-row justify-between items-center gap-2">
                                             <p className="text-xs text-lime-600 font-bold">Avalible</p>
                                             <div className="w-1 h-1 rounded-full bg-primary"></div>
@@ -197,24 +188,12 @@ function Sessions() {
                     ))}
                 </div>
             </div>
-            
-            <AddSessionodal 
-                isOpen={isAddModalOpen} 
-                onClose={() => { setIsAddModalOpen(false); setSelectedSession(undefined); }} 
-                sessionToEdit={selectedSession}
-            />
-
             <ViewSessionModal
                 isOpen={isViewModalOpen}
                 onClose={() => { setIsViewModalOpen(false); setSelectedSession(undefined); }}
                 sessionData={selectedSession}
             />
 
-            <DeleteModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => { setIsDeleteModalOpen(false); setSelectedSession(undefined); }}
-                name={selectedSession?.title || ''}
-            />
         </div>
     )
 }
