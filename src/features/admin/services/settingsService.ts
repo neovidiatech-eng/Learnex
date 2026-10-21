@@ -19,8 +19,8 @@ export const getSettings = async (
     return response.data;
 };
 
-export const getAppInfo = async (): Promise<UpdateAppInfoPayload> => {
-    const response = await api.patch<UpdateAppInfoPayload>("/api/v1/admin/settings/app-info");
+export const getAppInfo = async (): Promise<AppInfoResponse> => {
+    const response = await api.get<AppInfoResponse>("/api/v1/admin/settings/app-info");
     return response.data;
 };
 

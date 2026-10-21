@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getSettings, updatePageContent, updateAppInfo } from "../services/settingsService";
+import { getSettings, updatePageContent, updateAppInfo, getAppInfo } from "../services/settingsService";
 import type { UpdatePagePayload, UpdateAppInfoPayload } from "../../../types/settings";
 
 export const useSettings = (
@@ -14,12 +14,12 @@ export const useSettings = (
     });
 };
 
-// export const useAppInfo = () => {
-//     return useQuery({
-//         queryKey: ['app-info'],
-//         queryFn:  getAppInfo,
-//     });
-// };
+export const useAppInfo = () => {
+    return useQuery({
+        queryKey: ['app-info'],
+        queryFn: getAppInfo,
+    });
+};
 
 export const useUpdatePageContent = () => {
     const queryClient = useQueryClient();

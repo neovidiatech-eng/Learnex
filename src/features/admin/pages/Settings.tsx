@@ -14,11 +14,11 @@ import {
     ImageIcon
 } from 'lucide-react';
 import { message } from 'antd';
-import type { Settings, SettingsTranslation, UpdateAppInfoPayload } from '../../../types/settings';
+import type { Settings, SettingsTranslation, UpdateAppInfoPayload, AppInfoData } from '../../../types/settings';
 import {
     useSettings,
     useUpdatePageContent,
-    // useAppInfo,
+    useAppInfo,
     useUpdateAppInfo
 } from '../hooks/useSettings';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -27,7 +27,7 @@ export default function Settings() {
     const [selectedLocale, setSelectedLocale] = useState<'ar' | 'en'>('ar');
 
     const { data, isLoading, isError, error } = useSettings(1, 10, '', selectedLocale);
-    // const { data: appInfoResponse } = useAppInfo();
+    const { data: appInfoResponse, isLoading: isAppInfoLoading } = useAppInfo();
     const updatePageMutation = useUpdatePageContent();
     const updateAppInfoMutation = useUpdateAppInfo();
 
@@ -64,27 +64,42 @@ export default function Settings() {
     }, [data]);
 
     // Sync App Info
-    // useEffect(() => {
-    //     if (appInfoResponse?.data) {
-    //         const d = appInfoResponse.data;
-    //         const trans =
-    //             d.translations?.find((t) => t.locale === 'ar') ||
-    //             d.translations?.find((t) => t.locale === 'en') ||
-    //             d.translations?.[0];
-    //         setAppInfoForm({
-    //             appName: trans?.appName || '',
-    //             appVersion: d.appVersion || '',
-    //             aboutUs: trans?.aboutUs || '',
-    //             facebookUrl: d.facebookUrl || '',
-    //             instaUrl: d.instaUrl || '',
-    //             websiteUrl: d.websiteUrl || '',
-    //             copyright: trans?.copyright || '',
-    //         });
-    //         if (d.logoUrl) {
-    //             setLogoPreview(d.logoUrl);
-    //         }
-    //     }
-    // }, [appInfoResponse]);
+    useEffect(() => {
+        if (!appInfoResponse) return;
+
+        const d: AppInfoData = (appInfoResponse.data || appInfoResponse) as AppInfoData;
+        if (!d) return;
+
+        const trans =
+            d.translations?.find((t) => t.locale === selectedLocale) ||
+            d.translations?.find((t) => t.locale === 'ar') ||
+            d.translations?.find((t) => t.locale === 'en') ||
+            d.translations?.[0];
+
+        setAppInfoForm({
+            appName: trans?.appName || d.appName || '',
+            appVersion: d.appVersion || '',
+            aboutUs: trans?.aboutUs || d.aboutUs || '',
+            facebookUrl: d.facebookUrl || '',
+            instaUrl: d.instaUrl || '',
+            websiteUrl: d.websiteUrl || '',
+            copyright: trans?.copyright || d.copyright || '',
+        });
+
+        setLogoFile((currentFile) => {
+            if (!currentFile) {
+                const rawLogo = d.logoUrl || d.logo_url;
+                if (rawLogo && typeof rawLogo === 'string') {
+                    const cleanUrl =
+                        rawLogo.startsWith('http') || rawLogo.startsWith('blob:') || rawLogo.startsWith('data:')
+                            ? rawLogo
+                            : `/${rawLogo.replace(/^\/+/, '')}`;
+                    setLogoPreview(cleanUrl);
+                }
+            }
+            return currentFile;
+        });
+    }, [appInfoResponse, selectedLocale]);
 
     const activePage = pages.find((p) => p.id === activeTab);
     const activeTranslation: SettingsTranslation | undefined =
@@ -156,6 +171,7 @@ export default function Settings() {
                 },
                 {
                     onSuccess: () => {
+                        setLogoFile(null);
                         message.success('Platform info updated successfully!');
                     },
                     onError: (err) => {
@@ -332,34 +348,69 @@ export default function Settings() {
                 <div className="flex-1 w-full bg-white rounded-xl border border-gray-100 p-4 sm:p-5 shadow-[0_2px_10px_rgba(22,63,95,0.02)] flex flex-col gap-4">
                     {/* VIEW 1: Platform & App Info Form */}
                     {activeTab === 'app-info' ? (
-                        <div className="flex flex-col gap-4">
-                            {/* Card Top Title Row */}
-                            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                                <div className="flex items-center gap-2 text-gray-800">
-                                    <span className="text-[#163f5f]">
-                                        <Building2 className="w-4 h-4" />
-                                    </span>
-                                    <h2 className="text-[14px] font-semibold tracking-tight text-gray-800">
-                                        Platform Info & Logo Branding
-                                    </h2>
-                                </div>
-
-                                {/* {appInfoResponse?.data?.updatedAt && (
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
-                                        <Clock className="w-3 h-3 text-gray-400" />
-                                        <span>
-                                            Updated:{' '}
-                                            <span className="text-gray-600 font-medium">
-                                                {new Date(appInfoResponse.data.updatedAt).toLocaleDateString(undefined, {
-                                                    year: 'numeric',
-                                                    month: 'short',
-                                                    day: 'numeric'
-                                                })}
-                                            </span>
-                                        </span>
-                                    </div>
-                                )} */}
+                        isAppInfoLoading && !appInfoResponse ? (
+                            <div className="flex items-center justify-center min-h-[300px] w-full">
+                                <LoadingSpinner />
                             </div>
+                        ) : (
+                            <div className="flex flex-col gap-4">
+                                {/* Card Top Title Row */}
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                                    <div className="flex items-center gap-2 text-gray-800">
+                                        <span className="text-[#163f5f]">
+                                            <Building2 className="w-4 h-4" />
+                                        </span>
+                                        <h2 className="text-[14px] font-semibold tracking-tight text-gray-800">
+                                            Platform Info & Logo Branding
+                                        </h2>
+                                    </div>
+
+                                    <div className="flex items-center gap-3">
+                                        {/* Language Switcher */}
+                                        <div className="flex items-center bg-[#f1f5f9] p-0.5 rounded-lg border border-gray-200/80">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedLocale('ar')}
+                                                className={`px-3 py-1 text-[11.5px] font-medium rounded-md transition-all cursor-pointer ${
+                                                    selectedLocale === 'ar'
+                                                        ? 'bg-white text-[#163f5f] font-bold shadow-xs'
+                                                        : 'text-gray-500 hover:text-gray-800'
+                                                }`}
+                                            >
+                                                العربية (AR)
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedLocale('en')}
+                                                className={`px-3 py-1 text-[11.5px] font-medium rounded-md transition-all cursor-pointer ${
+                                                    selectedLocale === 'en'
+                                                        ? 'bg-white text-[#163f5f] font-bold shadow-xs'
+                                                        : 'text-gray-500 hover:text-gray-800'
+                                                }`}
+                                            >
+                                                English (EN)
+                                            </button>
+                                        </div>
+
+                                        {(appInfoResponse?.data?.updatedAt || (appInfoResponse as any)?.updatedAt) && (
+                                            <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+                                                <Clock className="w-3 h-3 text-gray-400" />
+                                                <span>
+                                                    Updated:{' '}
+                                                    <span className="text-gray-600 font-medium">
+                                                        {new Date(
+                                                            (appInfoResponse?.data?.updatedAt || (appInfoResponse as any)?.updatedAt)!
+                                                        ).toLocaleDateString(undefined, {
+                                                            year: 'numeric',
+                                                            month: 'short',
+                                                            day: 'numeric'
+                                                        })}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
 
                             {/* App Logo Section */}
                             <div className="flex flex-col gap-2 p-3.5 rounded-lg bg-[#f8fafc] border border-gray-100">
@@ -509,7 +560,8 @@ export default function Settings() {
                                 />
                             </div>
                         </div>
-                    ) : (
+                    )
+                ) : (
                         /* VIEW 2: CMS Static Page Form */
                         <div className="flex flex-col gap-4">
                             {/* Card Top Title Row */}

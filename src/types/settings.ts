@@ -53,7 +53,6 @@ export interface UpdateAppInfoPayload {
     copyright?: string;
     logo_url?: File | string;
 }
-
 export interface AppInfoTranslation {
     id?: string;
     settingId?: string;
@@ -64,18 +63,37 @@ export interface AppInfoTranslation {
 }
 
 export interface AppInfoData {
-    id: string;
+    id?: string;
     appVersion?: string;
     logoUrl?: string;
+    logo_url?: string;
     facebookUrl?: string;
     instaUrl?: string;
     websiteUrl?: string;
     createdAt?: string;
     updatedAt?: string;
     translations?: AppInfoTranslation[];
+    appName?: string;
+    aboutUs?: string;
+    copyright?: string;
 }
 
 export interface AppInfoResponse {
     message?: string;
     data?: AppInfoData;
+    id?: string;
+    appVersion?: string;
+    logoUrl?: string;
+    logo_url?: string;
+    facebookUrl?: string;
+    instaUrl?: string;
+    websiteUrl?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    translations?: AppInfoTranslation[];
+    appName?: string;
+    aboutUs?: string;
+    copyright?: string;
 }
+
+export type GetAppInfoPayload = AppInfoResponse;
