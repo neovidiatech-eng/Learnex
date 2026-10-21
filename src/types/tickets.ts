@@ -1,0 +1,56 @@
+import Pagination from "../components/ui/Pagination";
+
+
+export type Priority = "LOW" | "NORMAL" | "HIGH" | "URGENT"
+
+export type TicketStatus = "OPEN" | "RESOLVED" | "IN_PROGRESS" | "CLOSED"
+
+export interface TicketUser {
+    id: string;
+    fullName?: string;
+    email?: string;
+    profilePhoto?: string | null;
+}
+
+export interface TicketAssignedStaff {
+    id: string;
+    fullName?: string;
+    email?: string;
+    profilePhoto?: string | null;
+}
+
+export interface Ticket {
+    id: string;
+    ticketNumber: number;
+    subject: string;
+    status: TicketStatus;
+    priority: Priority;
+    userId: TicketUser | string;
+    assignedStaffId?: TicketAssignedStaff | string | null;
+    user?: TicketUser;
+    assignedStaff?: TicketAssignedStaff;
+    lastMessageAt?: string;
+    resolvedAt?: string | null;
+    closedAt?: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface Pagination {
+    totalCount: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+
+}
+
+export interface TicketsResponse {
+    message: string;
+    data: {
+        data:
+        Ticket[],
+        pagination: Pagination
+    }
+}
