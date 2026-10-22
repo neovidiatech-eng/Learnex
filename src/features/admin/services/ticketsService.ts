@@ -1,5 +1,5 @@
 import api from "../../../lib/axios";
-import type { TicketsResponse } from "../../../types/tickets";
+import type { MessageResponse, MessagesPayload, Ticket, TicketsResponse } from "../../../types/tickets";
 import type { TicketStatus, Priority } from "../../../types/tickets";
 
 export interface GetTicketsParams {
@@ -10,6 +10,14 @@ export interface GetTicketsParams {
     priority?: Priority;
     assignedStaffId?: string;
     sort?: "asc" | "desc";
+}
+
+export interface GetMessagesByTicketIdParams {
+    ticketId: string;
+    id?: string;
+    createdAt?: string;
+    limit?: number;
+
 }
 
 export const getAllTickets = async (params: GetTicketsParams = {}): Promise<TicketsResponse> => {
@@ -31,4 +39,36 @@ export const getAllTickets = async (params: GetTicketsParams = {}): Promise<Tick
 };
 
 
-// export const getTicketById = async
+export const getTicketById = async (ticketId: string) => {
+
+    const response = await api.get<Ticket>(`/api/v1/admin/tickets/${ticketId}`);
+    return response.data;
+};
+
+export const getMessagesByTicketId = async (params: GetMessagesByTicketIdParams) => {
+    const query = new URLSearchParams();
+    if (params.id) query.append("id", params.id);
+    if (params.createdAt) query.append("createdAt", params.createdAt);
+    if (params.limit) query.append("limit", String(params.limit));
+
+    const queryString = query.toString();
+    const endpoint = queryString ? `/api/v1/admin/tickets/${params.ticketId}/messages?${queryString}` : `/api/v1/admin/tickets/${params.ticketId}/messages`;
+
+    const response = await api.get<MessageResponse>(endpoint);
+    return response.data;
+};
+
+export const sendMessages = async (ticketId: string, payload: MessagesPayload) => {
+    if (payload.attachment) {
+        const formData = new FormData()
+        formData.append("message", payload.message);
+        formData.append("attachment", payload.attachment)
+
+        const response = await api.post(`/api/v1/admin/tickets/${ticketId}/send-message`, formData)
+        return response.data
+    }
+
+    const response = await api.post(`/api/v1/admin/tickets/${ticketId}/send-message`,payload)
+    return response.data
+
+}

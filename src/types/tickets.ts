@@ -5,11 +5,22 @@ export type Priority = "LOW" | "NORMAL" | "HIGH" | "URGENT"
 
 export type TicketStatus = "OPEN" | "RESOLVED" | "IN_PROGRESS" | "CLOSED"
 
+export interface RoleTranslation {
+    name: string;
+    lang: string;
+}
+
+export interface Role {
+    slug: string;
+    roleTranslation: RoleTranslation[];
+}
+
 export interface TicketUser {
     id: string;
     fullName?: string;
     email?: string;
     profilePhoto?: string | null;
+    role?: Role;
 }
 
 export interface TicketAssignedStaff {
@@ -53,4 +64,39 @@ export interface TicketsResponse {
         Ticket[],
         pagination: Pagination
     }
+}
+
+export interface Attachments{
+    id:string;
+    messageId:string;
+    fileName:string;
+    storageKey:string;
+    mimeType:string;
+    size:number;
+    createdAt:string;
+
+}
+
+export interface Message{
+    id:string;
+    ticketId:string;
+    senderId:string;
+    body:string;
+    createdAt:string;
+    sender:TicketUser;
+    attachments:Attachments[];
+}
+
+export interface MessageResponse{
+    messsage:string;
+    data:{
+        data:Message[];
+        pagination:Pagination;
+    }
+}
+
+export interface MessagesPayload{
+    message:string;
+    attachment?:File
+
 }

@@ -1,7 +1,9 @@
-import { Search, Plus, MoreHorizontal, X, Smile, Image as ImageIcon, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useGetAllTickets } from "../hooks/useTickets";
-import type { Priority, Ticket, TicketStatus } from "../../../types/tickets";
+import { Search, MoreHorizontal, X, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { useGetAllTickets, useSendMessage } from "../../hooks/useTickets";
+import type { Priority, Ticket, TicketStatus } from "../../../../types/tickets";
+import TicketDetailsModal from "../../../../components/models/ticketDetailsModal";
+import ChatMessages from "./ChatMessages";
 
 const TABS: { label: string; value: "All" | TicketStatus }[] = [
   { label: "All", value: "All" },
@@ -24,8 +26,8 @@ const getTicketUser = (ticket?: Ticket | null) => {
     typeof ticket.userId === "object" && ticket.userId !== null
       ? ticket.userId
       : ticket.user && typeof ticket.user === "object"
-      ? ticket.user
-      : null;
+        ? ticket.user
+        : null;
 
   const name =
     user?.fullName ||
@@ -47,7 +49,9 @@ export default function SupportChat() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  
+
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
+
   // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -86,7 +90,35 @@ export default function SupportChat() {
     setPage(1);
   };
 
-  const activeChat = tickets.find((c) => c.id === activeChatId);
+  const activeChat = tickets.find((t) => t.id === activeChatId);
+
+
+  const [messageText, setMessageText] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { mutate: sendMessages, isPending: isSendingMessages } = useSendMessage();
+
+  const handleSendMessage = () => {
+    if (!activeChatId || (!messageText.trim() && !selectedFile)) return;
+
+    sendMessages({
+        ticketId: activeChatId,
+        payload: {
+          message: messageText.trim(),
+          ...(selectedFile ? { attachment: selectedFile } : {}),
+        },
+      },
+      {
+        onSuccess: () => {
+          setMessageText("");
+          setSelectedFile(null);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+          }
+        },
+      }
+    );
+  };
 
   return (
     <div className="flex flex-row w-full  gap-4 lg:gap-6 flex-1 min-h-0">
@@ -133,11 +165,10 @@ export default function SupportChat() {
             <button
               type="button"
               onClick={() => setIsFilterOpen((prev) => !prev)}
-              className={`p-2 md:p-2.5 rounded-xl border transition-all flex items-center justify-center relative cursor-pointer ${
-                isFilterOpen || hasActiveFilters
-                  ? "bg-[#163f5f] text-white border-[#163f5f] shadow-xs"
-                  : "bg-[#f8fafc] text-gray-500 border-gray-200 hover:bg-gray-100 hover:text-gray-700"
-              }`}
+              className={`p-2 md:p-2.5 rounded-xl border transition-all flex items-center justify-center relative cursor-pointer ${isFilterOpen || hasActiveFilters
+                ? "bg-[#163f5f] text-white border-[#163f5f] shadow-xs"
+                : "bg-[#f8fafc] text-gray-500 border-gray-200 hover:bg-gray-100 hover:text-gray-700"
+                }`}
               title="Filters & sorting"
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -207,9 +238,8 @@ export default function SupportChat() {
               <button
                 key={tab.value}
                 onClick={() => handleTabChange(tab.value)}
-                className={`pb-2 md:pb-2.5 text-[12px] md:text-[13px] font-bold transition-colors relative cursor-pointer whitespace-nowrap ${
-                  activeTab === tab.value ? "text-active" : "text-gray-400 hover:text-gray-600"
-                }`}
+                className={`pb-2 md:pb-2.5 text-[12px] md:text-[13px] font-bold transition-colors relative cursor-pointer whitespace-nowrap ${activeTab === tab.value ? "text-active" : "text-gray-400 hover:text-gray-600"
+                  }`}
               >
                 {tab.label}
                 {activeTab === tab.value && (
@@ -247,11 +277,10 @@ export default function SupportChat() {
                 <div
                   key={chat.id}
                   onClick={() => setActiveChatId(chat.id)}
-                  className={`flex items-start gap-3 p-4 md:p-5 border-b border-gray-50 cursor-pointer transition-colors ${
-                    chat.id === activeChatId
-                      ? "bg-[#f8fafc] border-l-4 border-l-[#163f5f]"
-                      : "hover:bg-gray-50 border-l-4 border-l-transparent"
-                  }`}
+                  className={`flex items-start gap-3 p-4 md:p-5 border-b border-gray-50 cursor-pointer transition-colors ${chat.id === activeChatId
+                    ? "bg-[#f8fafc] border-l-4 border-l-[#163f5f]"
+                    : "hover:bg-gray-50 border-l-4 border-l-transparent"
+                    }`}
                 >
                   <div className="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white font-bold text-[12px] md:text-[13px] shrink-0 bg-[#163f5f] shadow-sm overflow-hidden">
                     {user.photo ? (
@@ -264,17 +293,15 @@ export default function SupportChat() {
                   <div className="flex-1 min-w-0 flex flex-col gap-1 md:gap-1.5 mt-0.5">
                     <div className="flex items-center justify-between">
                       <h3
-                        className={`text-[13px] md:text-[14px] font-bold truncate ${
-                          chat.id === activeChatId ? "text-[#163f5f]" : "text-gray-800"
-                        }`}
+                        className={`text-[13px] md:text-[14px] font-bold truncate ${chat.id === activeChatId ? "text-[#163f5f]" : "text-gray-800"
+                          }`}
                       >
                         {user.name}
                       </h3>
                       {chat.createdAt && (
                         <span
-                          className={`text-[10px] md:text-[11px] ${
-                            chat.id === activeChatId ? "text-[#163f5f] font-bold" : "text-gray-400 font-medium"
-                          }`}
+                          className={`text-[10px] md:text-[11px] ${chat.id === activeChatId ? "text-[#163f5f] font-bold" : "text-gray-400 font-medium"
+                            }`}
                         >
                           {new Date(chat.lastMessageAt || chat.createdAt).toLocaleTimeString([], {
                             hour: "2-digit",
@@ -285,24 +312,22 @@ export default function SupportChat() {
                     </div>
 
                     <p
-                      className={`text-[12px] md:text-[13px] truncate pr-4 ${
-                        chat.id === activeChatId ? "text-gray-600 font-medium" : "text-gray-400"
-                      }`}
+                      className={`text-[12px] md:text-[13px] truncate pr-4 ${chat.id === activeChatId ? "text-gray-600 font-medium" : "text-gray-400"
+                        }`}
                     >
                       {chat.subject || "No subject"}
                     </p>
 
                     <div className="flex items-center justify-between mt-1">
                       <span
-                        className={`text-[10px] md:text-[11px] font-bold ${
-                          chat.priority === "URGENT"
-                            ? "text-red-500"
-                            : chat.priority === "NORMAL"
+                        className={`text-[10px] md:text-[11px] font-bold ${chat.priority === "URGENT"
+                          ? "text-red-500"
+                          : chat.priority === "NORMAL"
                             ? "text-green-500"
                             : chat.priority === "LOW"
-                            ? "text-yellow-500"
-                            : "text-orange-400"
-                        }`}
+                              ? "text-yellow-500"
+                              : "text-orange-400"
+                          }`}
                       >
                         {chat.priority}
                       </span>
@@ -370,12 +395,14 @@ export default function SupportChat() {
                       )}
                     </div>
                     <div className="flex flex-col">
-                      <h2 className="text-[14px] md:text-[16px] font-bold text-[#163f5f]">{activeUser.name}</h2>                  
+                      <h2 className="text-[14px] md:text-[16px] font-bold text-[#163f5f]">{activeUser.name}</h2>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1 md:gap-3">
-                    <button className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer">
+                    <button
+                      onClick={() => setIsDetailsModalOpen(true)}
+                      className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer">
                       <MoreHorizontal className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
                     <button
@@ -408,20 +435,7 @@ export default function SupportChat() {
                   Today
                 </span>
               </div>
-
-              {/* {MESSAGES.map((msg) => (
-                <div key={msg.id} className={`flex flex-col max-w-[85%] md:max-w-[70%] ${msg.isSender ? "self-end items-end" : "self-start items-start"}`}>
-                  <div className={`p-3 md:p-4 md:px-5 rounded-2xl md:rounded-[20px] shadow-sm ${msg.isSender ? "bg-[#163f5f] text-white rounded-tr-sm" : "bg-white border border-gray-100 text-gray-700 rounded-tl-sm"}`}>
-                    <p className="text-[13px] md:text-[14px] leading-relaxed">{msg.text}</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-1 md:mt-2 px-1">
-                    <span className="text-[10px] md:text-[11px] text-gray-400 font-medium">{msg.time}</span>
-                    {msg.isSender && msg.isRead && (
-                      <span className="text-blue-500 text-[10px] md:text-[12px] font-bold leading-none tracking-tighter">✓✓</span>
-                    )}
-                  </div>
-                </div>
-              ))} */}
+              <ChatMessages ticketId={activeChat.id} requesterId={activeChat.userId as string} />
             </>
           )}
         </div>
@@ -429,14 +443,39 @@ export default function SupportChat() {
         {/* Chat Input */}
         {activeChat && (
           <div className="p-3 md:p-5 bg-white border-t border-gray-100 shrink-0">
+            {selectedFile && (
+              <div className="mb-2 flex items-center gap-2 px-3 py-1.5 bg-[#f0f4f8] rounded-lg text-xs text-[#163f5f] w-fit max-w-full">
+                <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate max-w-[200px]">{selectedFile.name}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFile(null);
+                    if (fileInputRef.current) {
+                      fileInputRef.current.value = "";
+                    }
+                  }}
+                  className="hover:text-red-500 cursor-pointer ml-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <div className="flex items-center gap-1 md:gap-2 bg-[#f8fafc] p-2 md:p-2.5 rounded-xl md:rounded-2xl border border-gray-200 focus-within:border-[#163f5f] focus-within:ring-1 focus-within:ring-[#163f5f] transition-all">
-              <button className="p-1.5 md:p-2 text-gray-400 hover:text-orange-400 transition-colors rounded-xl hover:bg-white shadow-sm cursor-pointer shrink-0">
-                <Smile className="w-4 h-4 md:w-5 md:h-5" />
-              </button>
-              <button className="p-1.5 md:p-2 text-gray-400 hover:text-[#163f5f] transition-colors rounded-xl hover:bg-white shadow-sm cursor-pointer">
-                <ImageIcon className="w-4 h-4 md:w-5 md:h-5" />
-              </button>
-              <button className="p-1.5 md:p-2 text-gray-400 hover:text-[#163f5f] transition-colors rounded-xl hover:bg-white shadow-sm cursor-pointer">
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) setSelectedFile(file);
+                }}
+              />
+              <button 
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="p-1.5 md:p-2 text-gray-400 hover:text-[#163f5f] transition-colors rounded-xl hover:bg-white shadow-sm cursor-pointer"
+              >
                 <Paperclip className="w-4 h-4 md:w-5 md:h-5" />
               </button>
 
@@ -444,9 +483,22 @@ export default function SupportChat() {
                 type="text"
                 placeholder="Type a message..."
                 className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-[13px] md:text-[14px] px-2 md:px-3 text-gray-700 font-medium placeholder:font-normal"
+                value={messageText}
+                onChange={(e) => setMessageText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }
+                }}
               />
 
-              <button className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ml-1 md:ml-2 cursor-pointer">
+              <button 
+                type="button"
+                onClick={handleSendMessage}
+                disabled={isSendingMessages || (!messageText.trim() && !selectedFile)}
+                className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ml-1 md:ml-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 <Send className="w-4 h-4 md:w-5 md:h-5 ml-0.5 md:ml-1" />
               </button>
             </div>
@@ -454,6 +506,11 @@ export default function SupportChat() {
         )}
 
       </div>
+      <TicketDetailsModal
+        isOpen={isDetailsModalOpen}
+        onClose={() => setIsDetailsModalOpen(false)}
+        ticketId={activeChatId}
+      />
 
     </div>
   );
