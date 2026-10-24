@@ -492,14 +492,6 @@ export default function SupportChat() {
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => setRefreshTrigger((prev) => prev + 1)}
-                      className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-[#163f5f] transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer"
-                      title="Refresh messages"
-                    >
-                      <RotateCcw className="w-4 h-4 md:w-4.5 md:h-4.5" />
-                    </button>
 
                     <button
                       onClick={() => setIsDetailsModalOpen(true)}

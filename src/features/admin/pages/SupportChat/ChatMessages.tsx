@@ -151,6 +151,20 @@ export default function ChatMessages({ ticketId, requesterId, refreshTrigger, is
         }
     }, [refreshTrigger, fetchLatestMessages]);
 
+    // Background polling for new messages every 4 minutes (if ticket is active)
+    useEffect(() => {
+        if (!ticketId || isClosed) return;
+
+        const FOUR_MINUTES = 4 * 60 * 1000;
+        const interval = setInterval(() => {
+            if (typeof document !== "undefined" && !document.hidden) {
+                fetchLatestMessages(false);
+            }
+        }, FOUR_MINUTES);
+
+        return () => clearInterval(interval);
+    }, [ticketId, isClosed, fetchLatestMessages]);
+
 
 
     const handleLoadMore = async () => {
