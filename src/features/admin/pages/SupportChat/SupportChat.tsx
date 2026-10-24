@@ -1,4 +1,4 @@
-import { Search, MoreHorizontal, X, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, UserPlus, CheckCircle2, Lock, RotateCcw } from "lucide-react";
+import { Search, MoreHorizontal, X, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, UserPlus, CheckCircle2, Lock, RotateCcw, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useGetAllTickets, useSendMessage } from "../../hooks/useTickets";
 import type { Priority, Ticket, TicketStatus } from "../../../../types/tickets";
@@ -91,6 +91,7 @@ export default function SupportChat() {
   const activeChat = tickets.find((t) => t.id === activeChatId);
 
 
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [messageText, setMessageText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -113,6 +114,7 @@ export default function SupportChat() {
           if (fileInputRef.current) {
             fileInputRef.current.value = "";
           }
+          setRefreshTrigger((prev) => prev + 1);
         },
       }
     );
@@ -491,6 +493,15 @@ export default function SupportChat() {
                     )}
 
                     <button
+                      type="button"
+                      onClick={() => setRefreshTrigger((prev) => prev + 1)}
+                      className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-[#163f5f] transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer"
+                      title="Refresh messages"
+                    >
+                      <RotateCcw className="w-4 h-4 md:w-4.5 md:h-4.5" />
+                    </button>
+
+                    <button
                       onClick={() => setIsDetailsModalOpen(true)}
                       className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer"
                       title="Ticket Details"
@@ -519,16 +530,14 @@ export default function SupportChat() {
         </div>
 
         {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto scrollbar-hide p-4 md:p-5 bg-[#f8fafc] flex flex-col gap-4 md:gap-6 min-h-0">
+        <div className="flex-1 bg-[#f8fafc] flex flex-col min-h-0 overflow-hidden relative">
           {activeChat && (
-            <>
-              <div className="flex justify-center my-1 md:my-2">
-                <span className="px-3 md:px-4 py-1 md:py-1.5 bg-white border border-gray-100 rounded-full text-[11px] md:text-[12px] font-bold text-gray-400 shadow-sm">
-                  Today
-                </span>
-              </div>
-              <ChatMessages ticketId={activeChat.id} requesterId={activeChat.userId as string} />
-            </>
+            <ChatMessages
+              ticketId={activeChat.id}
+              requesterId={activeChat.userId as string}
+              refreshTrigger={refreshTrigger}
+              isClosed={activeChat.status === "CLOSED"}
+            />
           )}
         </div>
 
@@ -599,7 +608,11 @@ export default function SupportChat() {
                   disabled={isSendingMessages || (!messageText.trim() && !selectedFile)}
                   className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ml-1 md:ml-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-4 h-4 md:w-5 md:h-5 ml-0.5 md:ml-1" />
+                  {isSendingMessages ? (
+                    <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4 md:w-5 md:h-5 ml-0.5 md:ml-1" />
+                  )}
                 </button>
               </div>
             </div>

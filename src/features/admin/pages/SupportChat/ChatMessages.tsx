@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Loader2, FileText } from "lucide-react";
 import { getMessagesByTicketId } from "../../services/ticketsService";
 import type { Message } from "../../../../types/tickets";
@@ -7,6 +7,8 @@ import { baseURL } from "../../../../const";
 interface ChatMessagesProps {
     ticketId: string;
     requesterId: string;
+    refreshTrigger?: number;
+    isClosed?: boolean;
 }
 
 const formatSize = (bytes: number) => {
@@ -14,15 +16,17 @@ const formatSize = (bytes: number) => {
     if (bytes < 1048576) return (bytes / 1024).toFixed(1) + "KB";
     return (bytes / 1048576).toFixed(1) + "MB";
 };
+
 const formatMessageTime = (dateStr?: string) => {
-    if (!dateStr) return ""
+    if (!dateStr) return "";
     try {
         const date = new Date(dateStr);
-        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     } catch {
-        return ""
+        return "";
     }
-}
+};
+
 const getFileUrl = (storageKey?: string) => {
     if (!storageKey) return "#";
     if (storageKey.startsWith("http://") || storageKey.startsWith("https://")) {
@@ -31,21 +35,69 @@ const getFileUrl = (storageKey?: string) => {
     const cleanBase = baseURL.endsWith("/") ? baseURL.slice(0, -1) : baseURL;
     const cleanKey = storageKey.startsWith("/") ? storageKey.slice(1) : storageKey;
     return `${cleanBase}/${cleanKey}`;
-}
+};
 
-export default function ChatMessages({ ticketId, requesterId }: ChatMessagesProps) {
+const mergeMessages = (prev: Message[], incoming: Message[]): Message[] => {
+    const map = new Map<string, Message>();
+    for (const msg of prev) {
+        if (msg.id) map.set(msg.id, msg);
+    }
+    for (const msg of incoming) {
+        if (msg.id) map.set(msg.id, msg);
+    }
+    const merged = Array.from(map.values());
+    merged.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+    if (merged.length === prev.length && merged.every((m, idx) => m.id === prev[idx]?.id)) {
+        return prev;
+    }
+    return merged;
+};
+
+export default function ChatMessages({ ticketId, requesterId, refreshTrigger, isClosed }: ChatMessagesProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(true);
 
+    const containerRef = useRef<HTMLDivElement>(null);
     const messageEndRef = useRef<HTMLDivElement>(null);
     const isFirstLoadRef = useRef(true);
 
     const scrollToBottom = (smooth = true) => {
-        messageEndRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" })
-    }
+        messageEndRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    };
 
+    const isNearBottom = () => {
+        if (!containerRef.current) return true;
+        const { scrollHeight, scrollTop, clientHeight } = containerRef.current;
+        return scrollHeight - scrollTop - clientHeight < 150;
+    };
+
+    const fetchLatestMessages = useCallback(async (forceScroll = false) => {
+        if (!ticketId) return;
+        try {
+            const response = await getMessagesByTicketId({
+                ticketId,
+                limit: 20,
+            });
+            const newMessages = response.data?.data ?? [];
+            if (newMessages.length > 0) {
+                const shouldScroll = forceScroll || isNearBottom();
+                setMessages((prev) => {
+                    const merged = mergeMessages(prev, newMessages);
+                    if (merged !== prev && shouldScroll) {
+                        setTimeout(() => scrollToBottom(true), 60);
+                    }
+                    return merged;
+                });
+            }
+        } catch (error) {
+            console.error("Error fetching latest messages:", error);
+        }
+    }, [ticketId]);
+
+    // Initial load when ticket changes
     useEffect(() => {
         let isMounted = true;
         isFirstLoadRef.current = true;
@@ -62,8 +114,11 @@ export default function ChatMessages({ ticketId, requesterId }: ChatMessagesProp
 
                 if (isMounted) {
                     const newMessages = response.data?.data ?? [];
-                    setMessages(newMessages);
-                    setHasMore(newMessages.length >= 20);
+                    const sorted = [...newMessages].sort(
+                        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+                    );
+                    setMessages(sorted);
+                    setHasMore(sorted.length >= 20);
                 }
             } catch (error) {
                 console.error("Error fetching messages:", error);
@@ -81,15 +136,25 @@ export default function ChatMessages({ ticketId, requesterId }: ChatMessagesProp
         };
     }, [ticketId]);
 
+    // Scroll to bottom on first load
     useEffect(() => {
         if (!isLoading && messages.length > 0 && isFirstLoadRef.current) {
             scrollToBottom(false);
-            isFirstLoadRef.current = false
+            isFirstLoadRef.current = false;
         }
-    }, [isLoading, messages])
+    }, [isLoading, messages]);
+
+    // Refresh when a new message is sent by the user
+    useEffect(() => {
+        if (refreshTrigger && refreshTrigger > 0) {
+            fetchLatestMessages(true);
+        }
+    }, [refreshTrigger, fetchLatestMessages]);
+
+
 
     const handleLoadMore = async () => {
-        if (isLoadingMore || !hasMore || messages.length === 0) return
+        if (isLoadingMore || !hasMore || messages.length === 0) return;
 
         setIsLoadingMore(true);
         const oldestMessages = messages[0];
@@ -100,27 +165,27 @@ export default function ChatMessages({ ticketId, requesterId }: ChatMessagesProp
                 createdAt: oldestMessages?.createdAt,
                 id: oldestMessages.id,
                 limit: 20,
-
-            })
+            });
             const olderMessages = response.data?.data ?? [];
             if (olderMessages.length > 0) {
-                setMessages((prev) => [...olderMessages, ...prev])
-                setHasMore(olderMessages.length >= 20)
+                setMessages((prev) => mergeMessages(prev, olderMessages));
+                setHasMore(olderMessages.length >= 20);
             } else {
                 setHasMore(false);
             }
         } catch (error) {
-            console.log('Error loading more messages', error)
-
+            console.error("Error loading more messages", error);
         } finally {
-            setIsLoadingMore(false)
+            setIsLoadingMore(false);
         }
-
-    }
+    };
 
     return (
-        <div className="flex-1 overflow-y-auto scrollbar-hide p-4 md:p-5 bg-[#f8fafc] flex flex-col gap-4 min-h-0">
-            {/*Loading button*/}
+        <div
+            ref={containerRef}
+            className="flex-1 overflow-y-auto scrollbar-hide p-4 md:p-5 bg-[#f8fafc] flex flex-col gap-4 min-h-0"
+        >
+            {/* Loading older messages button */}
             {hasMore && !isLoading && messages.length > 0 && (
                 <div className="flex justify-center my-1">
                     <button
@@ -137,6 +202,15 @@ export default function ChatMessages({ ticketId, requesterId }: ChatMessagesProp
                             <span>Load older messages</span>
                         )}
                     </button>
+                </div>
+            )}
+
+            {/* Today Badge */}
+            {!isLoading && messages.length > 0 && (
+                <div className="flex justify-center my-1">
+                    <span className="px-3 md:px-4 py-1 md:py-1.5 bg-white border border-gray-100 rounded-full text-[11px] md:text-[12px] font-bold text-gray-400 shadow-sm">
+                        Today
+                    </span>
                 </div>
             )}
             {/* First Loading*/}

@@ -47,8 +47,7 @@ export const useCloseTicket = ()=>{
     return useMutation({
         mutationFn:({ticketId}:{ticketId:string})=>closeTicket(ticketId),
         onSuccess:()=>{
-            queryClient.invalidateQueries({queryKey:["tickets"]})
-            queryClient.invalidateQueries({queryKey:["ticket"]})
+            queryClient.invalidateQueries({queryKey:["tickets","ticket"]})
         }
     })
 
