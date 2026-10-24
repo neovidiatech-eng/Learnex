@@ -1,8 +1,11 @@
-import { Search, MoreHorizontal, X, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { Search, MoreHorizontal, X, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, UserPlus, CheckCircle2, Lock, RotateCcw } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useGetAllTickets, useSendMessage } from "../../hooks/useTickets";
 import type { Priority, Ticket, TicketStatus } from "../../../../types/tickets";
-import TicketDetailsModal from "../../../../components/models/ticketDetailsModal";
+import TicketDetailsModal from "../../../../components/models/Tickets/ticketDetailsModal";
+import AssignTicketModal from "../../../../components/models/Tickets/AssignTicketModal";
+import CloseTicketModal from "../../../../components/models/Tickets/CloseTicketModal";
+import TicketStatusDropdown from "./TicketStatusDropdown";
 import ChatMessages from "./ChatMessages";
 
 const TABS: { label: string; value: "All" | TicketStatus }[] = [
@@ -10,6 +13,7 @@ const TABS: { label: string; value: "All" | TicketStatus }[] = [
   { label: "Open", value: "OPEN" },
   { label: "Pending", value: "IN_PROGRESS" },
   { label: "Resolved", value: "RESOLVED" },
+  { label: "Closed", value: "CLOSED" },
 ];
 
 const getInitials = (name?: string | null): string => {
@@ -21,21 +25,12 @@ const getInitials = (name?: string | null): string => {
 };
 
 const getTicketUser = (ticket?: Ticket | null) => {
-  if (!ticket) return { name: "User", photo: null, email: "" };
-  const user =
-    typeof ticket.userId === "object" && ticket.userId !== null
-      ? ticket.userId
-      : ticket.user && typeof ticket.user === "object"
-        ? ticket.user
-        : null;
-
-  const name =
-    user?.fullName ||
-    user?.email ||
-    (typeof ticket.userId === "string" ? `User #${ticket.ticketNumber || ticket.id?.slice(0, 5)}` : "User");
-  const photo = user?.profilePhoto || null;
-  const email = user?.email || "";
-  return { name, photo, email };
+  const user = ticket?.user;
+  return {
+    name: user?.fullName || "User",
+    photo: user?.profilePhoto,
+    email: user?.email || "",
+  };
 };
 
 export default function SupportChat() {
@@ -50,7 +45,10 @@ export default function SupportChat() {
 
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
 
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
+  const [ticketToAssign, setTicketToAssign] = useState<Ticket | null>(null);
 
   // Debounce search input
   useEffect(() => {
@@ -102,12 +100,12 @@ export default function SupportChat() {
     if (!activeChatId || (!messageText.trim() && !selectedFile)) return;
 
     sendMessages({
-        ticketId: activeChatId,
-        payload: {
-          message: messageText.trim(),
-          ...(selectedFile ? { attachment: selectedFile } : {}),
-        },
+      ticketId: activeChatId,
+      payload: {
+        message: messageText.trim(),
+        ...(selectedFile ? { attachment: selectedFile } : {}),
       },
+    },
       {
         onSuccess: () => {
           setMessageText("");
@@ -130,7 +128,7 @@ export default function SupportChat() {
         <div className="p-4 md:p-5 border-b border-gray-100 flex flex-col gap-3 md:gap-4 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h2 className="text-[16px] md:text-[17px] font-bold text-[#163f5f]">Conversations</h2>
+              <h2 className="text-[16px] md:text-[17px] font-bold text-[#163f5f]">Tickets</h2>
               {pagination?.totalCount !== undefined && (
                 <span className="text-[11px] font-semibold bg-[#163f5f]/10 text-[#163f5f] px-2 py-0.5 rounded-full">
                   {pagination.totalCount}
@@ -267,12 +265,14 @@ export default function SupportChat() {
           ) : tickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
               <Search className="w-8 h-8 text-gray-300 mb-2" />
-              <p className="text-sm font-semibold text-gray-600">No conversations found</p>
+              <p className="text-sm font-semibold text-gray-600">No Tickets found</p>
               <p className="text-xs text-gray-400 mt-0.5">Try adjusting your search or filters</p>
             </div>
           ) : (
             tickets.map((chat) => {
               const user = getTicketUser(chat);
+              const staff = chat.staff;
+
               return (
                 <div
                   key={chat.id}
@@ -282,12 +282,21 @@ export default function SupportChat() {
                     : "hover:bg-gray-50 border-l-4 border-l-transparent"
                     }`}
                 >
-                  <div className="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white font-bold text-[12px] md:text-[13px] shrink-0 bg-[#163f5f] shadow-sm overflow-hidden">
-                    {user.photo ? (
-                      <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
-                    ) : (
-                      getInitials(user.name)
-                    )}
+                  {/* Requester Avatar with assignment dot indicator */}
+                  <div className="relative shrink-0">
+                    <div className="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white font-bold text-[12px] md:text-[13px] bg-[#163f5f] shadow-sm overflow-hidden">
+                      {user.photo ? (
+                        <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+                      ) : (
+                        getInitials(user.name)
+                      )}
+                    </div>
+                    {/* Visual indicator for assignment status */}
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${staff ? "bg-emerald-500" : "bg-amber-400"
+                        }`}
+                      title={staff ? "Assigned" : "Unassigned ticket"}
+                    />
                   </div>
 
                   <div className="flex-1 min-w-0 flex flex-col gap-1 md:gap-1.5 mt-0.5">
@@ -318,19 +327,51 @@ export default function SupportChat() {
                       {chat.subject || "No subject"}
                     </p>
 
-                    <div className="flex items-center justify-between mt-1">
-                      <span
-                        className={`text-[10px] md:text-[11px] font-bold ${chat.priority === "URGENT"
-                          ? "text-red-500"
-                          : chat.priority === "NORMAL"
-                            ? "text-green-500"
-                            : chat.priority === "LOW"
-                              ? "text-yellow-500"
-                              : "text-orange-400"
-                          }`}
-                      >
-                        {chat.priority}
-                      </span>
+                    <div className="flex items-center justify-between mt-1 gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`text-[10px] md:text-[11px] font-bold ${chat.priority === "URGENT"
+                            ? "text-red-500"
+                            : chat.priority === "NORMAL"
+                              ? "text-green-500"
+                              : chat.priority === "LOW"
+                                ? "text-yellow-500"
+                                : "text-orange-400"
+                            }`}
+                        >
+                          {chat.priority}
+                        </span>
+
+                        <span
+                          className={`text-[9px] px-1.5 py-0.5 rounded font-semibold tracking-wide uppercase ${chat.status === "OPEN"
+                            ? "bg-blue-50 text-blue-700 border border-blue-200/60"
+                            : chat.status === "IN_PROGRESS"
+                              ? "bg-amber-50 text-amber-700 border border-amber-200/60"
+                              : chat.status === "RESOLVED"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                : "bg-gray-100 text-gray-600 border border-gray-200/60"
+                            }`}
+                        >
+                          {chat.status.replace("_", " ")}
+                        </span>
+                      </div>
+
+                      {/* Assignment Action: only shown if ticket is not yet assigned */}
+                      {!staff && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setTicketToAssign(chat);
+                            setIsAssignModalOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#163f5f]/10 text-[#163f5f] hover:bg-[#163f5f] hover:text-white transition-all cursor-pointer shadow-2xs"
+                          title="Assign ticket"
+                        >
+                          <UserPlus className="w-2.5 h-2.5 shrink-0" />
+                          <span>Assign</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -394,15 +435,66 @@ export default function SupportChat() {
                         getInitials(activeUser.name)
                       )}
                     </div>
-                    <div className="flex flex-col">
-                      <h2 className="text-[14px] md:text-[16px] font-bold text-[#163f5f]">{activeUser.name}</h2>
+                    <div className="flex flex-col min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-[14px] md:text-[16px] font-bold text-[#163f5f] truncate">{activeUser.name}</h2>
+                        <span className="text-[11px] font-semibold bg-[#163f5f]/10 text-[#163f5f] px-2 py-0.5 rounded-md shrink-0">
+                          #{activeChat.ticketNumber}
+                        </span>
+                      </div>
+                      {activeChat.subject && (
+                        <p className="text-[11px] text-gray-400 truncate max-w-[160px] sm:max-w-xs">{activeChat.subject}</p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 md:gap-3">
+                  <div className="flex items-center gap-1.5 md:gap-2">
+                    {/* Status & Close Actions */}
+                    {activeChat.status !== "CLOSED" && !activeChat.closedAt ? (
+                      <>
+                        <TicketStatusDropdown
+                          ticketId={activeChat.id}
+                          currentStatus={activeChat.status}
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => setIsCloseModalOpen(true)}
+                          className="flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition-all cursor-pointer shadow-2xs"
+                          title="Close this ticket"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                          <span className="hidden sm:inline">Close</span>
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 select-none cursor-default">
+                        <Lock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                        <span className="hidden sm:inline">Closed</span>
+                      </div>
+                    )}
+
+                    {/* Header: Clickable Assign button only if unassigned */}
+                    {!activeChat.staff && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTicketToAssign(activeChat);
+                          setIsAssignModalOpen(true);
+                        }}
+                        className="flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-[#163f5f] text-white hover:bg-[#163f5f]/90 shadow-xs"
+                        title="Assign ticket to staff"
+                      >
+                        <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                        <span>Assign</span>
+                      </button>
+                    )}
+
                     <button
                       onClick={() => setIsDetailsModalOpen(true)}
-                      className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer">
+                      className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer"
+                      title="Ticket Details"
+                    >
                       <MoreHorizontal className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
                     <button
@@ -420,8 +512,8 @@ export default function SupportChat() {
               <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
                 <Search className="w-8 h-8 text-gray-300" />
               </div>
-              <h3 className="text-lg font-bold text-[#163f5f] mb-1">No conversation selected</h3>
-              <p className="text-sm text-gray-400">Choose a conversation from the list to start chatting.</p>
+              <h3 className="text-lg font-bold text-[#163f5f] mb-1">No ticket selected</h3>
+              <p className="text-sm text-gray-400">Choose a ticket from the list to start chatting.</p>
             </div>
           )}
         </div>
@@ -440,77 +532,109 @@ export default function SupportChat() {
           )}
         </div>
 
-        {/* Chat Input */}
+        {/* Chat Input or Closed Notice */}
         {activeChat && (
-          <div className="p-3 md:p-5 bg-white border-t border-gray-100 shrink-0">
-            {selectedFile && (
-              <div className="mb-2 flex items-center gap-2 px-3 py-1.5 bg-[#f0f4f8] rounded-lg text-xs text-[#163f5f] w-fit max-w-full">
-                <Paperclip className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate max-w-[200px]">{selectedFile.name}</span>
+          activeChat.status === "CLOSED" ? (
+            <div className="p-3.5 md:p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-center gap-2 text-gray-500 text-xs md:text-sm shrink-0 select-none">
+              <Lock className="w-4 h-4 text-gray-400 shrink-0" />
+              <span>
+                This ticket is <strong className="text-gray-700">Closed</strong>.
+              </span>
+            </div>
+          ) : (
+            <div className="p-3 md:p-5 bg-white border-t border-gray-100 shrink-0">
+              {selectedFile && (
+                <div className="mb-2 flex items-center gap-2 px-3 py-1.5 bg-[#f0f4f8] rounded-lg text-xs text-[#163f5f] w-fit max-w-full">
+                  <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate max-w-[200px]">{selectedFile.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedFile(null);
+                      if (fileInputRef.current) {
+                        fileInputRef.current.value = "";
+                      }
+                    }}
+                    className="hover:text-red-500 cursor-pointer ml-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+              <div className="flex items-center gap-1 md:gap-2 bg-[#f8fafc] p-2 md:p-2.5 rounded-xl md:rounded-2xl border border-gray-200 focus-within:border-[#163f5f] focus-within:ring-1 focus-within:ring-[#163f5f] transition-all">
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) setSelectedFile(file);
+                  }}
+                />
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedFile(null);
-                    if (fileInputRef.current) {
-                      fileInputRef.current.value = "";
+                  onClick={() => fileInputRef.current?.click()}
+                  className="p-1.5 md:p-2 text-gray-400 hover:text-[#163f5f] transition-colors rounded-xl hover:bg-white shadow-sm cursor-pointer"
+                >
+                  <Paperclip className="w-4 h-4 md:w-5 md:h-5" />
+                </button>
+
+                <input
+                  type="text"
+                  placeholder="Type a message..."
+                  className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-[13px] md:text-[14px] px-2 md:px-3 text-gray-700 font-medium placeholder:font-normal"
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage();
                     }
                   }}
-                  className="hover:text-red-500 cursor-pointer ml-1"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleSendMessage}
+                  disabled={isSendingMessages || (!messageText.trim() && !selectedFile)}
+                  className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ml-1 md:ml-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <Send className="w-4 h-4 md:w-5 md:h-5 ml-0.5 md:ml-1" />
                 </button>
               </div>
-            )}
-            <div className="flex items-center gap-1 md:gap-2 bg-[#f8fafc] p-2 md:p-2.5 rounded-xl md:rounded-2xl border border-gray-200 focus-within:border-[#163f5f] focus-within:ring-1 focus-within:ring-[#163f5f] transition-all">
-              <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setSelectedFile(file);
-                }}
-              />
-              <button 
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="p-1.5 md:p-2 text-gray-400 hover:text-[#163f5f] transition-colors rounded-xl hover:bg-white shadow-sm cursor-pointer"
-              >
-                <Paperclip className="w-4 h-4 md:w-5 md:h-5" />
-              </button>
-
-              <input
-                type="text"
-                placeholder="Type a message..."
-                className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-[13px] md:text-[14px] px-2 md:px-3 text-gray-700 font-medium placeholder:font-normal"
-                value={messageText}
-                onChange={(e) => setMessageText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSendMessage();
-                  }
-                }}
-              />
-
-              <button 
-                type="button"
-                onClick={handleSendMessage}
-                disabled={isSendingMessages || (!messageText.trim() && !selectedFile)}
-                className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ml-1 md:ml-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Send className="w-4 h-4 md:w-5 md:h-5 ml-0.5 md:ml-1" />
-              </button>
             </div>
-          </div>
+          )
         )}
 
       </div>
+      {/* Modals */}
       <TicketDetailsModal
         isOpen={isDetailsModalOpen}
         onClose={() => setIsDetailsModalOpen(false)}
         ticketId={activeChatId}
       />
+      {ticketToAssign && (
+        <AssignTicketModal
+          isOpen={isAssignModalOpen}
+          onClose={() => {
+            setIsAssignModalOpen(false);
+            setTicketToAssign(null);
+          }}
+          ticketId={ticketToAssign.id}
+          ticketNumber={ticketToAssign.ticketNumber}
+          currentStaffId={ticketToAssign.staff?.id}
+          currentStaffName={ticketToAssign.staff?.fullName}
+        />
+      )}
+      {activeChat && (
+        <CloseTicketModal
+          isOpen={isCloseModalOpen}
+          onClose={() => setIsCloseModalOpen(false)}
+          ticketId={activeChat.id}
+          ticketNumber={activeChat.ticketNumber}
+          ticketSubject={activeChat.subject}
+        />
+      )}
 
     </div>
   );

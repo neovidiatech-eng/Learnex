@@ -1,5 +1,3 @@
-import Pagination from "../components/ui/Pagination";
-
 
 export type Priority = "LOW" | "NORMAL" | "HIGH" | "URGENT"
 
@@ -12,7 +10,8 @@ export interface RoleTranslation {
 
 export interface Role {
     slug: string;
-    roleTranslation: RoleTranslation[];
+    roleTranslation?: RoleTranslation[];
+    roleTranslations?: RoleTranslation[];
 }
 
 export interface TicketUser {
@@ -26,6 +25,7 @@ export interface TicketUser {
 export interface TicketAssignedStaff {
     id: string;
     fullName?: string;
+    name?: string;
     email?: string;
     profilePhoto?: string | null;
 }
@@ -37,8 +37,10 @@ export interface Ticket {
     status: TicketStatus;
     priority: Priority;
     userId: TicketUser | string;
-    assignedStaffId?: TicketAssignedStaff | string | null;
+    assignedStaffId?: string | null;
     user?: TicketUser;
+    staff?: TicketAssignedStaff;
+    assignedTo?: TicketAssignedStaff;
     assignedStaff?: TicketAssignedStaff;
     lastMessageAt?: string;
     resolvedAt?: string | null;
@@ -99,4 +101,8 @@ export interface MessagesPayload{
     message:string;
     attachment?:File
 
+}
+
+export interface AssignTicketPayload{
+    staffId:string;
 }

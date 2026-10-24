@@ -1,5 +1,5 @@
 import api from "../../../lib/axios";
-import type { MessageResponse, MessagesPayload, Ticket, TicketsResponse } from "../../../types/tickets";
+import type { AssignTicketPayload, MessageResponse, MessagesPayload, Ticket, TicketsResponse } from "../../../types/tickets";
 import type { TicketStatus, Priority } from "../../../types/tickets";
 
 export interface GetTicketsParams {
@@ -68,7 +68,24 @@ export const sendMessages = async (ticketId: string, payload: MessagesPayload) =
         return response.data
     }
 
-    const response = await api.post(`/api/v1/admin/tickets/${ticketId}/send-message`,payload)
+    const response = await api.post(`/api/v1/admin/tickets/${ticketId}/send-message`, payload)
+    return response.data
+
+}
+
+export const closeTicket = async (ticketId: string) => {
+    const response = await api.post(`/api/v1/admin/tickets/${ticketId}/close`)
+    return response.data
+
+}
+
+export const changeTicketStatus = async (ticketId: string, status: TicketStatus) => {
+    const response = await api.patch(`/api/v1/admin/tickets/${ticketId}/status`, { status })
+    return response.data
+}
+
+export const assignTicket = async (ticketId: string, payload: AssignTicketPayload) => {
+    const response = await api.patch(`/api/v1/admin/tickets/${ticketId}/assign`, payload)
     return response.data
 
 }

@@ -4,6 +4,8 @@ import DashboardLayout from '../components/layouts/DashboardLayout'
 import AuthLayout from '../pages/Auth/components/AuthLayout'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import ProtectedRoute from './ProtectedRoute'
+import Login from '../pages/Auth/Login'
+import AddCourseModal from '../components/models/Course/AddCourseModal'
 
 // Lazy loaded page components
 const Dashboard = lazy(() => import('../features/admin/pages/Dashboard'))
@@ -12,8 +14,6 @@ const Teachers = lazy(() => import('../features/admin/pages/Teachers'))
 const Courses = lazy(() => import('../features/admin/pages/Courses'))
 const CourseDetails = lazy(() => import('../features/admin/pages/CourseDetails/CourseDetails'))
 const Categories = lazy(() => import('../features/admin/pages/Categories/Categories'))
-import Login from '../pages/Auth/Login'
-import AddCourseModal from '../components/models/Course/AddCourseModal'
 const Register = lazy(() => import('../pages/Auth/Register'))
 const ForgotPassword = lazy(() => import('../pages/Auth/ForgotPassword'))
 const ResetPassword = lazy(() => import('../pages/Auth/ResetPassword'))

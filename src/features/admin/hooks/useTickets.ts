@@ -1,6 +1,6 @@
 import { useQuery,useMutation, useQueryClient } from "@tanstack/react-query"
-import { getAllTickets, type GetTicketsParams, getTicketById, getMessagesByTicketId, type GetMessagesByTicketIdParams, sendMessages } from "../services/ticketsService"
-import type { MessagesPayload } from "../../../types/tickets";
+import { getAllTickets, type GetTicketsParams, getTicketById, getMessagesByTicketId, type GetMessagesByTicketIdParams, sendMessages, assignTicket, closeTicket, changeTicketStatus } from "../services/ticketsService"
+import type { AssignTicketPayload, MessagesPayload, TicketStatus } from "../../../types/tickets";
 
 
 export const useGetAllTickets = (params: GetTicketsParams = {}) => {
@@ -40,4 +40,42 @@ export const useSendMessage = ()=>{
         }
     })
 
+}
+
+export const useCloseTicket = ()=>{
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn:({ticketId}:{ticketId:string})=>closeTicket(ticketId),
+        onSuccess:()=>{
+            queryClient.invalidateQueries({queryKey:["tickets"]})
+            queryClient.invalidateQueries({queryKey:["ticket"]})
+        }
+    })
+
+}
+
+
+export const useChangeTicketStatus = ()=>{
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn:({ticketId,status}:{ticketId:string,status:TicketStatus})=>changeTicketStatus(ticketId,status),
+        onSuccess:()=>{
+            queryClient.invalidateQueries({queryKey: ["tickets"]})
+            queryClient.invalidateQueries({queryKey: ["ticket"]})
+        },
+    })
+
+}
+
+
+export const useAssignTickets = () =>{
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn:({ticketId,payload}:{ticketId:string,payload:AssignTicketPayload})=>assignTicket(ticketId,payload),
+        onSuccess:()=>{
+            queryClient.invalidateQueries({queryKey:["tickets"]})
+            queryClient.invalidateQueries({queryKey:["ticket"]})
+        }
+
+    })
 }
