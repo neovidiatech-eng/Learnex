@@ -62,14 +62,19 @@ const data=[
         expenses: 7500
     },
 ]
-export default function RevenueBar() {
+interface RevenueBarProps {
+  data?: Array<{ month: string; revenue: number; expenses?: number }>;
+}
+
+export default function RevenueBar({ data: customData }: RevenueBarProps = {}) {
+  const chartData = customData && customData.length > 0 ? customData : data;
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow duration-200">
     <h3 className="text-md font-semibold text-black">Revenue vs Expenses</h3>
     <p className="text-xs text-gray-500 pb-3">Monthly financial overview</p>
 <ResponsiveContainer width="100%" height={300}>
 
-                 <AreaChart data={data} margin={{ top: 5, right: 30, left: 0, bottom: 15 }}>
+                 <AreaChart data={chartData} margin={{ top: 5, right: 30, left: 0, bottom: 15 }}>
  
                      <defs>
                          <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -114,7 +119,7 @@ export default function RevenueBar() {
 </ResponsiveContainer>
 <div className="flex justify-center gap-1">
     <div className="flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-[#163f5f]"></div>
+        <div className="w-2 h-2 rounded-full bg-primary"></div>
         <span className="text-xs">Revenue</span>
     </div>
     <div className="flex items-center gap-2">

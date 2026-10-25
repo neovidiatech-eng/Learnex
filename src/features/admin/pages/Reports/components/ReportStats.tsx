@@ -1,54 +1,78 @@
-import { GraduationCap, Users, BookOpen, DollarSign } from "lucide-react"
+import { GraduationCap, Users, BookOpen, DollarSign, Activity } from "lucide-react"
 import StatCard from "../../../../../components/ui/Card"
+import type { ReportCards } from "../../../../../types/report"
 
-const stats = [
-  {
-    label: 'Total Students',
-    value: '2,580',
-    description: 'Across all courses',
-    icon: <GraduationCap size={20} />,
-    iconBg: 'bg-blue-50',
-    iconColor: 'text-blue-500',
-    trend: '+12.4% this month',
-    trendType: 'up' as const,
-  },
-  {
-    label: 'Total Teachers',
-    value: '48',
-    description: '8 pending approval',
-    icon: <Users size={20} />,
-    iconBg: 'bg-purple-50',
-    iconColor: 'text-purple-500',
-    trend: '+4 this month',
-    trendType: 'up' as const,
-  },
-  {
-    label: 'Active Courses',
-    value: '34',
-    description: '9 in draft',
-    icon: <BookOpen size={20} />,
-    iconBg: 'bg-sky-50',
-    iconColor: 'text-sky-500',
-    trend: '+6 this month',
-    trendType: 'up' as const,
-  },
-  {
-    label: 'Monthly Revenue',
-    value: '$98,700',
-    description: 'Nov 2024',
-    icon: <DollarSign size={20} />,
-    iconBg: 'bg-emerald-50',
-    iconColor: 'text-emerald-500',
-    trend: '+14.8% vs last',
-    trendType: 'up' as const,
-  },
-]
-export default function ReportStats() {
+interface ReportStatsProps {
+  cards?: ReportCards;
+}
+
+export default function ReportStats({ cards }: ReportStatsProps) {
+  const stats = [
+    {
+      label: 'Total Students',
+      value: cards?.totalStudents?.count?.toLocaleString() ?? '0',
+      description: cards?.totalStudents?.subTitle ?? 'Across all courses',
+      icon: <GraduationCap size={20} />,
+      iconBg: 'bg-blue-50',
+      iconColor: 'text-blue-500',
+      trend: cards?.totalStudents
+        ? `${cards.totalStudents.growthPercent >= 0 ? '+' : ''}${cards.totalStudents.growthPercent}% this month`
+        : undefined,
+      trendType: (cards?.totalStudents && cards.totalStudents.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+    },
+    {
+      label: 'Total Teachers',
+      value: cards?.totalTeachers?.count?.toLocaleString() ?? '0',
+      description: `${cards?.totalTeachers?.pendingApprovalCount ?? 0} pending approval`,
+      icon: <Users size={20} />,
+      iconBg: 'bg-purple-50',
+      iconColor: 'text-purple-500',
+      trend: cards?.totalTeachers ? `+${cards.totalTeachers.thisMonthCount} this month` : undefined,
+      trendType: 'up' as const,
+    },
+    {
+      label: 'Active Courses',
+      value: cards?.activeCourses?.count?.toLocaleString() ?? '0',
+      description: `${cards?.activeCourses?.draftCount ?? 0} in draft`,
+      icon: <BookOpen size={20} />,
+      iconBg: 'bg-sky-50',
+      iconColor: 'text-sky-500',
+      trend: cards?.activeCourses ? `+${cards.activeCourses.thisMonthCount} this month` : undefined,
+      trendType: 'up' as const,
+    },
+    {
+      label: 'Monthly Revenue',
+      value: cards?.monthlyRevenue
+        ? `$${cards.monthlyRevenue.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : '$0.00',
+      description: cards?.monthlyRevenue?.monthName ?? '',
+      icon: <DollarSign size={20} />,
+      iconBg: 'bg-emerald-50',
+      iconColor: 'text-emerald-500',
+      trend: cards?.monthlyRevenue
+        ? `${cards.monthlyRevenue.growthPercent >= 0 ? '+' : ''}${cards.monthlyRevenue.growthPercent}% vs last`
+        : undefined,
+      trendType: (cards?.monthlyRevenue && cards.monthlyRevenue.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+    },
+    {
+      label: 'Active Sessions',
+      value: cards?.activeSessions?.count?.toLocaleString() ?? '0',
+      description: cards?.activeSessions?.subTitle ?? 'Right now',
+      icon: <Activity size={20} />,
+      iconBg: 'bg-rose-50',
+      iconColor: 'text-rose-500',
+      trend: cards?.activeSessions
+        ? `${cards.activeSessions.growthPercent >= 0 ? '+' : ''}${cards.activeSessions.growthPercent}%`
+        : undefined,
+      trendType: (cards?.activeSessions && cards.activeSessions.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-4">
-        {stats.map((stat) => (
-            <StatCard key={stat.label} {...stat} />
-        ))}
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 my-4">
+      {stats.map((stat) => (
+        <StatCard key={stat.label} {...stat} />
+      ))}
     </div>
-  )
+  );
 }
