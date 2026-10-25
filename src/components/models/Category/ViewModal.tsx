@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { BookOpen, Globe, X, Loader2, Image as ImageIcon } from "lucide-react";
 import type { Categories } from "../../../types/categories";
 import { useGetCategoryById } from "../../../features/admin/hooks/useCategories";
+import { useTranslation } from "react-i18next";
 
 interface ViewModalProps {
     isOpen: boolean;
@@ -10,13 +11,14 @@ interface ViewModalProps {
 }
 
 export default function ViewModal({ isOpen, onClose, category }: ViewModalProps) {
+    const { t } = useTranslation();
     const { data: categoryDetails, isLoading } = useGetCategoryById(category?.id, isOpen);
     const [imageError, setImageError] = useState(false);
 
     const currentCategory = categoryDetails || category;
 
     const categoryName = currentCategory?.translations?.[0]?.name || currentCategory?.slug || "";
-    const categoryDescription = currentCategory?.translations?.[0]?.description || currentCategory?.description || "No description provided.";
+    const categoryDescription = currentCategory?.translations?.[0]?.description || currentCategory?.description || t("modals.categories.noDescription", "No description provided.");
     const categoryImage = currentCategory?.image;
     const imageUrl = typeof categoryImage === "string" && categoryImage.trim()
         ? (categoryImage.startsWith("http")
@@ -52,8 +54,8 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                             <Globe className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Category Details</h2>
-                            <p className="text-[13px] font-medium text-slate-500">View category information below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.categories.viewTitle", "Category Details")}</h2>
+                            <p className="text-[13px] font-medium text-slate-500">{t("modals.categories.viewDesc", "View category information below.")}</p>
                         </div>
                     </div>
                     <button
@@ -91,7 +93,7 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                                         </div>
                                     )}
                                 </div>
-                                <div>
+                                <div className="text-center sm:text-left rtl:sm:text-right">
                                     <h3 className="text-lg font-bold text-[#1a1a2e]">{categoryName}</h3>
                                     <p className="text-xs text-slate-500 font-medium">Slug: {currentCategory?.slug}</p>
                                 </div>
@@ -100,7 +102,7 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                             {/* Stats Grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="col-span-1 sm:col-span-2 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-1">Description</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-1">{t("modals.categories.description", "Description")}</p>
                                     <p className="text-[14px] text-slate-700 leading-relaxed">{categoryDescription}</p>
                                 </div>
                                 <div className="col-span-1 sm:col-span-2 w-full bg-white border border-gray-100 rounded-2xl p-4 shadow-sm overflow-y-auto max-h-48">
@@ -109,7 +111,7 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                                             <BookOpen className="w-5 h-5" />
                                         </div>
                                         <div className="flex-1">
-                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses</p>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.courses", "Courses")}</p>
                                             <p className="text-[14px] font-bold text-[#1a1a2e]">{currentCategory?.coursesCount ?? 0}</p>
                                         </div>
                                     </div>
@@ -137,7 +139,7 @@ export default function ViewModal({ isOpen, onClose, category }: ViewModalProps)
                             onClick={onClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Close
+                            {t("common.close", "Close")}
                         </button>
                     </div>
                 </div>

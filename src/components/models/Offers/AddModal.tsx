@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Activity, BookOpen, Calendar, ChartNoAxesGantt, GraduationCap, ListSortDescending, Percent, User, Users, X } from "lucide-react";
 import { DatePicker, Select, message } from 'antd';
 import dayjs from 'dayjs';
+import { useTranslation } from "react-i18next";
 import { useStudents } from "../../../features/admin/hooks/useStudents";
 import { useTeachers } from "../../../features/admin/hooks/useTeachers";
 import { useCourses } from "../../../features/admin/hooks/useCourses";
@@ -18,6 +19,8 @@ interface AddModalProps {
 }
 
 export default function AddModal({ isOpen, onClose }: AddModalProps) {
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.language === 'ar';
 
     const {
         register,
@@ -49,10 +52,15 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
     const { data: teachersData, isLoading: isLoadingTeachers } = useTeachers("1", "100");
     const { mutate: addOffer, isPending } = useAddOffer();
 
-    const courseOptions = coursesData?.data?.courses?.map((course) => ({
-        value: course.id,
-        label: course.translations?.[0]?.title || `Course #${course.id}`,
-    })) || [];
+    const courseOptions = coursesData?.data?.courses?.map((course) => {
+        const title = course.translations?.find((tr) => tr.locale === (isRtl ? 'ar' : 'en'))?.title
+            || course.translations?.[0]?.title
+            || `Course #${course.id}`;
+        return {
+            value: course.id,
+            label: title,
+        };
+    }) || [];
 
     const studentOptions = studentsData?.data?.students?.map((student) => ({
         value: student.id,
@@ -103,7 +111,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
             status: (data.status?.toUpperCase() as any) || "ACTIVE",
             translations: [
                 {
-                    locale: "en",
+                    locale: isRtl ? "ar" : "en",
                     name: data.name,
                     offerDesc: data.offerDesc,
                 }
@@ -114,12 +122,12 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
 
         addOffer(payload, {
             onSuccess: () => {
-                message.success("Offer created successfully!");
+                message.success(t('common.success', 'Operation completed successfully'));
                 handleClose();
             },
             onError: (error: any) => {
                 const validationDetail = error?.response?.data?.validationError?.[0]?.details?.[0]?.message;
-                const errorMsg = validationDetail || error?.response?.data?.message || error?.response?.data?.error_message || error?.message || "Failed to create offer";
+                const errorMsg = validationDetail || error?.response?.data?.message || error?.response?.data?.error_message || error?.message || t('common.error', 'Something went wrong');
                 message.error(errorMsg);
             }
         });
@@ -127,15 +135,14 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
 
     if (!isOpen) return null;
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center ">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
                 onClick={handleClose}
-            >
-            </div>
+            />
 
-            {/* Model Content */}
+            {/* Modal Content */}
             <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
@@ -143,8 +150,8 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                             <User className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Add New Offer</h2>
-                            <p className="text-[13px] font-medium text-slate-500">Enter offer details below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t('offers.addTitle', 'Add New Offer')}</h2>
+                            <p className="text-[13px] font-medium text-slate-500">{t('offers.addDesc', 'Enter offer details below.')}</p>
                         </div>
                     </div>
                     <button
@@ -165,19 +172,19 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
                                     <ChartNoAxesGantt className="w-3.5 h-3.5" />
-                                    Title <span className="text-red-500">*</span>
+                                    {t('offers.title', 'Title')} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.name ? 'border-red-500' : 'border-slate-200'}`}
-                                    placeholder="Enter title"
+                                    placeholder={t('offers.titlePlaceholder', 'Enter title')}
                                     {...register("name")}
                                 />
                                 {errors.name && <span className="text-xs text-red-500 mt-1 block">{errors.name.message}</span>}
                             </div>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <BookOpen className="w-3.5 h-3.5" /> Course <span className="text-red-500">*</span>
+                                    <BookOpen className="w-3.5 h-3.5" /> {t('offers.course', 'Course')} <span className="text-red-500">*</span>
                                 </label>
                                 <Controller
                                     name="courseId"
@@ -188,7 +195,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                                             showSearch
                                             value={field.value || null}
                                             onChange={(val) => field.onChange(val)}
-                                            placeholder="Select course"
+                                            placeholder={t('offers.selectCourse', 'Select course')}
                                             className={`w-full rounded-2xl border h-11 p-2.5 text-[13px] text-slate-800 font-medium outline-none focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer ${errors.courseId ? 'border-red-500' : 'border-slate-200'}`}
                                             options={courseOptions}
                                             loading={isLoadingCourses}
@@ -205,7 +212,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         {/* Target Select */}
                         <div className='w-full'>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <Users className="w-3.5 h-3.5" /> Target <span className="text-red-500">*</span>
+                                <Users className="w-3.5 h-3.5" /> {t('offers.target', 'Target')} <span className="text-red-500">*</span>
                             </label>
                             <Controller
                                 name="target"
@@ -215,15 +222,15 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                                         {...field}
                                         value={typeof field.value === "object" && field.value !== null ? (field.value as any).value : (field.value || null)}
                                         onChange={(val) => field.onChange(val)}
-                                        placeholder="Select target"
+                                        placeholder={t('offers.selectTarget', 'Select target')}
                                         className={`w-full rounded-2xl border h-11 p-2.5 text-[13px] text-slate-800 font-medium outline-none focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer ${errors.target ? 'border-red-500' : 'border-slate-200'}`}
                                         options={[
-                                            { value: "ALL_USERS", label: "All Users" },
-                                            { value: "ALL_STUDENTS", label: "All Students" },
-                                            { value: "ALL_TEACHERS", label: "All Teachers" },
-                                            { value: "SPECIFIC_STUDENTS", label: "Specific Students" },
-                                            { value: "SPECIFIC_TEACHERS", label: "Specific Teachers" },
-                                            { value: "NEW_USERS", label: "New Users" },
+                                            { value: "ALL_USERS", label: t('offers.targetAllUsers', 'All Users') },
+                                            { value: "ALL_STUDENTS", label: t('offers.targetAllStudents', 'All Students') },
+                                            { value: "ALL_TEACHERS", label: t('offers.targetAllTeachers', 'All Teachers') },
+                                            { value: "SPECIFIC_STUDENTS", label: t('offers.targetSpecificStudents', 'Specific Students') },
+                                            { value: "SPECIFIC_TEACHERS", label: t('offers.targetSpecificTeachers', 'Specific Teachers') },
+                                            { value: "NEW_USERS", label: t('offers.targetNewUsers', 'New Users') },
                                         ]}
                                     />
                                 )}
@@ -235,7 +242,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         {targetValue === "SPECIFIC_STUDENTS" && (
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <GraduationCap className="w-3.5 h-3.5" /> Specific Students <span className="text-red-500">*</span>
+                                    <GraduationCap className="w-3.5 h-3.5" /> {t('offers.specificStudents', 'Specific Students')} <span className="text-red-500">*</span>
                                 </label>
                                 <Controller
                                     name="studentIds"
@@ -247,7 +254,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                                             showSearch
                                             allowClear
                                             maxTagCount="responsive"
-                                            placeholder="Select students"
+                                            placeholder={t('offers.selectStudents', 'Select students')}
                                             className="w-full custom-select"
                                             options={studentOptions}
                                             loading={isLoadingStudents}
@@ -265,7 +272,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         {targetValue === "SPECIFIC_TEACHERS" && (
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Users className="w-3.5 h-3.5" /> Specific Teachers <span className="text-red-500">*</span>
+                                    <Users className="w-3.5 h-3.5" /> {t('offers.specificTeachers', 'Specific Teachers')} <span className="text-red-500">*</span>
                                 </label>
                                 <Controller
                                     name="teacherIds"
@@ -277,7 +284,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                                             showSearch
                                             allowClear
                                             maxTagCount="responsive"
-                                            placeholder="Select teachers"
+                                            placeholder={t('offers.selectTeachers', 'Select teachers')}
                                             className="w-full custom-select"
                                             options={teacherOptions}
                                             loading={isLoadingTeachers}
@@ -295,7 +302,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Percent className="w-3.5 h-3.5" /> Offer Type <span className="text-red-500">*</span>
+                                    <Percent className="w-3.5 h-3.5" /> {t('offers.offerType', 'Offer Type')} <span className="text-red-500">*</span>
                                 </label>
                                 <Controller
                                     name="offerType"
@@ -305,11 +312,11 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                                             {...field}
                                             value={typeof field.value === "object" && field.value !== null ? (field.value as any).value : (field.value || null)}
                                             onChange={(val) => field.onChange(val)}
-                                            placeholder="Select type"
+                                            placeholder={t('offers.selectType', 'Select type')}
                                             className={`w-full rounded-2xl border h-11 p-2.5 text-[13px] text-slate-800 font-medium outline-none focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all bg-white cursor-pointer ${errors.offerType ? 'border-red-500' : 'border-slate-200'}`}
                                             options={[
-                                                { value: "PERCENTAGE", label: "Percentage" },
-                                                { value: "FIXED", label: "Fixed" },
+                                                { value: "PERCENTAGE", label: t('offers.percentage', 'Percentage') },
+                                                { value: "FIXED", label: t('offers.fixed', 'Fixed') },
                                             ]}
                                         />
                                     )}
@@ -318,14 +325,14 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                             </div>
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Percent className="w-3.5 h-3.5" /> Discount <span className="text-red-500">*</span>
+                                    <Percent className="w-3.5 h-3.5" /> {t('offers.discount', 'Discount')} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="number"
                                     min="1"
                                     step="any"
                                     className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.discount ? 'border-red-500' : 'border-slate-200'}`}
-                                    placeholder="e.g. 25"
+                                    placeholder={t('offers.discountPlaceholder', 'e.g. 25')}
                                     {...register("discount", { valueAsNumber: true })}
                                 />
                                 {errors.discount && <span className="text-xs text-red-500 mt-1 block">{errors.discount.message}</span>}
@@ -335,11 +342,11 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         {/* Description */}
                         <div className="w-full">
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <ListSortDescending className="w-3.5 h-3.5" /> Description <span className="text-red-500">*</span>
+                                <ListSortDescending className="w-3.5 h-3.5" /> {t('offers.description', 'Description')} <span className="text-red-500">*</span>
                             </label>
                             <textarea
                                 className={`w-full max-h-40 min-h-12 rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.offerDesc ? 'border-red-500' : 'border-slate-200'}`}
-                                placeholder="e.g. 10% off on all courses"
+                                placeholder={t('offers.descriptionPlaceholder', 'e.g. 10% off on all courses')}
                                 {...register("offerDesc")}
                             ></textarea>
                             {errors.offerDesc && <span className="text-xs text-red-500 mt-1 block">{errors.offerDesc.message}</span>}
@@ -349,7 +356,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Calendar className="w-3.5 h-3.5" /> Start Date <span className="text-red-500">*</span>
+                                    <Calendar className="w-3.5 h-3.5" /> {t('offers.startDate', 'Start Date')} <span className="text-red-500">*</span>
                                 </label>
                                 <Controller
                                     name="startDate"
@@ -368,7 +375,7 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                             </div>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Calendar className="w-3.5 h-3.5" /> End Date <span className="text-red-500">*</span>
+                                    <Calendar className="w-3.5 h-3.5" /> {t('offers.endDate', 'End Date')} <span className="text-red-500">*</span>
                                 </label>
                                 <Controller
                                     name="endDate"
@@ -387,16 +394,16 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                             </div>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Activity className="w-3.5 h-3.5" /> Status <span className="text-red-500">*</span>
+                                    <Activity className="w-3.5 h-3.5" /> {t('common.status', 'Status')} <span className="text-red-500">*</span>
                                 </label>
                                 <select
-                                    className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
+                                    className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200 cursor-pointer"
                                     {...register("status")}
                                 >
-                                    <option value="ACTIVE">Active</option>
-                                    <option value="INACTIVE">Inactive</option>
-                                    <option value="SCHEDULED">Scheduled</option>
-                                    <option value="EXPIRED">Expired</option>
+                                    <option value="ACTIVE">{t('offers.statusActive', 'Active')}</option>
+                                    <option value="INACTIVE">{t('offers.statusInactive', 'Inactive')}</option>
+                                    <option value="SCHEDULED">{t('offers.statusScheduled', 'Scheduled')}</option>
+                                    <option value="EXPIRED">{t('offers.statusExpired', 'Expired')}</option>
                                 </select>
                             </div>
                         </div>
@@ -409,14 +416,14 @@ export default function AddModal({ isOpen, onClose }: AddModalProps) {
                             onClick={handleClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Cancel
+                            {t('common.cancel', 'Cancel')}
                         </button>
                         <button
                             type="submit"
                             disabled={isPending}
                             className="px-6 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {isPending ? "Saving..." : "Save Offer"}
+                            {isPending ? t('common.saving', 'Saving...') : t('offers.saveOffer', 'Save Offer')}
                         </button>
                     </div>
                 </form>

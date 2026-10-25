@@ -7,6 +7,7 @@ import ViewCertificateModal, {
   type CertificateModalData,
 } from "../../../../components/models/ViewCertificateModal";
 import CertificatesStats from "./CertificatesStats";
+import { useTranslation } from "react-i18next";
 
 export interface CertificateItem {
   id: string;
@@ -96,6 +97,7 @@ const getInitials = (name: string) => {
 };
 
 export default function Certificates() {
+  const { t, i18n } = useTranslation();
   const [certificates, setCertificates] = useState<CertificateItem[]>(INITIAL_CERTIFICATES);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateModalData | null>(null);
@@ -114,7 +116,6 @@ export default function Certificates() {
     );
   }, [certificates, searchTerm]);
 
-
   // Handlers
   const handleView = (certificate: CertificateItem) => {
     setSelectedCertificate(certificate);
@@ -122,7 +123,6 @@ export default function Certificates() {
   };
 
   const handleDownload = (certificate: CertificateItem) => {
-    // Quick download trigger / user feedback
     alert(`Downloading certificate for ${certificate.studentName} (${certificate.credentialId})`);
   };
 
@@ -141,10 +141,10 @@ export default function Certificates() {
   // Table Columns (4 Columns: Student, Course, Date, Actions)
   const columns: any = useMemo(
     () => [
-      // 1. Student Name (اسم الطالب)
+      // 1. Student Name
       columnHelper.accessor("studentName", {
         id: "studentName",
-        header: "STUDENT",
+        header: t("certificates.colStudent"),
         cell: (info) => (
           <div className="flex items-center gap-3 min-w-50">
             <div className="w-9 h-9 rounded-full bg-primary/10 text-primary border border-primary/15 flex items-center justify-center text-xs font-bold shrink-0">
@@ -164,10 +164,10 @@ export default function Certificates() {
         ),
       }),
 
-      // 2. Course Name (اسم الكورس)
+      // 2. Course Name
       columnHelper.accessor("courseName", {
         id: "courseName",
-        header: "COURSE",
+        header: t("certificates.colCourse"),
         cell: (info) => (
           <div className="flex items-center gap-2.5 min-w-55">
             <div className="w-8 h-8 rounded-lg bg-[#f4f7fa] flex items-center justify-center text-primary shrink-0 border border-primary/5">
@@ -187,14 +187,15 @@ export default function Certificates() {
         ),
       }),
 
-      // 3. Date (التاريخ)
+      // 3. Date
       columnHelper.accessor("issueDate", {
         id: "issueDate",
-        header: "DATE",
+        header: t("certificates.colIssueDate"),
         cell: (info) => {
           const dateVal = info.getValue();
+          const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-US";
           const formattedDate = dateVal
-            ? new Date(dateVal).toLocaleDateString("en-US", {
+            ? new Date(dateVal).toLocaleDateString(locale, {
                 month: "short",
                 day: "numeric",
                 year: "numeric",
@@ -213,38 +214,38 @@ export default function Certificates() {
       // 4. Actions 
       columnHelper.display({
         id: "actions",
-        header: "ACTIONS",
+        header: t("certificates.colActions"),
         cell: (info) => (
           <div className="flex items-center gap-2 text-[#8b9ab0]">
             <button
               onClick={() => handleView(info.row.original)}
               className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
-              title="View Certificate"
-              aria-label="View Certificate"
+              title={t("certificates.viewCertificate")}
+              aria-label={t("certificates.viewCertificate")}
             >
-              <Eye className="w-4 h-4 hover:cursor-pointer" />
+              <Eye className="w-4 h-4" />
             </button>
             <button
               onClick={() => handleDownload(info.row.original)}
               className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
-              title="Download PDF"
-              aria-label="Download PDF"
+              title={t("certificates.downloadPdf")}
+              aria-label={t("certificates.downloadPdf")}
             >
-              <Download className="w-4 h-4 hover:cursor-pointer" />
+              <Download className="w-4 h-4" />
             </button>
             <button
               onClick={() => handleDeleteClick(info.row.original)}
               className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer"
-              title="Delete Certificate"
-              aria-label="Delete Certificate"
+              title={t("certificates.deleteCertificate")}
+              aria-label={t("certificates.deleteCertificate")}
             >
-              <Trash2 className="w-4 h-4 hover:cursor-pointer" />
+              <Trash2 className="w-4 h-4" />
             </button>
           </div>
         ),
       }),
     ],
-    []
+    [t, i18n.language]
   );
 
   return (
@@ -252,9 +253,9 @@ export default function Certificates() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="page-title">Certificates</h1>
+          <h1 className="page-title">{t("certificates.title")}</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
-            {filteredCertificates.length} certificates found
+            {t("certificates.foundCount", { count: filteredCertificates.length })}
           </p>
         </div>
       </div>
@@ -267,13 +268,13 @@ export default function Certificates() {
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-center justify-between p-5 border-b border-primary/5 gap-4">
           <div className="relative w-full sm:max-w-100">
-            <Search className="w-4 h-4 text-[#8b9ab0] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8b9ab0] absolute start-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by student, course, or ID..."
+              placeholder={t("certificates.searchBy")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-9.5 pl-9 pr-4 bg-[#f4f7fa] border-none rounded-lg text-[13px] text-[#1a1a2e] placeholder-[#8b9ab0] outline-none focus:ring-1 focus:ring-primary/20 transition-all"
+              className="w-full h-9.5 ps-9 pe-4 bg-[#f4f7fa] border-none rounded-lg text-[13px] text-[#1a1a2e] placeholder-[#8b9ab0] outline-none focus:ring-1 focus:ring-primary/20 transition-all"
             />
           </div>
         </div>

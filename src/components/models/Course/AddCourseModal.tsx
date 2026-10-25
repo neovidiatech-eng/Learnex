@@ -4,6 +4,7 @@ import Stepper from "../../ui/Stepper";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import { courseSchema, type CourseFormData } from "../../../lib/schema/CourseSchema";
 import { useCreateCourse, useUpdateCourse, useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
@@ -22,8 +23,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { parseWhatYouWillLearn } from "../../../utils/courseUtils";
 
-
 export default function AddCourseModal() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { id } = useParams();
@@ -121,7 +122,6 @@ export default function AddCourseModal() {
     }
   };
 
-  
   const handleBack = () => {
     setCurrentStep((prev) => Math.max(prev - 1, 0));
   };
@@ -326,7 +326,6 @@ export default function AddCourseModal() {
 
   const onInvalid = (errors: any) => {
     console.log("Form Validation Errors:", errors);
-    alert("Please make sure all required fields in previous steps are filled correctly.");
   };
 
   if (isEditing && isLoadingCourse) {
@@ -341,16 +340,16 @@ export default function AddCourseModal() {
     <div className="w-full mx-auto px-4 py-8 relative">
       <button
         onClick={() => navigate("/courses")}
-        className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#163f5f] transition-colors mb-6"
+        className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#163f5f] transition-colors mb-6 cursor-pointer"
       >
-        <ArrowLeft size={16} />
-        Back to Courses
+        <ArrowLeft size={16} className="rtl:rotate-180" />
+        {t('courses.backToCourses', 'Back to Courses')}
       </button>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
         <div className="flex justify-between items-center mb-2">
           <h1 className="text-xl font-bold text-[#163f5f]">
-            {isEditing ? "Edit Course" : "Add New Course"}
+            {isEditing ? t('courses.editTitle', 'Edit Course') : t('courses.addTitle', 'Add New Course')}
           </h1>
         </div>
 
@@ -383,8 +382,8 @@ export default function AddCourseModal() {
                   onClick={handleBack}
                   className="px-5 py-2.5 text-sm font-semibold text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  <ChevronLeft size={16} />
-                  Back
+                  <ChevronLeft size={16} className="rtl:rotate-180" />
+                  {t('courses.back', 'Back')}
                 </button>
               )}
 
@@ -395,19 +394,24 @@ export default function AddCourseModal() {
                   onClick={handleNext}
                   className="px-5 py-2.5 text-sm font-semibold text-white bg-[#163f5f] rounded-lg hover:bg-[#163f5f]/90 transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                  Next Step
-                  <ChevronRight size={16} />
+                  {t('courses.nextStep', 'Next Step')}
+                  <ChevronRight size={16} className="rtl:rotate-180" />
                 </button>
               ) : (
                 <button
                   key="submit-btn"
                   type="submit"
                   disabled={isPending}
-                  className={`px-6 py-2.5 text-sm font-semibold text-white bg-[#10b981] rounded-lg hover:bg-[#059669] transition-colors flex items-center gap-2 shadow-sm shadow-[#10b981]/20 cursor-pointer ${isPending ? "opacity-60 cursor-not-allowed" : ""
-                    }`}
+                  className={`px-6 py-2.5 text-sm font-semibold text-white bg-[#10b981] rounded-lg hover:bg-[#059669] transition-colors flex items-center gap-2 shadow-sm shadow-[#10b981]/20 cursor-pointer ${
+                    isPending ? "opacity-60 cursor-not-allowed" : ""
+                  }`}
                 >
                   <CheckCircle2 size={16} />
-                  {isPending ? (isSavingCurriculum ? "Saving curriculum..." : (isEditing ? "Updating..." : "Publishing...")) : isEditing ? "Update Course" : "Publish Course"}
+                  {isPending
+                    ? (isSavingCurriculum
+                        ? t('courses.savingCurriculum', 'Saving curriculum...')
+                        : (isEditing ? t('courses.updating', 'Updating...') : t('courses.publishing', 'Publishing...')))
+                    : (isEditing ? t('courses.updateCourse', 'Update Course') : t('courses.publishCourse', 'Publish Course'))}
                 </button>
               )}
             </div>

@@ -8,7 +8,10 @@ import DeleteModal from "../../../../components/models/DeleteModal";
 import { useCreateRole, useDeleteRole, usePermissions, useRoles, useUpdateRole } from "../../hooks/useRoles";
 import type { Role } from "../../../../types/role";
 
+import { useTranslation } from "react-i18next";
+
 export default function Roles() {
+  const { t } = useTranslation();
   const [selectedRole, setSelectedRole] = useState<Role | undefined>(undefined);
   const [addRoleModal, setAddRoleModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
@@ -98,21 +101,22 @@ export default function Roles() {
 
   return (
     <>
-      <div className="flex justify-between">
+      <div className="flex justify-between items-start gap-4">
         <div>
-          <h1 className="page-title">Roles & Permissions</h1>
-          <span className="text-gray-400 text-[13px]">Manage access control for platform users </span>
+          <h1 className="page-title">{t("roles.title")}</h1>
+          <span className="text-gray-400 text-[13px]">{t("roles.subtitle")}</span>
         </div>
         <div className="flex gap-2">
           <button 
+            type="button"
             onClick={() => {
               setSelectedRole(undefined);
               setAddRoleModal(true);
             }}
-            className="h-8 px-4 rounded-lg text-white text-xs font-medium flex gap-1 items-center bg-primary hover:cursor-pointer"
+            className="h-8 px-4 rounded-lg text-white text-xs font-medium flex gap-1 items-center bg-primary hover:cursor-pointer shadow-xs"
           >
             <Plus className="w-3 h-3"/>
-            Add Role
+            {t("roles.addRole")}
           </button>
         </div>
       </div>

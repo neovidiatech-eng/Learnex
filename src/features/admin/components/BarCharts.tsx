@@ -20,7 +20,10 @@ const defaultData = [
   { name: "Dec", value: 0 },
 ];
 
+import { useTranslation } from 'react-i18next';
+
 function BarCharts({ yearlyOverview }: BarChartsProps) {
+  const { t } = useTranslation();
   const chartData = yearlyOverview && yearlyOverview.length > 0
     ? yearlyOverview.map((item) => ({
         name: item.month,
@@ -30,8 +33,8 @@ function BarCharts({ yearlyOverview }: BarChartsProps) {
 
   return (
     <div className='bg-white w-full h-full min-h-87.5 p-5 rounded-lg shadow-lg flex flex-col'>
-      <h3 className='font-bold text-black ml-3 shrink-0'>Monthly Enrollments</h3>
-      <h4 className='text-gray-500 text-sm ml-3 shrink-0'>New course enrollments per month</h4>
+      <h3 className='font-bold text-black px-1 shrink-0'>{t('dashboard.studentsEnrollment')}</h3>
+      <h4 className='text-gray-500 text-sm px-1 shrink-0'>{t('dashboard.yearlyOverview')}</h4>
 
       <div className='flex-1 w-full min-h-0 mt-4 flex items-center justify-center overflow-visible'>
         <ResponsiveContainer width="99%" height="100%">

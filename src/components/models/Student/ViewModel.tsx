@@ -1,23 +1,26 @@
 import { X, MapPin, BookOpen, Activity, Clock, User } from 'lucide-react';
 import type { Student } from '../../../types/student';
+import { useTranslation } from 'react-i18next';
 
 interface ViewModelProps {
     isOpen: boolean;
     onClose: () => void;
     student: Student | null;
-    isLoading:boolean;
+    isLoading: boolean;
 }
 
-export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewModelProps) {
-    if (!isOpen || !student) return null;
-     if (isLoading) {
-    return (
-      <div>
-        Loading student...
-      </div>
-    );
-  }
+export default function ViewModel({ isOpen, onClose, student, isLoading }: ViewModelProps) {
+    const { t } = useTranslation();
 
+    if (!isOpen || !student) return null;
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center p-5">
+                {t("common.loading", "Loading...")}
+            </div>
+        );
+    }
 
     const getInitials = (name: string) => {
         return name
@@ -38,15 +41,15 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
             </div>
 
             {/* Model Content */}
-            <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200  p-4">
+            <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 p-4">
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                             <User className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Student Details</h2>
-                            <p className="text-[13px] font-medium text-slate-500">View student information below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.students.viewTitle", "Student Details")}</h2>
+                            <p className="text-[13px] font-medium text-slate-500">{t("modals.students.viewDetailsDesc", "View student information below.")}</p>
                         </div>
                     </div>
                     <button
@@ -60,15 +63,14 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
 
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {/* Scrollable Fields Area */}
-                    <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
-
+                    <div className="flex-1 flex flex-col gap-6 overflow-y-auto pe-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
                         {/* Top Profile Card */}
                         <div className="bg-[#EEF4F9] rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
                             <div className="w-16 h-16 rounded-full bg-[#163F5F] flex items-center justify-center text-white text-xl font-bold shrink-0">
                                 {getInitials(student.user?.fullName || 'N/A')}
                             </div>
-                            <div className="flex flex-col items-center sm:items-start flex-1 text-center sm:text-left">
+                            <div className="flex flex-col items-center sm:items-start flex-1 text-center sm:text-left rtl:sm:text-right">
                                 <h3 className="text-lg font-bold text-[#1a1a2e]">{student.user?.fullName}</h3>
                                 <p className="text-sm text-gray-500 mb-3">{student.user?.email}</p>
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
@@ -77,9 +79,11 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                                             student.user?.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
                                                 'bg-[#fff8e6] text-[#f2a71b]'}`}
                                     >
-                                        {student.user?.status || 'Unknown'}
+                                        {t(`status.${student.user?.status?.toLowerCase()}`, student.user?.status || 'Unknown')}
                                     </span>
-                                    <span className="text-sm text-gray-500 font-medium">Joined {student.createdAt ? new Date(student.createdAt).toLocaleDateString() : 'N/A'}</span>
+                                    <span className="text-sm text-gray-500 font-medium">
+                                        {t("common.joined", "Joined")} {student.createdAt ? new Date(student.createdAt).toLocaleDateString() : 'N/A'}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -91,7 +95,7 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                                     <MapPin className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Country</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.country", "Country")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{student.user?.country || 'N/A'}</p>
                                 </div>
                             </div>
@@ -101,7 +105,7 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                                     <BookOpen className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses Enrolled</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.students.coursesEnrolled", "Courses Enrolled")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{student.user?.courseEnrollments?.length || 0}</p>
                                 </div>
                             </div>
@@ -111,7 +115,7 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                                     <Activity className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Avg. Progress</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.students.avgProgress", "Avg. Progress")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">
                                         {student.user?.courseEnrollments?.length ? Math.round(student.user.courseEnrollments.reduce((acc, curr) => acc + (parseFloat(curr.progressPercent) || 0), 0) / student.user.courseEnrollments.length) : 0}%
                                     </p>
@@ -123,7 +127,7 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                                     <Clock className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member Since</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.students.memberSince", "Member Since")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{student.createdAt ? new Date(student.createdAt).toLocaleDateString() : 'N/A'}</p>
                                 </div>
                             </div>
@@ -132,7 +136,7 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                         {/* Overall Progress */}
                         <div className="flex flex-col mt-2 mb-2">
                             <div className="flex justify-between items-center mb-3">
-                                <span className="text-[13px] font-bold text-primary">Overall Progress</span>
+                                <span className="text-[13px] font-bold text-primary">{t("modals.students.overallProgress", "Overall Progress")}</span>
                                 <span className="text-[13px] font-medium text-gray-500">
                                     {student.user?.courseEnrollments?.length ? Math.round(student.user.courseEnrollments.reduce((acc, curr) => acc + (parseFloat(curr.progressPercent) || 0), 0) / student.user.courseEnrollments.length) : 0}%
                                 </span>
@@ -149,23 +153,8 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
 
                         {/* Enrolled Courses */}
                         <div className="flex flex-col mt-4">
-                            <h4 className="text-[13px] font-bold text-primary mb-3">Enrolled Courses</h4>
-                            {/* <div className="flex flex-col gap-3.5">
-                                {[
-                                    { name: 'Complete Web Development 2024', progress: 44 },
-                                    { name: 'Python for Data Science', progress: 75 },
-                                    { name: 'Business Strategy Fundamentals', progress: 85 }
-                                ].map((course, idx) => (
-                                    <div key={idx} className="flex items-center justify-between">
-                                        <div className="flex items-center gap-3">
-                                            <BookOpen className="w-4.5 h-4.5 text-[#8b9ab0]" />
-                                            <span className="text-[14px] font-medium text-[#1a1a2e]">{course.name}</span>
-                                        </div>
-                                        <span className="text-[13px] font-medium text-gray-500">{course.progress}%</span>
-                                    </div>
-                                ))}
-                            </div> */}
-                              {student.user?.courseEnrollments?.length !== 0 ? (
+                            <h4 className="text-[13px] font-bold text-primary mb-3">{t("modals.students.enrolledCourses", "Enrolled Courses")}</h4>
+                            {student.user?.courseEnrollments?.length !== 0 ? (
                                 <div className="flex flex-col gap-3.5">
                                     {student.user?.courseEnrollments?.map((course, idx) => (
                                         <div key={idx} className="flex items-center justify-between">
@@ -177,14 +166,11 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                                         </div>
                                     ))}
                                 </div>
-                              ) : (
-                                                                <div className="flex flex-col gap-3.5">
-
-                                <h1> No Courses Enrolled </h1>
+                            ) : (
+                                <div className="flex flex-col gap-3.5">
+                                    <p className="text-sm text-slate-500 font-medium">{t("modals.teachers.noCoursesEnrolled", "No Courses Enrolled")}</p>
                                 </div>
-                              )}
-                           
-
+                            )}
                         </div>
                     </div>
 
@@ -195,7 +181,7 @@ export default function ViewModel({ isOpen, onClose, student ,isLoading}: ViewMo
                             onClick={onClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Close
+                            {t("common.close", "Close")}
                         </button>
                     </div>
                 </div>

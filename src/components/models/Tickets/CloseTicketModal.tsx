@@ -1,5 +1,6 @@
 import { X, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { message } from "antd";
+import { useTranslation } from "react-i18next";
 import { useCloseTicket } from "../../../features/admin/hooks/useTickets";
 
 interface CloseTicketModalProps {
@@ -17,6 +18,7 @@ export default function CloseTicketModal({
   ticketNumber,
   ticketSubject,
 }: CloseTicketModalProps) {
+  const { t } = useTranslation();
   const { mutate: closeTicketMutation, isPending } = useCloseTicket();
 
   if (!isOpen) return null;
@@ -26,13 +28,11 @@ export default function CloseTicketModal({
       { ticketId },
       {
         onSuccess: () => {
-          message.success(
-            ticketNumber ? `Ticket #${ticketNumber} closed successfully` : "Ticket closed successfully"
-          );
+          message.success(t('common.success', 'Operation completed successfully'));
           onClose();
         },
         onError: () => {
-          message.error("Failed to close ticket. Please try again.");
+          message.error(t('common.error', 'Something went wrong'));
         },
       }
     );
@@ -56,7 +56,7 @@ export default function CloseTicketModal({
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-base">Close Ticket</h3>
+              <h3 className="font-bold text-gray-900 text-base">{t('tickets.closeTitle', 'Close Ticket')}</h3>
               {ticketNumber !== undefined && (
                 <span className="text-xs text-gray-500 font-medium">#{ticketNumber}</span>
               )}
@@ -66,7 +66,7 @@ export default function CloseTicketModal({
             type="button"
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-200/60 transition-colors cursor-pointer"
-            title="Close"
+            title={t('common.close', 'Close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -77,16 +77,16 @@ export default function CloseTicketModal({
           <div className="flex items-start gap-3 p-3 bg-amber-50 rounded-xl border border-amber-200/60 text-amber-900 text-xs">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Are you sure you want to close this ticket?</p>
+              <p className="font-semibold">{t('tickets.confirmCloseTitle', 'Are you sure you want to close this ticket?')}</p>
               <p className="text-amber-800/90 mt-0.5">
-                Closing this ticket marks it as resolved and concluded.
+                {t('tickets.confirmCloseDesc', 'Closing this ticket marks it as resolved and concluded.')}
               </p>
             </div>
           </div>
 
           {ticketSubject && (
             <div className="p-3 bg-[#f8fafc] rounded-xl border border-gray-100">
-              <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Subject</span>
+              <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">{t('tickets.subject', 'Subject')}</span>
               <p className="text-xs font-semibold text-gray-800 mt-0.5 truncate">{ticketSubject}</p>
             </div>
           )}
@@ -100,7 +100,7 @@ export default function CloseTicketModal({
             disabled={isPending}
             className="px-4 py-2 bg-white hover:bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold rounded-xl border border-gray-200 transition-colors shadow-xs cursor-pointer disabled:opacity-50"
           >
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </button>
           <button
             type="button"
@@ -111,10 +111,10 @@ export default function CloseTicketModal({
             {isPending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Closing...</span>
+                <span>{t('tickets.closing', 'Closing...')}</span>
               </>
             ) : (
-              <span>Confirm & Close</span>
+              <span>{t('tickets.confirmAndClose', 'Confirm & Close')}</span>
             )}
           </button>
         </div>

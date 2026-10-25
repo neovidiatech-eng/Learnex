@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Edit, EyeIcon, Search, Trash, Ticket } from 'lucide-react';
 import { Table } from '../../../components/ui/Table';
 import { createColumnHelper } from '@tanstack/react-table';
+import { useTranslation } from 'react-i18next';
 import AddButton from '../../../components/ui/AddButton';
 import DeleteModal from '../../../components/models/DeleteModal';
 import { useCoupons, useDeleteCoupon } from '../hooks/useCoupons';
@@ -87,17 +88,20 @@ function Coupons() {
     const coupons = couponsData?.data?.coupons ?? [];
     const totalCount = couponsData?.data?.total ?? coupons.length;
 
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
+
     const columns = useMemo(
         () => [
             columnHelper.accessor('name', {
-                header: 'Name',
+                header: isRtl ? 'اسم الكوبون' : 'Name',
                 cell: (info) => (
                     <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
                 ),
             }),
 
             columnHelper.accessor('code', {
-                header: 'Code',
+                header: isRtl ? 'الكود' : 'Code',
                 cell: (info) => (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f4f7fa] border border-primary/10 text-[12px] font-mono font-bold text-primary">
                         <Ticket className="w-3 h-3 text-primary/70" />
@@ -107,20 +111,20 @@ function Coupons() {
             }),
 
             columnHelper.accessor('discountType', {
-                header: 'Discount Type',
+                header: isRtl ? 'نوع الخصم' : 'Discount Type',
                 cell: (info) => (
                     <span className="text-[13px] font-medium text-[#4a5568]">
                         {info.getValue() === 'PERCENTAGE'
-                            ? 'Percentage (%)'
+                            ? (isRtl ? 'نسبة مئوية (%)' : 'Percentage (%)')
                             : info.getValue() === 'FIXED'
-                            ? 'Fixed Amount'
+                            ? (isRtl ? 'مبلغ ثابت' : 'Fixed Amount')
                             : info.getValue()}
                     </span>
                 ),
             }),
 
             columnHelper.accessor('discountValue', {
-                header: 'Discount Value',
+                header: isRtl ? 'قيمة الخصم' : 'Discount Value',
                 cell: (info) => {
                     const type = info.row.original.discountType;
                     const value = info.getValue();
@@ -133,22 +137,32 @@ function Coupons() {
             }),
 
             columnHelper.accessor('status', {
-                header: 'Status',
-                cell: (info) => (
-                    <div className="flex items-center">
-                        <span
-                            className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(
-                                info.getValue()
-                            )}`}
-                        >
-                            {info.getValue()}
-                        </span>
-                    </div>
-                ),
+                header: t('common.status'),
+                cell: (info) => {
+                    const status = info.getValue();
+                    const statusLabels: Record<string, string> = {
+                        ACTIVE: t('status.active'),
+                        SCHEDULED: isRtl ? 'مجدول' : 'Scheduled',
+                        EXPIRED: isRtl ? 'منتهي الصلاحية' : 'Expired',
+                        DISABLED: isRtl ? 'معطل' : 'Disabled',
+                        INACTIVE: t('status.inactive'),
+                    };
+                    return (
+                        <div className="flex items-center">
+                            <span
+                                className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(
+                                    status
+                                )}`}
+                            >
+                                {statusLabels[status?.toUpperCase()] || status}
+                            </span>
+                        </div>
+                    );
+                },
             }),
 
             columnHelper.accessor('startDate', {
-                header: 'Starting Day',
+                header: isRtl ? 'تاريخ البدء' : 'Starting Day',
                 cell: (info) => (
                     <span className="text-[13px] font-medium text-[#4a5568]">
                         {formatDate(info.getValue())}
@@ -157,7 +171,7 @@ function Coupons() {
             }),
 
             columnHelper.accessor('expirationDate', {
-                header: 'Expiration Date',
+                header: isRtl ? 'تاريخ الانتهاء' : 'Expiration Date',
                 cell: (info) => (
                     <span className="text-[13px] font-medium text-[#4a5568]">
                         {formatDate(info.getValue())}
@@ -166,7 +180,7 @@ function Coupons() {
             }),
 
             columnHelper.accessor('usageLimit', {
-                header: 'Usage Limit',
+                header: isRtl ? 'حد الاستخدام' : 'Usage Limit',
                 cell: (info) => (
                     <span className="text-[13px] font-medium text-[#4a5568]">
                         {info.getValue() ?? '-'}
@@ -175,7 +189,7 @@ function Coupons() {
             }),
 
             columnHelper.accessor('usedCount', {
-                header: 'Used Count',
+                header: isRtl ? 'مرات الاستخدام' : 'Used Count',
                 cell: (info) => (
                     <span className="text-[13px] font-medium text-[#4a5568]">
                         {info.getValue() ?? 0}
@@ -185,12 +199,13 @@ function Coupons() {
 
             columnHelper.display({
                 id: 'actions',
-                header: 'ACTIONS',
+                header: t('common.actions'),
                 cell: (info) => (
                     <div className="flex items-center gap-3 text-[#b0c0d0]">
                         <button
                             className="hover:text-primary transition-colors cursor-pointer"
-                            aria-label="View"
+                            aria-label={t('common.view')}
+                            title={t('common.view')}
                             onClick={() => {
                                 setSelectedCoupon(info.row.original);
                                 setIsViewModelOpen(true);
@@ -200,7 +215,8 @@ function Coupons() {
                         </button>
                         <button
                             className="hover:text-primary transition-colors cursor-pointer"
-                            aria-label="Edit"
+                            aria-label={t('common.edit')}
+                            title={t('common.edit')}
                             onClick={() => {
                                 setSelectedCoupon(info.row.original);
                                 setIsUpdateModalOpen(true);
@@ -210,7 +226,8 @@ function Coupons() {
                         </button>
                         <button
                             className="hover:text-red-500 transition-colors cursor-pointer"
-                            aria-label="Delete"
+                            aria-label={t('common.delete')}
+                            title={t('common.delete')}
                             onClick={() => {
                                 setSelectedCoupon(info.row.original);
                                 setIsDeleteModalOpen(true);
@@ -222,7 +239,7 @@ function Coupons() {
                 ),
             }),
         ],
-        []
+        [t, isRtl]
     );
 
     return (
@@ -230,12 +247,12 @@ function Coupons() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h1 className="page-title">Coupons</h1>
+                    <h1 className="page-title">{t('coupons.title')}</h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
-                        {totalCount} coupons found
+                        {isRtl ? `تم العثور على ${totalCount} كوبون` : `${totalCount} coupons found`}
                     </p>
                 </div>
-                <AddButton onClick={() => setIsAddModalOpen(true)}>Add Coupon</AddButton>
+                <AddButton onClick={() => setIsAddModalOpen(true)}>{t('coupons.addCoupon')}</AddButton>
             </div>
 
             {/* Table Container */}
@@ -243,13 +260,13 @@ function Coupons() {
                 {/* Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className="w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Search className={`w-4 h-4 text-[#8b9ab0] absolute top-1/2 -translate-y-1/2 ${isRtl ? 'right-3' : 'left-3'}`} />
                         <input
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Search coupons..."
-                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
+                            placeholder={isRtl ? 'البحث عن الكوبونات بالاسم أو الكود...' : 'Search coupons by name or code...'}
+                            className={`w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] ${isRtl ? 'pr-9 pl-4' : 'pl-9 pr-4'} focus:border-primary/30 focus:bg-white transition-colors`}
                         />
                     </div>
                 </div>

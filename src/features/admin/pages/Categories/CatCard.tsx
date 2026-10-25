@@ -5,6 +5,7 @@ import DeleteModal from "../../../../components/models/DeleteModal";
 import { useState } from "react";
 import type { Categories } from "../../../../types/categories";
 import { useDeleteCategories } from "../../../../features/admin/hooks/useCategories";
+import { useTranslation } from "react-i18next";
 
 interface CatCardProps {
     categories: Categories[];
@@ -19,8 +20,14 @@ interface CategoryCardItemProps {
 
 function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemProps) {
     const [imageError, setImageError] = useState(false);
-    const categoryName = item?.translations?.[0]?.name || item?.slug;
-    const categoryCoursesCount= item?.coursesCount || 0;
+    const { t, i18n } = useTranslation();
+    const currentLang = i18n.language?.split('-')[0] || 'ar';
+
+    const categoryName = item?.translations?.find((tr) => tr.locale === currentLang)?.name ||
+        item?.translations?.[0]?.name ||
+        item?.slug;
+
+    const categoryCoursesCount = item?.coursesCount || 0;
     const categoryImage = item?.image;
     const imageUrl = typeof categoryImage === "string" && categoryImage.trim()
         ? (categoryImage.startsWith("http")
@@ -32,7 +39,6 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
             ? URL.createObjectURL(categoryImage)
             : null;
 
- 
     return (
         <div
             className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-row items-center gap-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
@@ -41,11 +47,9 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
             <div className="flex flex-col gap-3 w-full">
                 <div className="flex flex-row justify-between items-center gap-5">
                     <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-200/70 border border-slate-200 flex items-center justify-center shrink-0 shadow-sm">
-                        {
-                        imageUrl && !imageError ? (
+                        {imageUrl && !imageError ? (
                             <img
-                                src={
-                                imageUrl}
+                                src={imageUrl}
                                 alt={categoryName}
                                 className="w-full h-full object-cover"
                                 referrerPolicy="no-referrer"
@@ -63,6 +67,7 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
                     <div className="flex gap-4">
                         <button
                             type="button"
+                            title={t('common.edit')}
                             className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1"
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -73,6 +78,7 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
                         </button>
                         <button
                             type="button"
+                            title={t('common.delete')}
                             className="text-gray-500 hover:text-red-600 transition-colors cursor-pointer p-1"
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -86,7 +92,7 @@ function CategoryCardItem({ item, onView, onEdit, onDelete }: CategoryCardItemPr
                 <div className="flex flex-row items-center gap-2">
                     <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
                     <p className="text-xs text-gray-600 font-semibold bg-gray-50 px-2.5 py-1 rounded-md">
-                        {categoryCoursesCount } courses
+                        {t('categories.coursesCount', { count: categoryCoursesCount })}
                     </p>
                 </div>
             </div>
@@ -99,6 +105,8 @@ function CatCard({ categories }: CatCardProps) {
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Categories | null>(null);
+    const { i18n } = useTranslation();
+    const currentLang = i18n.language?.split('-')[0] || 'ar';
 
     const { mutate: deleteCategory } = useDeleteCategories();
 
@@ -162,7 +170,12 @@ function CatCard({ categories }: CatCardProps) {
                         setIsDeleteOpen(false);
                         setSelectedCategory(null);
                     }}
-                    name={selectedCategory?.translations?.[0]?.name || selectedCategory?.slug || ''}
+                    name={
+                        selectedCategory?.translations?.find((tr) => tr.locale === currentLang)?.name ||
+                        selectedCategory?.translations?.[0]?.name ||
+                        selectedCategory?.slug ||
+                        ''
+                    }
                     onDelete={handleDelete}
                 />
             )}

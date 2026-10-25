@@ -1,5 +1,6 @@
 import { Pencil, Shield, Trash } from "lucide-react";
 import type { Role } from "../../../../../types/role";
+import { useTranslation } from "react-i18next";
 
 interface RolesStatsProps {
   roles: Role[];
@@ -8,6 +9,8 @@ interface RolesStatsProps {
 }
 
 export default function RolesStats({ roles, onEdit, onDelete }: RolesStatsProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
       {roles.map((role) => (
@@ -27,21 +30,23 @@ export default function RolesStats({ roles, onEdit, onDelete }: RolesStatsProps)
                   role.slug}
               </h2>
               <span className="text-[11px] text-gray-400 line-clamp-2">
-                {role.rolePermissions?.length ? `${role.rolePermissions.length} permissions assigned` : "No permissions assigned."}
+                {role.rolePermissions?.length ? t("roles.permissionsAssigned", { count: role.rolePermissions.length }) : t("roles.noPermissions")}
               </span>
             </div>
             
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => onEdit(role)}
-                title="Edit Role"
+                title={t("roles.editRole")}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <Pencil className="size-4" />
               </button>
               <button
+                type="button"
                 onClick={() => onDelete(role)}
-                title="Delete Role"
+                title={t("roles.deleteRole")}
                 className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
               >
                 <Trash className="size-4" />

@@ -18,6 +18,7 @@ import { SendNotificationSchema, type SendNotificationFormValues } from "../../l
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useCreateNotification } from "../../features/admin/hooks/useNotifications";
+import { useTranslation } from "react-i18next";
 
 interface SendNotificationProps {
   isOpen: boolean;
@@ -29,6 +30,8 @@ type PriorityType = "LOW" | "MEDIUM" | "HIGH";
 type ReceiverType = "USER" | "ADMIN" | "SYSTEM";
 
 export default function SendNotification({ isOpen, onClose }: SendNotificationProps) {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.dir() === "rtl" || i18n.language?.startsWith("ar");
   const [showPreview, setShowPreview] = useState(true);
   const { mutate: createNotification, isPending } = useCreateNotification();
 
@@ -49,7 +52,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
       message: "",
       link: "",
       priority: "MEDIUM",
-      locale: "en",
+      locale: isRtl ? "ar" : "en",
     },
   });
 
@@ -86,8 +89,6 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
       ],
     };
 
-    console.log("Submitting Notification Payload:", payload);
-
     createNotification(payload, {
       onSuccess: () => {
         handleClose();
@@ -115,12 +116,12 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900 tracking-tight">Create Notification</h2>
+                <h2 className="text-lg font-bold text-slate-900 tracking-tight">{t("modals.notifications.sendTitle")}</h2>
                 <span className="px-2 py-0.5 text-[10px] font-semibold bg-primary/10 text-primary rounded-full uppercase tracking-wider">
-                  Admin Broadcast
+                  {isRtl ? "بث إداري" : "Admin Broadcast"}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">Send alerts, announcements, or updates to users</p>
+              <p className="text-xs text-slate-500 mt-0.5">{t("notifications.subtitle")}</p>
             </div>
           </div>
 
@@ -135,8 +136,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
 
         {/* Form Body */}
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-y-auto max-h-[75vh] p-6 space-y-5 scrollbar-hide">
-          
-          {/* Hidden Form Inputs to guarantee React Hook Form registration */}
+          {/* Hidden Form Inputs */}
           <input type="hidden" {...register("type")} />
           <input type="hidden" {...register("priority")} />
           <input type="hidden" {...register("locale")} />
@@ -145,7 +145,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
           {/* 1. Notification Category Pills */}
           <div className="flex flex-col gap-2">
             <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <span>Notification Type</span>
+              <span>{t("common.type")}</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -161,8 +161,8 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
                   <Info className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col items-start">
-                  <span className="text-xs font-bold">System</span>
-                  <span className="text-[10px] font-normal text-slate-500">Updates & alerts</span>
+                  <span className="text-xs font-bold">{t("notifications.typeSystem")}</span>
+                  <span className="text-[10px] font-normal text-slate-500">{isRtl ? "تحديثات وتنبيهات" : "Updates & alerts"}</span>
                 </div>
               </button>
 
@@ -179,8 +179,8 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
                   <Megaphone className="w-3.5 h-3.5" />
                 </div>
                 <div className="flex flex-col items-start">
-                  <span className="text-xs font-bold">Promotion</span>
-                  <span className="text-[10px] font-normal text-slate-500">Marketing & courses</span>
+                  <span className="text-xs font-bold">{t("notifications.typePromotion")}</span>
+                  <span className="text-[10px] font-normal text-slate-500">{isRtl ? "عروض ودورات" : "Marketing & courses"}</span>
                 </div>
               </button>
             </div>
@@ -192,23 +192,23 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
             {/* Target Audience */}
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                <span>Audience</span>
+                <span>{t("modals.notifications.recipientType")}</span>
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-400">
                   {receiverType === "USER" && <Users className="w-4 h-4 text-primary" />}
                   {receiverType === "ADMIN" && <Shield className="w-4 h-4 text-purple-600" />}
                   {receiverType === "SYSTEM" && <Server className="w-4 h-4 text-slate-600" />}
                 </div>
                 <select
                   {...register("receiverType")}
-                  className="w-full rounded-2xl border border-slate-200/90 py-2.5 pl-9.5 pr-10 text-xs font-semibold text-slate-800 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/50 hover:bg-white appearance-none cursor-pointer"
+                  className="w-full rounded-2xl border border-slate-200/90 py-2.5 ps-9.5 pe-10 text-xs font-semibold text-slate-800 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/50 hover:bg-white appearance-none cursor-pointer"
                 >
-                  <option value="USER">All Users (Students & Teachers)</option>
-                  <option value="ADMIN">Administrators</option>
-                  <option value="SYSTEM">System Broadcast</option>
+                  <option value="USER">{t("modals.notifications.allUsers")}</option>
+                  <option value="ADMIN">{isRtl ? "المسؤولون والمشرفون" : "Administrators"}</option>
+                  <option value="SYSTEM">{isRtl ? "بث النظام العام" : "System Broadcast"}</option>
                 </select>
-                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 end-3 flex items-center pointer-events-none text-slate-400">
                   <ChevronDown className="w-4 h-4" />
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
             {/* Language Selector */}
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                <span>Language</span>
+                <span>{t("settings.language")}</span>
               </label>
               <div className="flex items-center justify-between p-1 bg-slate-100/80 rounded-2xl border border-slate-200/80 h-10.5">
                 <button
@@ -250,7 +250,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
 
           {/* 3. Priority Selector */}
           <div className="flex flex-col gap-2">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Priority Level</label>
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">{t("modals.notifications.priority")}</label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -262,7 +262,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${priority === "LOW" ? "bg-emerald-500 animate-ping" : "bg-emerald-400"}`} />
-                <span>Low</span>
+                <span>{t("modals.notifications.low")}</span>
               </button>
 
               <button
@@ -275,7 +275,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${priority === "MEDIUM" ? "bg-primary animate-ping" : "bg-slate-400"}`} />
-                <span>Medium</span>
+                <span>{t("modals.notifications.normal")}</span>
               </button>
 
               <button
@@ -288,7 +288,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${priority === "HIGH" ? "bg-rose-500 animate-ping" : "bg-rose-400"}`} />
-                <span>High Alert</span>
+                <span>{t("modals.notifications.high")}</span>
               </button>
             </div>
             {errors.priority && <p className="text-red-500 text-xs font-medium">{errors.priority.message}</p>}
@@ -298,9 +298,9 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Title <span className="text-rose-500">*</span>
+                {t("modals.notifications.title")} <span className="text-rose-500">*</span>
               </label>
-              <span className="text-[11px] text-slate-400 font-medium">{title?.length || 0} chars</span>
+              <span className="text-[11px] text-slate-400 font-medium">{title?.length || 0}</span>
             </div>
             <input
               type="text"
@@ -316,9 +316,9 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Message Body <span className="text-rose-500">*</span>
+                {t("modals.notifications.message")} <span className="text-rose-500">*</span>
               </label>
-              <span className="text-[11px] text-slate-400 font-medium">{message?.length || 0} chars</span>
+              <span className="text-[11px] text-slate-400 font-medium">{message?.length || 0}</span>
             </div>
             <textarea
               {...register("message")}
@@ -333,18 +333,18 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
           {/* 6. Link URL Input */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
-              <span>Deep Link / Route</span>
-              <span className="text-[10px] text-slate-400 font-normal lowercase">(optional)</span>
+              <span>{t("modals.notifications.link")}</span>
+              <span className="text-[10px] text-slate-400 font-normal lowercase">({t("common.optional")})</span>
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-400">
                 <Link2 className="w-4 h-4" />
               </div>
               <input
                 type="text"
                 {...register("link")}
                 placeholder="e.g. /courses/python-bootcamp"
-                className="w-full rounded-2xl border border-slate-200/90 py-2.5 pl-9.5 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/40 hover:bg-white placeholder:text-slate-400"
+                className="w-full rounded-2xl border border-slate-200/90 py-2.5 ps-9.5 pe-3 text-xs font-medium text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all bg-slate-50/40 hover:bg-white placeholder:text-slate-400"
               />
             </div>
             {errors.link && <p className="text-red-500 text-xs font-medium">{errors.link.message}</p>}
@@ -355,14 +355,14 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Live Preview</span>
+                <span>{isRtl ? "معاينة حية" : "Live Preview"}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPreview(!showPreview)}
                 className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
               >
-                {showPreview ? "Hide" : "Show"}
+                {showPreview ? (isRtl ? "إخفاء" : "Hide") : (isRtl ? "إظهار" : "Show")}
               </button>
             </div>
 
@@ -380,12 +380,12 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="text-xs font-bold text-slate-900 truncate">
-                      {title?.trim() || "Notification Title"}
+                      {title?.trim() || t("modals.notifications.title")}
                     </h4>
-                    <span className="text-[10px] text-slate-400 shrink-0 font-medium">Just now</span>
+                    <span className="text-[10px] text-slate-400 shrink-0 font-medium">{t("header.justNow")}</span>
                   </div>
                   <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                    {message?.trim() || "Your notification body will appear here for the selected audience."}
+                    {message?.trim() || (isRtl ? "سيظهر نص الإشعار هنا للفئة المستهدفة." : "Your notification body will appear here.")}
                   </p>
                   {link?.trim() && (
                     <div className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary/5 px-2 py-0.5 rounded-md">
@@ -406,7 +406,7 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
               disabled={isPending}
               className="px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
@@ -416,12 +416,12 @@ export default function SendNotification({ isOpen, onClose }: SendNotificationPr
               {isPending ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Broadcasting...</span>
+                  <span>{t("common.loading")}</span>
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" />
-                  <span>Send Notification</span>
+                  <Send className="w-4 h-4 rtl:-scale-x-100" />
+                  <span>{t("modals.notifications.sendNow")}</span>
                 </>
               )}
             </button>

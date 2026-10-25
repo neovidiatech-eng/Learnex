@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BookOpen, Clock, Edit2, Users, Award, ChevronLeft, ChevronRight, Play, Image as ImageIcon, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { Course, TeacherCourse } from "../../../../../types/course";
+import { useTranslation } from "react-i18next";
 
 interface CourseHeaderProps {
     course: Course | TeacherCourse;
@@ -9,6 +10,8 @@ interface CourseHeaderProps {
 }
 
 export default function CourseHeader({ course, isTeacher = false }: CourseHeaderProps) {
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.dir() === "rtl" || i18n.language?.startsWith("ar");
     const navigate = useNavigate();
     const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -25,7 +28,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
         : (adminCourse?.translations?.[0]?.description || "No description available.");
 
     const categoryName = isTeacher
-        ? (teacherCourse?.teacher?.subject || "Teacher Course")
+        ? (teacherCourse?.teacher?.subject || t("courseDetails.teacherCourse"))
         : (adminCourse?.category?.translations?.[0]?.name || adminCourse?.category?.slug || "General");
 
     // Status Badge
@@ -34,18 +37,18 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
         if (isTeacher) {
             switch (status) {
                 case "APPROVED":
-                    return { label: "Approved", className: "bg-[#e2f5ed] text-[#1aa06d] border-[#1aa06d]/20" };
+                    return { label: t("courseDetails.approved"), className: "bg-[#e2f5ed] text-[#1aa06d] border-[#1aa06d]/20" };
                 case "PENDING":
-                    return { label: "Pending", className: "bg-[#fef9c3] text-[#a16207] border-amber-200/60" };
+                    return { label: t("courseDetails.pending"), className: "bg-[#fef9c3] text-[#a16207] border-amber-200/60" };
                 case "REJECTED":
-                    return { label: "Rejected", className: "bg-[#fee2e2] text-[#dc2626] border-red-200/60" };
+                    return { label: t("courseDetails.rejected"), className: "bg-[#fee2e2] text-[#dc2626] border-red-200/60" };
                 default:
-                    return { label: teacherCourse?.status || "Unknown", className: "bg-[#f4f7fa] text-[#8b9ab0] border-[#163f5f]/5" };
+                    return { label: teacherCourse?.status || "", className: "bg-[#f4f7fa] text-[#8b9ab0] border-[#163f5f]/5" };
             }
         }
         const isPublished = status === "PUBLISHED";
         return {
-            label: isPublished ? "Published" : "Draft",
+            label: isPublished ? t("courseDetails.published") : t("courseDetails.draft"),
             className: isPublished
                 ? "bg-[#e2f5ed] text-[#1aa06d] border-[#1aa06d]/20"
                 : "bg-[#f4f7fa] text-[#8b9ab0] border-[#163f5f]/5",
@@ -55,8 +58,8 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
 
     // Instructor and Metrics
     const instructorName = isTeacher
-        ? (teacherCourse?.teacher?.user?.fullName || "Instructor")
-        : (adminCourse?.instructor?.fullName || "Instructor");
+        ? (teacherCourse?.teacher?.user?.fullName || t("courseDetails.instructor"))
+        : (adminCourse?.instructor?.fullName || t("courseDetails.instructor"));
 
     const studentsCount = isTeacher
         ? (teacherCourse?.stats?.totalStudents ?? teacherCourse?.teacher?.totalStudentsCount ?? 0)
@@ -101,8 +104,8 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
         : null;
 
     const slides: Array<{ type: "image" | "video"; url: string; label: string }> = [
-        { type: "image", url: thumbnail, label: "Course Image" },
-        ...(videoUrl ? [{ type: "video" as const, url: videoUrl, label: "Video" }] : []),
+        { type: "image", url: thumbnail, label: isRtl ? "صورة الدورة" : "Course Image" },
+        ...(videoUrl ? [{ type: "video" as const, url: videoUrl, label: isRtl ? "فيديو تعريفي" : "Video" }] : []),
     ];
 
     return (
@@ -137,18 +140,18 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                         <button
                             type="button"
                             onClick={() => setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1))}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
+                            className="absolute start-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
                             aria-label="Previous slide"
                         >
-                            <ChevronLeft className="w-5 h-5" />
+                            <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
                         </button>
                         <button
                             type="button"
                             onClick={() => setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1))}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
+                            className="absolute end-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
                             aria-label="Next slide"
                         >
-                            <ChevronRight className="w-5 h-5" />
+                            <ChevronRight className="w-5 h-5 rtl:rotate-180" />
                         </button>
                     </>
                 )}
@@ -191,7 +194,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                     {hasCertificate && (
                         <span className="px-3 py-1 text-[12px] font-semibold rounded-full border bg-amber-50 text-amber-700 border-amber-200/60 flex items-center gap-1.5">
                             <Award className="w-3.5 h-3.5 text-amber-600" />
-                            Certificate Included
+                            {t("courseDetails.hasCertificate")}
                         </span>
                     )}
                     <span className={`px-3 py-1 text-[12px] font-semibold rounded-full border ${statusBadge.className}`}>
@@ -202,7 +205,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                             type="button"
                             onClick={() => navigate(`/courses/edit/${course.id}`)}
                             className="p-1.5 text-[#8b9ab0] hover:text-primary transition-colors rounded-md hover:bg-[#f4f7fa] cursor-pointer"
-                            title="Edit Course"
+                            title={t("courseDetails.editCourse")}
                         >
                             <Edit2 className="w-4 h-4" />
                         </button>
@@ -226,15 +229,15 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                 </div>
                 <div className="flex items-center gap-2 text-[#8b9ab0]">
                     <Users className="w-4 h-4" />
-                    <span className="text-[13px] font-medium">{studentsCount.toLocaleString()} students</span>
+                    <span className="text-[13px] font-medium">{studentsCount.toLocaleString()} {t("courseDetails.tabStudents")}</span>
                 </div>
                 <div className="flex items-center gap-2 text-[#8b9ab0]">
                     <BookOpen className="w-4 h-4" />
-                    <span className="text-[13px] font-medium">{lessonsCount} lessons</span>
+                    <span className="text-[13px] font-medium">{t("courseDetails.lessonsCount", { count: lessonsCount })}</span>
                 </div>
                 <div className="flex items-center gap-2 text-[#8b9ab0]">
                     <Clock className="w-4 h-4" />
-                    <span className="text-[13px] font-medium">{durationHours} hours</span>
+                    <span className="text-[13px] font-medium">{t("courseDetails.hours", { count: durationHours })}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-amber-500 font-bold text-[13px]">
                     <Star className="w-4 h-4 fill-current" />

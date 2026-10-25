@@ -1,9 +1,11 @@
 import { DollarSign, TrendingDown, TrendingUp, RefreshCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function TransicationStats() {
+  const { t } = useTranslation();
   const stats = [
     {
-      label: 'Total Revenue',
+      label: t("transactions.totalRevenue"),
       value: '5580.00',
       currency: 'EGP',
       icon: <TrendingUp className="w-4 h-4 text-emerald-500" />,
@@ -12,7 +14,7 @@ export default function TransicationStats() {
       cardStyle: 'bg-white border-gray-100',
     },
     {
-      label: 'Total Expenses',
+      label: t("transactions.totalExpenses"),
       value: '2501.50',
       currency: 'EGP',
       icon: <TrendingDown className="w-4 h-4 text-rose-500" />,
@@ -21,7 +23,7 @@ export default function TransicationStats() {
       cardStyle: 'bg-white border-gray-100',
     },
     {
-      label: 'Net Profit',
+      label: t("transactions.netProfit"),
       value: '3078.50',
       currency: 'EGP',
       icon: <DollarSign className="w-4 h-4 text-blue-500" />,
@@ -31,7 +33,7 @@ export default function TransicationStats() {
       pill: '-55.2%',
     },
     {
-      label: 'Completed Transactions',
+      label: t("transactions.completedTransactions"),
       value: '43',
       icon: <RefreshCcw className="w-4 h-4 text-emerald-500" />,
       iconBg: 'bg-emerald-50',
@@ -39,7 +41,7 @@ export default function TransicationStats() {
       cardStyle: 'bg-white border-gray-100',
     },
     {
-      label: 'Pending Transactions',
+      label: t("transactions.pendingTransactions"),
       value: '0',
       icon: <RefreshCcw className="w-4 h-4 text-amber-500" />,
       iconBg: 'bg-amber-50',
@@ -66,7 +68,7 @@ export default function TransicationStats() {
             <div className="flex items-center gap-1 mt-1">
               {stat.currency && <span className="text-[11px] font-medium text-gray-400">{stat.currency}</span>}
               {stat.pill && (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-md ml-1">
+                <span className="text-[10px] font-bold text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded-md ms-1">
                   {stat.pill}
                 </span>
               )}

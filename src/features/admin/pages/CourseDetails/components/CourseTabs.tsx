@@ -16,16 +16,24 @@ import {
 } from 'lucide-react';
 import { parseWhatYouWillLearn } from '../../../../../utils/courseUtils';
 import type { Course, TeacherCourse } from '../../../../../types/course';
+import { useTranslation } from 'react-i18next';
 
 interface CourseTabsProps {
   course: Course | TeacherCourse;
   isTeacher?: boolean;
 }
 
-const tabs = ['Overview', 'Curriculum', 'Students', 'Reviews'];
-
 export default function CourseTabs({ course, isTeacher = false }: CourseTabsProps) {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
   const [activeTab, setActiveTab] = useState('Overview');
+
+  const tabs = [
+    { key: 'Overview', label: t('courseDetails.tabOverview') },
+    { key: 'Curriculum', label: t('courseDetails.tabCurriculum') },
+    { key: 'Students', label: t('courseDetails.tabStudents') },
+    { key: 'Reviews', label: t('courseDetails.tabReviews') },
+  ];
 
   const teacherCourse = isTeacher ? (course as TeacherCourse) : null;
   const adminCourse = !isTeacher ? (course as Course) : null;
@@ -40,10 +48,10 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
           `Master all modules in ${teacherCourse.name}`,
         ].filter(Boolean).slice(0, 6)
       : [
-          "Master the fundamentals of the subject",
-          "Build practical real-world skills and projects",
-          "Learn industry-standard workflows and patterns",
-          "Prepare for real-world production and deployment",
+          isRtl ? "إتقان أساسيات ومفاهيم المادة التعليمية" : "Master the fundamentals of the subject",
+          isRtl ? "بناء مهارات عملية ومشاريع واقعية" : "Build practical real-world skills and projects",
+          isRtl ? "تعلم أفضل الممارسات والمعايير الاحترافية" : "Learn industry-standard workflows and patterns",
+          isRtl ? "الاستعداد الكامل للتطبيق العملي وسوق العمل" : "Prepare for real-world production and deployment",
         ]
     : parseWhatYouWillLearn(
         adminCourse?.translations?.[0]?.whatYouWillLearn ?? (adminCourse as any)?.whatYouWillLearn
@@ -54,7 +62,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
     ? (teacherCourse?.sections || []).map((s, idx) => ({
         id: s.id || String(idx),
         title: s.name,
-        itemsCountText: `${s.items?.length || 0} lessons ${s.quiz ? '• 1 quiz' : ''}`,
+        itemsCountText: `${s.items?.length || 0} ${t('courseDetails.lessons')} ${s.quiz ? `• 1 ${t('courseDetails.quiz')}` : ''}`,
         items: (s.items || []).map((item) => ({
           id: item.id,
           title: item.title,
@@ -65,15 +73,15 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
         quiz: s.quiz,
       }))
     : (adminCourse?.sections || []).map((s, idx) => {
-        const title = (s as any).title || s.translations?.[0]?.title || `Section ${idx + 1}`;
+        const title = (s as any).title || s.translations?.[0]?.title || `${isRtl ? 'القسم' : 'Section'} ${idx + 1}`;
         const lessons = s.lessons || [];
         return {
           id: s.id || String(idx),
           title,
-          itemsCountText: `${lessons.length} lessons`,
+          itemsCountText: `${lessons.length} ${t('courseDetails.lessons')}`,
           items: lessons.map((l: any, i: number) => ({
             id: l.id || String(i),
-            title: l.title || l.translations?.[0]?.title || `Lesson ${i + 1}`,
+            title: l.title || l.translations?.[0]?.title || `${isRtl ? 'الدرس' : 'Lesson'} ${i + 1}`,
             description: null,
             type: null,
             link: null,
@@ -85,8 +93,8 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
   // Teacher details
   const teacher = teacherCourse?.teacher;
   const teacherUser = teacher?.user;
-  const teacherName = teacherUser?.fullName || "Instructor";
-  const teacherHeadline = teacher?.headline || teacher?.subject || "Instructor";
+  const teacherName = teacherUser?.fullName || t('courseDetails.instructor');
+  const teacherHeadline = teacher?.headline || teacher?.subject || t('courseDetails.instructor');
   const totalReviews = teacherCourse?.reviews?.length ?? teacherCourse?.stats?.totalReviews ?? teacher?.reviewsCount ?? 0;
   const avgRatingNum = Number(teacherCourse?.stats?.avgRating ?? teacherCourse?.avgRating ?? teacher?.avgRating ?? 4.7).toFixed(1);
 
@@ -96,18 +104,18 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
       <div className="flex items-center gap-8 border-b border-[#163f5f]/10 px-2 overflow-x-auto no-scrollbar">
         {tabs.map((tab) => (
           <button
-            key={tab}
+            key={tab.key}
             type="button"
-            onClick={() => setActiveTab(tab)}
+            onClick={() => setActiveTab(tab.key)}
             className={`pb-3 text-[14px] transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === tab
-                ? 'font-bold text-active border-b-2 border-active'
-                : 'font-medium text-[#8b9ab0] hover:text-active border-b-2 border-transparent'
+              activeTab === tab.key
+                ? 'font-bold text-primary border-b-2 border-primary'
+                : 'font-medium text-[#8b9ab0] hover:text-primary border-b-2 border-transparent'
             }`}
           >
-            {tab}
-            {tab === 'Reviews' && isTeacher && totalReviews > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-700 font-bold">
+            {tab.label}
+            {tab.key === 'Reviews' && isTeacher && totalReviews > 0 && (
+              <span className="ms-2 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-700 font-bold">
                 {totalReviews}
               </span>
             )}
@@ -122,7 +130,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
           <div className="flex flex-col gap-6 animate-in fade-in duration-300">
             {/* What You'll Learn Card */}
             <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6 min-h-62.5">
-              <h3 className="text-[18px] font-bold text-[#163f5f] mb-5">What You'll Learn</h3>
+              <h3 className="text-[18px] font-bold text-[#163f5f] mb-5">{t('courseDetails.whatYouWillLearn')}</h3>
               {whatYouWillLearn.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {whatYouWillLearn.map((item, i) => (
@@ -136,7 +144,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                 </div>
               ) : (
                 <p className="text-[14px] text-[#8b9ab0] italic">
-                  No learning objectives specified for this course yet.
+                  {t('courseDetails.noCurriculum')}
                 </p>
               )}
             </div>
@@ -148,14 +156,14 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                   <div className="flex items-center gap-2 text-[#163f5f]">
                     <GraduationCap className="w-5 h-5 text-[#163f5f]" />
                     <span className="text-[12px] font-bold uppercase tracking-wider text-[#163f5f]">
-                      Instructor Details
+                      {t('courseDetails.aboutInstructor')}
                     </span>
                   </div>
 
                   {teacher.isAvailable && (
                     <span className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-1 rounded-full text-[11px] font-bold">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      Available for 1-on-1 Sessions
+                      {isRtl ? 'متاح لجلسات فردية خاصة' : 'Available for 1-on-1 Sessions'}
                     </span>
                   )}
                 </div>
@@ -172,7 +180,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                   </div>
                   <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200/60 px-3 py-1.5 rounded-full text-amber-700 text-xs font-bold">
                     <Star className="w-3.5 h-3.5 fill-current text-amber-500" />
-                    <span>{avgRatingNum} ({totalReviews} reviews)</span>
+                    <span>{avgRatingNum} ({totalReviews} {t('courseDetails.tabReviews')})</span>
                   </div>
                 </div>
 
@@ -192,13 +200,13 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                   {teacher.experienceYears && (
                     <div className="flex items-center gap-2 bg-[#f4f7fa] p-2.5 rounded-xl border border-[#163f5f]/5">
                       <Briefcase className="w-4 h-4 text-[#8b9ab0] shrink-0" />
-                      <span>{teacher.experienceYears} Years Experience</span>
+                      <span>{t('courseDetails.years', { count: teacher.experienceYears })} {t('courseDetails.experience')}</span>
                     </div>
                   )}
                   {teacher.totalCoursesCount !== undefined && (
                     <div className="flex items-center gap-2 bg-[#f4f7fa] p-2.5 rounded-xl border border-[#163f5f]/5">
                       <BookOpen className="w-4 h-4 text-[#8b9ab0] shrink-0" />
-                      <span>{teacher.totalCoursesCount} Published Courses</span>
+                      <span>{teacher.totalCoursesCount} {t('navigation.courses')}</span>
                     </div>
                   )}
                 </div>
@@ -236,7 +244,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                     </span>
                   </div>
 
-                  <div className="flex flex-col gap-3 ml-3 pl-6 border-l border-gray-100">
+                  <div className="flex flex-col gap-3 ms-3 ps-6 border-s border-gray-100">
                     {section.items.length > 0 ? (
                       section.items.map((item, i) => (
                         <div
@@ -258,7 +266,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                                     }`}
                                   >
                                     {item.type === 'VIDEO' ? <Video className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
-                                    {item.type}
+                                    {item.type === 'VIDEO' ? (isRtl ? 'فيديو' : 'VIDEO') : (isRtl ? 'مستند' : 'FILE')}
                                   </span>
                                 )}
                                 <span className="text-[14px] text-[#1a1a2e] font-semibold">
@@ -266,7 +274,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                                 </span>
                               </div>
                               {item.description && (
-                                <p className="text-[12px] text-[#8b9ab0] mt-1 pl-0.5 leading-relaxed">
+                                <p className="text-[12px] text-[#8b9ab0] mt-1 ps-0.5 leading-relaxed">
                                   {item.description}
                                 </p>
                               )}
@@ -280,15 +288,15 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                               rel="noreferrer"
                               className="text-xs text-[#163f5f] hover:underline flex items-center gap-1 font-semibold shrink-0 bg-[#f4f7fa] hover:bg-[#e8edf2] px-2.5 py-1 rounded-md transition-colors mt-0.5"
                             >
-                              <span>Preview</span>
-                              <ExternalLink className="w-3 h-3" />
+                              <span>{t('common.view')}</span>
+                              <ExternalLink className="w-3 h-3 rtl:rotate-180" />
                             </a>
                           )}
                         </div>
                       ))
                     ) : (
                       <span className="text-xs text-[#8b9ab0] italic">
-                        No lessons in this section yet.
+                        {t('courseDetails.noCurriculum')}
                       </span>
                     )}
 
@@ -312,17 +320,17 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                               {section.quiz.duration && (
                                 <span className="flex items-center gap-1">
                                   <Clock className="w-3 h-3 text-purple-600" />
-                                  {section.quiz.duration} mins
+                                  {section.quiz.duration} {isRtl ? 'دقيقة' : 'mins'}
                                 </span>
                               )}
                               {section.quiz.passingScore && (
-                                <span>🎯 Passing score: {section.quiz.passingScore}%</span>
+                                <span>🎯 {isRtl ? 'درجة النجاح:' : 'Passing score:'} {section.quiz.passingScore}%</span>
                               )}
                             </div>
                           </div>
                         </div>
                         <span className="text-[11px] font-bold bg-purple-100 text-purple-700 px-3 py-1 rounded-full self-start sm:self-center">
-                          Quiz
+                          {t('courseDetails.quiz')}
                         </span>
                       </div>
                     )}
@@ -333,7 +341,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
               <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-8 flex flex-col items-center justify-center text-center">
                 <BookOpen className="w-8 h-8 text-[#8b9ab0] mb-2" />
                 <p className="text-[#8b9ab0] text-[14px] font-medium">
-                  No curriculum modules added yet.
+                  {t('courseDetails.noCurriculum')}
                 </p>
               </div>
             )}
@@ -348,11 +356,11 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
             </div>
             <p className="text-[#1a1a2e] text-[15px] font-semibold mb-1">
               {isTeacher
-                ? `${teacherCourse?.stats?.totalStudents ?? teacherCourse?.enrollments?.length ?? 0} Enrolled Students`
-                : 'No students enrolled yet'}
+                ? `${teacherCourse?.stats?.totalStudents ?? teacherCourse?.enrollments?.length ?? 0} ${t('courseDetails.tabStudents')}`
+                : t('courseDetails.noStudents')}
             </p>
             <p className="text-[#8b9ab0] text-xs">
-              Students who enroll in this course will appear here.
+              {t('courseDetails.noStudents')}
             </p>
           </div>
         )}
@@ -374,7 +382,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                     <span className="text-[#8b9ab0] text-sm font-semibold">/ 5.0</span>
                   </div>
                   <p className="text-xs text-[#8b9ab0] mt-0.5 font-medium">
-                    Based on {totalReviews} verified student reviews
+                    {isRtl ? `بناءً على ${totalReviews} تقييمات موثقة للطلاب` : `Based on ${totalReviews} verified student reviews`}
                   </p>
                 </div>
               </div>
@@ -408,10 +416,10 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                         </div>
                         <div>
                           <h5 className="text-[14px] font-bold text-[#1a1a2e]">
-                            {rev.student?.fullName || 'Student'}
+                            {rev.student?.fullName || (isRtl ? 'طالب' : 'Student')}
                           </h5>
                           <span className="text-[11px] text-[#8b9ab0]">
-                            {new Date(rev.createdAt).toLocaleDateString('en-US', {
+                            {new Date(rev.createdAt).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US', {
                               year: 'numeric',
                               month: 'short',
                               day: 'numeric',
@@ -434,7 +442,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                       </div>
                     </div>
 
-                    <p className="text-[13px] text-[#4a6680] leading-relaxed pl-13">
+                    <p className="text-[13px] text-[#4a6680] leading-relaxed ps-13">
                       "{rev.comment}"
                     </p>
                   </div>
@@ -442,7 +450,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
               </div>
             ) : (
               <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-8 text-center text-[#8b9ab0] text-sm">
-                No reviews yet.
+                {t('courseDetails.noReviews')}
               </div>
             )}
           </div>

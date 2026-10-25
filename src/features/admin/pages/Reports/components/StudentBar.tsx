@@ -1,4 +1,5 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useTranslation } from "react-i18next";
 import type { StudentGrowthItem } from "../../../../../types/report";
 
 const defaultData: StudentGrowthItem[] = [
@@ -21,12 +22,13 @@ interface StudentBarProps {
 }
 
 export default function StudentBar({ studentsGrowth }: StudentBarProps) {
+  const { t } = useTranslation();
   const chartData = studentsGrowth && studentsGrowth.length > 0 ? studentsGrowth : defaultData;
 
   return (
     <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow duration-200">
-      <h3 className="text-md font-semibold text-black">Students Growth</h3>
-      <p className="text-xs text-gray-500 pb-3">Total cumulative enrollment trend</p>
+      <h3 className="text-md font-semibold text-black">{t("reports.studentsGrowth")}</h3>
+      <p className="text-xs text-gray-500 pb-3">{t("reports.studentsGrowthSub")}</p>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={chartData} margin={{ top: 5, right: 30, left: 0, bottom: 15 }}>
           <defs>

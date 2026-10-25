@@ -1,4 +1,4 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts"
+ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts"
 import type { CourseCategoryOverview } from "../../../types/dashboard"
 
 interface PiechartProps {
@@ -15,7 +15,10 @@ const defaultData = [
 
 const COLORS = ['#163F5F', '#2A6FA8', '#5A9BC4', '#8BBDD9', '#C2DCEA', '#93c5fd', '#3b82f6']
 
+import { useTranslation } from "react-i18next"
+
 function Piechart({ categories }: PiechartProps) {
+  const { t } = useTranslation();
   const chartData = categories && categories.length > 0
     ? categories.map((item) => ({
         name: item.name,
@@ -26,8 +29,8 @@ function Piechart({ categories }: PiechartProps) {
 
   return (
     <div className='bg-white w-full h-full min-h-100 p-5 rounded-lg shadow-lg flex flex-col'>
-      <h3 className='font-bold text-black ml-3 shrink-0'>Course Categories</h3>
-      <h4 className='text-gray-500 text-sm ml-3 shrink-0'>Total enrolled students over the year</h4>
+      <h3 className='font-bold text-black px-1 shrink-0'>{t('dashboard.courseCategories')}</h3>
+      <h4 className='text-gray-500 text-sm px-1 shrink-0'>{t('dashboard.totalEnrolledStudentsYear', 'إجمالي الطلاب المسجلين خلال العام')}</h4>
 
       <div className='flex-1 min-h-0 w-full flex flex-col mt-2'>
         {/* Pie Chart section */}

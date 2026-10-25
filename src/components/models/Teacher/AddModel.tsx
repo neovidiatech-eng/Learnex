@@ -7,7 +7,7 @@ import { useCreateTeacher } from '../../../features/admin/hooks/useTeachers';
 import { useCourses } from '../../../features/admin/hooks/useCourses';
 import { message, Select } from 'antd';
 import CountrySelect from '../../common/CounrtySelect';
-
+import { useTranslation } from 'react-i18next';
 
 interface TeacherModelProps {
     isOpen: boolean;
@@ -15,14 +15,15 @@ interface TeacherModelProps {
 }
 
 export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
+    const { t } = useTranslation();
     const [page] = useState(1);
     const [limit] = useState(10);
     const { mutate: createTeacher, isPending } = useCreateTeacher();
     const { data: courses } = useCourses(page, limit);
 
-   const enrolledCourses = courses?.data?.courses?.map((course) => ({
+    const enrolledCourses = courses?.data?.courses?.map((course) => ({
         value: course.id,
-        label: course?.translations?.[0].title 
+        label: course?.translations?.[0]?.title || 'Course'
     })); 
 
     const {
@@ -39,7 +40,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
             phone: '',
             country: '',
             experienceYears: 0,
-            subject:'math',
+            subject: 'math',
             courseIds: [],
             status: 'ACTIVE',
             bio: '',
@@ -48,29 +49,30 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
     });
 
     const onSubmit = (data: TeacherFormValue) => {
-        const payload = {...data}
-        createTeacher(payload as any , {
-           onSuccess: () => {
-                message.success('Teacher added successfully!');
+        const payload = { ...data };
+        createTeacher(payload as any, {
+            onSuccess: () => {
+                message.success(t("modals.teachers.addSuccess", "Teacher added successfully!"));
                 onClose();
             },
             onError: (error: any) => {
-                const errorMsg = error?.response?.data?.message || error?.response?.data?.error || 'Failed to add Teacher';
+                const errorMsg = error?.response?.data?.message || error?.response?.data?.error || t("modals.teachers.addFailed", "Failed to add Teacher");
                 message.error(errorMsg);
-            }        })
+            }
+        });
     };
 
-    if (!isOpen) return null
+    if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/*Backdrop*/}
+            {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
                 onClick={onClose}
             >
             </div>
-            {/*Model Content*/}
+            {/* Model Content */}
             <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
@@ -78,8 +80,8 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                             <User className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Add Teacher</h2>
-                            <p className="text-[13px] font-medium text-slate-500">Enter teacher details below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.teachers.addTitle", "Add Teacher")}</h2>
+                            <p className="text-[13px] font-medium text-slate-500">{t("modals.teachers.enterDetails", "Enter teacher details below.")}</p>
                         </div>
                     </div>
                     <button
@@ -95,98 +97,139 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                     <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><User className="w-3.5 h-3.5" /> First Name <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.fullName ? 'border-red-500' : 'border-slate-200'}`} placeholder="Enter full name"
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <User className="w-3.5 h-3.5" /> {t("modals.users.fullName", "Full Name")} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.fullName ? 'border-red-500' : 'border-slate-200'}`}
+                                    placeholder={t("modals.users.fullNamePlaceholder", "Enter full name")}
                                     {...register("fullName")}
                                 />
                                 {errors.fullName && <span className="text-xs text-red-500 mt-1 block">{errors.fullName.message}</span>}
                             </div>
-                          
                         </div>
                         <div>
-                            <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Mail className="w-3.5 h-3.5" /> Email Address <span className="text-red-500">*</span></label>
-                            <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.email ? 'border-red-500' : 'border-slate-200'}`} placeholder="teacher@example.com"
+                            <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                <Mail className="w-3.5 h-3.5" /> {t("modals.users.email", "Email Address")} <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.email ? 'border-red-500' : 'border-slate-200'}`}
+                                placeholder="teacher@example.com"
                                 {...register("email")}
                             />
                             {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email.message}</span>}
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Mail className="w-3.5 h-3.5" /> Password <span className="text-red-500">*</span></label>
-                                <input type="password" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.password ? 'border-red-500' : 'border-slate-200'}`} placeholder="Password"
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Mail className="w-3.5 h-3.5" /> {t("modals.users.password", "Password")} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="password"
+                                    className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.password ? 'border-red-500' : 'border-slate-200'}`}
+                                    placeholder="••••••••"
                                     {...register("password")}
                                 />
                                 {errors.password && <span className="text-xs text-red-500 mt-1 block">{errors.password.message}</span>}
                             </div>
                             <Controller
-  name="country"
-  control={control}
-  render={({ field }) => (
-    <CountrySelect
-      value={field.value}
-      onChange={field.onChange}
-      error={errors.country?.message}
-    />
-  )}
-/>
+                                name="country"
+                                control={control}
+                                render={({ field }) => (
+                                    <CountrySelect
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                        error={errors.country?.message}
+                                    />
+                                )}
+                            />
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Phone className="w-3.5 h-3.5" /> Phone Number <span className="text-red-500">*</span></label>
-                                <input type="text" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.phone ? 'border-red-500' : 'border-slate-200'}`} placeholder="+1 (555) 000-0000"
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Phone className="w-3.5 h-3.5" /> {t("modals.teachers.phone", "Phone Number")} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.phone ? 'border-red-500' : 'border-slate-200'}`}
+                                    placeholder="+1 (555) 000-0000"
                                     {...register("phone")}
                                 />
                                 {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone.message}</span>}
                             </div>
-                          <div className='flex flex-col w-full'>
-                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><BookOpen className="w-3.5 h-3.5" /> Assign Courses <span className="text-red-500">*</span></label>
-                            <Controller
-                                name="courseIds"
-                                control={control}
-                                render={({ field }) => (
-                                    <Select
-                                        {...field}
-                                        mode="multiple"
-                                        placeholder="Select courses"
-                                        className="w-full custom-select"
-                                        options={enrolledCourses||[]}
-                                        status={errors.courseIds ? 'error' : ''}
-                                    />
-                                )}
-                            />
-                            {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
-                        </div>
+                            <div className='flex flex-col w-full'>
+                                <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'>
+                                    <BookOpen className="w-3.5 h-3.5" /> {t("modals.teachers.assignCourses", "Assign Courses")} <span className="text-red-500">*</span>
+                                </label>
+                                <Controller
+                                    name="courseIds"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Select
+                                            {...field}
+                                            mode="multiple"
+                                            placeholder={t("modals.teachers.assignCoursesSelect", "Select courses")}
+                                            className="w-full custom-select"
+                                            options={enrolledCourses || []}
+                                            status={errors.courseIds ? 'error' : ''}
+                                        />
+                                    )}
+                                />
+                                {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
+                            </div>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col w-full'>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Briefcase className="w-3.5 h-3.5" /> Experience (Years) <span className="text-red-500">*</span></label>
-                                <input type="number" className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.experienceYears ? 'border-red-500' : 'border-slate-200'}`} placeholder="5"
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Briefcase className="w-3.5 h-3.5" /> {t("modals.teachers.experienceYears", "Experience (Years)")} <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="number"
+                                    className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.experienceYears ? 'border-red-500' : 'border-slate-200'}`}
+                                    placeholder="5"
                                     {...register("experienceYears", { valueAsNumber: true })}
                                 />
                                 {errors.experienceYears && <span className="text-xs text-red-500 mt-1 block">{errors.experienceYears.message}</span>}
                             </div>
                             <div className='flex flex-col w-full'>
-                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5"><Activity className="w-3.5 h-3.5" /> Status <span className="text-red-500">*</span></label>
-                                <select className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
-                                    {...register("status")}>
-                                    <option value="ACTIVE">Active</option>
-                                    <option value="PENDING_VERIFICATION">Pending Verification</option>
-                                    <option value="PENDING_REVIEW">Pending Review</option>
-                                    <option value="SUSPENDED">Suspended</option>
-                                    <option value="BLOCKED">Blocked</option>
+                                <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Activity className="w-3.5 h-3.5" /> {t("modals.users.status", "Status")} <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"
+                                    {...register("status")}
+                                >
+                                    <option value="ACTIVE">{t("status.active", "Active")}</option>
+                                    <option value="PENDING_VERIFICATION">{t("status.pendingVerification", "Pending Verification")}</option>
+                                    <option value="PENDING_REVIEW">{t("status.pendingReview", "Pending Review")}</option>
+                                    <option value="SUSPENDED">{t("status.suspended", "Suspended")}</option>
+                                    <option value="BLOCKED">{t("status.blocked", "Blocked")}</option>
                                 </select>
                             </div>
                         </div>
                         <div className='flex flex-col w-full'>
-                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><AlignLeft className="w-3.5 h-3.5" /> Bio</label>
-                            <textarea className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white min-h-25 resize-none ${errors.bio ? 'border-red-500' : 'border-slate-200'}`} placeholder='Brief biography and teaching philosphy'
-                                {...register("bio")}></textarea>
+                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'>
+                                <AlignLeft className="w-3.5 h-3.5" /> {t("modals.teachers.bio", "Bio")}
+                            </label>
+                            <textarea
+                                className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white min-h-25 resize-none ${errors.bio ? 'border-red-500' : 'border-slate-200'}`}
+                                placeholder={t("modals.teachers.bioPlaceholder", "Brief biography and teaching philosophy")}
+                                {...register("bio")}
+                            ></textarea>
                             {errors.bio && <span className="text-xs text-red-500 mt-1 block">{errors.bio.message}</span>}
                         </div>
                         <div className='flex flex-col w-full'>
-                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'><Globe className="w-3.5 h-3.5" /> LinkedIn URL</label>
-                            <input type='text' className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.linkedinUrl ? 'border-red-500' : 'border-slate-200'}`} placeholder='https://www.linkedin.com/in/teacher'
-                                {...register("linkedinUrl")}></input>
+                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'>
+                                <Globe className="w-3.5 h-3.5" /> {t("modals.teachers.linkedin", "LinkedIn URL")}
+                            </label>
+                            <input
+                                type='text'
+                                className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${errors.linkedinUrl ? 'border-red-500' : 'border-slate-200'}`}
+                                placeholder='https://www.linkedin.com/in/teacher'
+                                {...register("linkedinUrl")}
+                            />
                             {errors.linkedinUrl && <span className="text-xs text-red-500 mt-1 block">{errors.linkedinUrl.message}</span>}
                         </div>
                     </div>
@@ -198,21 +241,18 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                             onClick={onClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Cancel
+                            {t("common.cancel", "Cancel")}
                         </button>
                         <button
                             type="submit"
                             disabled={isPending}
                             className="px-6 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                         >
-                            {isPending ? 'Saving...' : 'Save Teacher'}
+                            {isPending ? t("common.saving", "Saving...") : t("modals.teachers.saveTeacher", "Save Teacher")}
                         </button>
-                    </div>                </form>
-
+                    </div>
+                </form>
             </div>
         </div>
-
-    )
-
-
+    );
 }

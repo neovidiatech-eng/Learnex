@@ -1,5 +1,6 @@
 import { Search, MoreHorizontal, X, Paperclip, Send, ArrowLeft, SlidersHorizontal, ChevronLeft, ChevronRight, UserPlus, CheckCircle2, Lock, RotateCcw, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useGetAllTickets, useSendMessage } from "../../hooks/useTickets";
 import type { Priority, Ticket, TicketStatus } from "../../../../types/tickets";
 import TicketDetailsModal from "../../../../components/models/Tickets/ticketDetailsModal";
@@ -7,14 +8,6 @@ import AssignTicketModal from "../../../../components/models/Tickets/AssignTicke
 import CloseTicketModal from "../../../../components/models/Tickets/CloseTicketModal";
 import TicketStatusDropdown from "./TicketStatusDropdown";
 import ChatMessages from "./ChatMessages";
-
-const TABS: { label: string; value: "All" | TicketStatus }[] = [
-  { label: "All", value: "All" },
-  { label: "Open", value: "OPEN" },
-  { label: "Pending", value: "IN_PROGRESS" },
-  { label: "Resolved", value: "RESOLVED" },
-  { label: "Closed", value: "CLOSED" },
-];
 
 const getInitials = (name?: string | null): string => {
   if (!name || typeof name !== "string") return "?";
@@ -34,6 +27,15 @@ const getTicketUser = (ticket?: Ticket | null) => {
 };
 
 export default function SupportChat() {
+  const { t } = useTranslation();
+  const tabs: { label: string; value: "All" | TicketStatus }[] = [
+    { label: t("support.tabs.all"), value: "All" },
+    { label: t("support.tabs.open"), value: "OPEN" },
+    { label: t("support.tabs.inProgress"), value: "IN_PROGRESS" },
+    { label: t("support.tabs.resolved"), value: "RESOLVED" },
+    { label: t("support.tabs.closed"), value: "CLOSED" },
+  ];
+
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"All" | TicketStatus>("All");
@@ -130,7 +132,7 @@ export default function SupportChat() {
         <div className="p-4 md:p-5 border-b border-gray-100 flex flex-col gap-3 md:gap-4 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h2 className="text-[16px] md:text-[17px] font-bold text-[#163f5f]">Tickets</h2>
+              <h2 className="text-[16px] md:text-[17px] font-bold text-[#163f5f]">{t("support.tickets")}</h2>
               {pagination?.totalCount !== undefined && (
                 <span className="text-[11px] font-semibold bg-[#163f5f]/10 text-[#163f5f] px-2 py-0.5 rounded-full">
                   {pagination.totalCount}
@@ -142,19 +144,19 @@ export default function SupportChat() {
           {/* Search & Filter Button */}
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search..."
-                className="w-full bg-[#f8fafc] border border-gray-200 rounded-xl pl-10 pr-8 py-2 md:py-2.5 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] transition-all"
+                placeholder={t("support.searchPlaceholder")}
+                className="w-full bg-[#f8fafc] border border-gray-200 rounded-xl ps-10 pe-8 py-2 md:py-2.5 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] transition-all"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
                   title="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -169,11 +171,11 @@ export default function SupportChat() {
                 ? "bg-[#163f5f] text-white border-[#163f5f] shadow-xs"
                 : "bg-[#f8fafc] text-gray-500 border-gray-200 hover:bg-gray-100 hover:text-gray-700"
                 }`}
-              title="Filters & sorting"
+              title={t("support.filterAndSort")}
             >
               <SlidersHorizontal className="w-4 h-4" />
               {hasActiveFilters && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white" />
+                <span className="absolute -top-1 -end-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white" />
               )}
             </button>
           </div>
@@ -182,7 +184,7 @@ export default function SupportChat() {
           {isFilterOpen && (
             <div className="p-3 bg-[#f8fafc] rounded-xl border border-gray-200 flex flex-col gap-2.5 text-xs animate-in fade-in duration-200">
               <div className="flex items-center justify-between pb-1.5 border-b border-gray-200">
-                <span className="font-bold text-[#163f5f] text-[12px]">Filter & Sort</span>
+                <span className="font-bold text-[#163f5f] text-[12px]">{t("support.filterAndSort")}</span>
                 {hasActiveFilters && (
                   <button
                     type="button"
@@ -190,7 +192,7 @@ export default function SupportChat() {
                     className="text-red-500 hover:text-red-600 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
-                    Reset
+                    {t("support.reset")}
                   </button>
                 )}
               </div>
@@ -198,7 +200,7 @@ export default function SupportChat() {
               <div className="grid grid-cols-2 gap-2">
                 {/* Sort */}
                 <div className="flex flex-col gap-1">
-                  <label className="text-gray-500 font-semibold text-[11px]">Sort By</label>
+                  <label className="text-gray-500 font-semibold text-[11px]">{t("support.sortBy")}</label>
                   <select
                     value={sortBy}
                     onChange={(e) => {
@@ -207,14 +209,14 @@ export default function SupportChat() {
                     }}
                     className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-gray-700 outline-none focus:border-[#163f5f] transition-all cursor-pointer"
                   >
-                    <option value="desc">Newest</option>
-                    <option value="asc">Oldest</option>
+                    <option value="desc">{t("support.newest")}</option>
+                    <option value="asc">{t("support.oldest")}</option>
                   </select>
                 </div>
 
                 {/* Limit */}
                 <div className="flex flex-col gap-1 ">
-                  <label className="text-gray-500 font-semibold text-[11px]">Per Page</label>
+                  <label className="text-gray-500 font-semibold text-[11px]">{t("support.perPage")}</label>
                   <select
                     value={limit}
                     onChange={(e) => {
@@ -223,9 +225,9 @@ export default function SupportChat() {
                     }}
                     className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-gray-700 outline-none focus:border-[#163f5f] transition-all cursor-pointer"
                   >
-                    <option value="10">10 tickets</option>
-                    <option value="20">20 tickets</option>
-                    <option value="50">50 tickets</option>
+                    <option value="10">{t("support.ticketsPerPage", { count: 10 })}</option>
+                    <option value="20">{t("support.ticketsPerPage", { count: 20 })}</option>
+                    <option value="50">{t("support.ticketsPerPage", { count: 50 })}</option>
                   </select>
                 </div>
               </div>
@@ -234,7 +236,7 @@ export default function SupportChat() {
 
           {/* Tabs */}
           <div className="flex items-center justify-between border-b border-gray-100 px-1 overflow-x-auto scrollbar-hide gap-4">
-            {TABS.map((tab) => (
+            {tabs.map((tab) => (
               <button
                 key={tab.value}
                 onClick={() => handleTabChange(tab.value)}
@@ -243,7 +245,7 @@ export default function SupportChat() {
               >
                 {tab.label}
                 {activeTab === tab.value && (
-                  <div className="absolute bottom-0 left-0 w-full h-[3px] bg-active rounded-t-full" />
+                  <div className="absolute bottom-0 start-0 w-full h-[3px] bg-active rounded-t-full" />
                 )}
               </button>
             ))}
@@ -267,8 +269,8 @@ export default function SupportChat() {
           ) : tickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
               <Search className="w-8 h-8 text-gray-300 mb-2" />
-              <p className="text-sm font-semibold text-gray-600">No Tickets found</p>
-              <p className="text-xs text-gray-400 mt-0.5">Try adjusting your search or filters</p>
+              <p className="text-sm font-semibold text-gray-600">{t("support.noTicketsFound")}</p>
+              <p className="text-xs text-gray-400 mt-0.5">{t("support.adjustSearch")}</p>
             </div>
           ) : (
             tickets.map((chat) => {
@@ -280,8 +282,8 @@ export default function SupportChat() {
                   key={chat.id}
                   onClick={() => setActiveChatId(chat.id)}
                   className={`flex items-start gap-3 p-4 md:p-5 border-b border-gray-50 cursor-pointer transition-colors ${chat.id === activeChatId
-                    ? "bg-[#f8fafc] border-l-4 border-l-[#163f5f]"
-                    : "hover:bg-gray-50 border-l-4 border-l-transparent"
+                    ? "bg-[#f8fafc] border-s-4 border-s-[#163f5f]"
+                    : "hover:bg-gray-50 border-s-4 border-s-transparent"
                     }`}
                 >
                   {/* Requester Avatar with assignment dot indicator */}
@@ -295,9 +297,9 @@ export default function SupportChat() {
                     </div>
                     {/* Visual indicator for assignment status */}
                     <span
-                      className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${staff ? "bg-emerald-500" : "bg-amber-400"
+                      className={`absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full border-2 border-white ${staff ? "bg-emerald-500" : "bg-amber-400"
                         }`}
-                      title={staff ? "Assigned" : "Unassigned ticket"}
+                      title={staff ? t("support.assigned") : t("support.unassigned")}
                     />
                   </div>
 
@@ -323,10 +325,10 @@ export default function SupportChat() {
                     </div>
 
                     <p
-                      className={`text-[12px] md:text-[13px] truncate pr-4 ${chat.id === activeChatId ? "text-gray-600 font-medium" : "text-gray-400"
+                      className={`text-[12px] md:text-[13px] truncate pe-4 ${chat.id === activeChatId ? "text-gray-600 font-medium" : "text-gray-400"
                         }`}
                     >
-                      {chat.subject || "No subject"}
+                      {chat.subject || t("support.noSubject")}
                     </p>
 
                     <div className="flex items-center justify-between mt-1 gap-2">
@@ -368,10 +370,10 @@ export default function SupportChat() {
                             setIsAssignModalOpen(true);
                           }}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#163f5f]/10 text-[#163f5f] hover:bg-[#163f5f] hover:text-white transition-all cursor-pointer shadow-2xs"
-                          title="Assign ticket"
+                          title={t("support.assign")}
                         >
                           <UserPlus className="w-2.5 h-2.5 shrink-0" />
-                          <span>Assign</span>
+                          <span>{t("support.assign")}</span>
                         </button>
                       )}
                     </div>
@@ -386,7 +388,7 @@ export default function SupportChat() {
         {pagination && pagination.totalPages > 1 && (
           <div className="p-3 px-4 border-t border-gray-100 flex items-center justify-between bg-white text-xs text-gray-500 shrink-0 select-none">
             <span className="text-[11px] text-gray-500">
-              Page <span className="font-semibold text-[#163f5f]">{page}</span> of{" "}
+              {t("table.page")} <span className="font-semibold text-[#163f5f]">{page}</span> {t("table.of")}{" "}
               <span className="font-semibold text-[#163f5f]">{pagination.totalPages}</span>
             </span>
             <div className="flex items-center gap-1.5">
@@ -395,18 +397,18 @@ export default function SupportChat() {
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
                 disabled={page <= 1}
                 className="w-7 h-7 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
-                title="Previous page"
+                title={t("table.previous")}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
               </button>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.min(p + 1, pagination.totalPages))}
                 disabled={page >= pagination.totalPages}
                 className="w-7 h-7 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
-                title="Next page"
+                title={t("table.next")}
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 rtl:rotate-180" />
               </button>
             </div>
           </div>
@@ -463,16 +465,16 @@ export default function SupportChat() {
                           type="button"
                           onClick={() => setIsCloseModalOpen(true)}
                           className="flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition-all cursor-pointer shadow-2xs"
-                          title="Close this ticket"
+                          title={t("common.close")}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                          <span className="hidden sm:inline">Close</span>
+                          <span className="hidden sm:inline">{t("common.close")}</span>
                         </button>
                       </>
                     ) : (
                       <div className="flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 select-none cursor-default">
                         <Lock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                        <span className="hidden sm:inline">Closed</span>
+                        <span className="hidden sm:inline">{t("support.statuses.closed")}</span>
                       </div>
                     )}
 
@@ -485,10 +487,10 @@ export default function SupportChat() {
                           setIsAssignModalOpen(true);
                         }}
                         className="flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-[#163f5f] text-white hover:bg-[#163f5f]/90 shadow-xs"
-                        title="Assign ticket to staff"
+                        title={t("support.assign")}
                       >
                         <UserPlus className="w-3.5 h-3.5 shrink-0" />
-                        <span>Assign</span>
+                        <span>{t("support.assign")}</span>
                       </button>
                     )}
 
@@ -496,7 +498,7 @@ export default function SupportChat() {
                     <button
                       onClick={() => setIsDetailsModalOpen(true)}
                       className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-50 border border-transparent cursor-pointer"
-                      title="Ticket Details"
+                      title={t("common.details")}
                     >
                       <MoreHorizontal className="w-4 h-4 md:w-5 md:h-5" />
                     </button>
@@ -515,8 +517,8 @@ export default function SupportChat() {
               <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
                 <Search className="w-8 h-8 text-gray-300" />
               </div>
-              <h3 className="text-lg font-bold text-[#163f5f] mb-1">No ticket selected</h3>
-              <p className="text-sm text-gray-400">Choose a ticket from the list to start chatting.</p>
+              <h3 className="text-lg font-bold text-[#163f5f] mb-1">{t("support.noTicketSelected")}</h3>
+              <p className="text-sm text-gray-400">{t("support.chooseTicket")}</p>
             </div>
           )}
         </div>
@@ -538,9 +540,7 @@ export default function SupportChat() {
           activeChat.status === "CLOSED" ? (
             <div className="p-3.5 md:p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-center gap-2 text-gray-500 text-xs md:text-sm shrink-0 select-none">
               <Lock className="w-4 h-4 text-gray-400 shrink-0" />
-              <span>
-                This ticket is <strong className="text-gray-700">Closed</strong>.
-              </span>
+              <span>{t("support.ticketClosedNotice")}</span>
             </div>
           ) : (
             <div className="p-3 md:p-5 bg-white border-t border-gray-100 shrink-0">
@@ -582,7 +582,7 @@ export default function SupportChat() {
 
                 <input
                   type="text"
-                  placeholder="Type a message..."
+                  placeholder={t("support.typeMessage")}
                   className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-[13px] md:text-[14px] px-2 md:px-3 text-gray-700 font-medium placeholder:font-normal"
                   value={messageText}
                   onChange={(e) => setMessageText(e.target.value)}
@@ -598,12 +598,12 @@ export default function SupportChat() {
                   type="button"
                   onClick={handleSendMessage}
                   disabled={isSendingMessages || (!messageText.trim() && !selectedFile)}
-                  className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ml-1 md:ml-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#163f5f] text-white flex items-center justify-center hover:bg-[#163f5f]/90 transition-colors shadow-md ms-1 md:ms-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSendingMessages ? (
                     <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" />
                   ) : (
-                    <Send className="w-4 h-4 md:w-5 md:h-5 ml-0.5 md:ml-1" />
+                    <Send className="w-4 h-4 md:w-5 md:h-5 ms-0.5 md:ms-1 rtl:rotate-180" />
                   )}
                 </button>
               </div>

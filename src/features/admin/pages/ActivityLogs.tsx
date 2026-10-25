@@ -1,18 +1,13 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import RequestCard from "../components/RequestCard";
 import { Activity, AlertCircle, Edit, EyeIcon, User } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
 import Pagination, { type PaginationData } from "../../../components/ui/Pagination";
 import { createColumnHelper } from "@tanstack/react-table";
+import { useTranslation } from "react-i18next";
 import { useActivityLogs, useStatsLogs } from "../hooks/useLogs";
 import type { ActivityLog } from "../../../types/logs";
 import ViewModal from "../../../components/models/ActivityLogs/ViewModal";
-
-const Tabs = [
-  "All",
-  "Login",
-  "Logout",
-];
 
 const actionColors: Record<string, string> = {
   login: "bg-green-100 text-green-700",
@@ -43,6 +38,7 @@ const formatDate = (dateString?: string) => {
 const columnHelper = createColumnHelper<ActivityLog>();
 
 function ActivityLogs() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("All");
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(10);
@@ -75,9 +71,15 @@ function ActivityLogs() {
     setPage(1);
   };
 
+  const tabs = [
+    { key: "All", label: t("common.all") },
+    { key: "Login", label: t("activity.login") },
+    { key: "Logout", label: t("activity.logout") },
+  ];
+
   const cardDetails = [
     {
-      title: "Total",
+      title: t("activity.total"),
       number: stats ? String(stats.total) : "0",
       icon: Activity,
       upOrDown: true,
@@ -85,7 +87,7 @@ function ActivityLogs() {
       iconColorClass: "text-[#163f5f] bg-[#163f5f]/10",
     },
     {
-      title: "Login",
+      title: t("activity.login"),
       number: stats ? String(stats.login) : "0",
       icon: User,
       upOrDown: true,
@@ -93,7 +95,7 @@ function ActivityLogs() {
       iconColorClass: "text-green-600 bg-green-100",
     },
     {
-      title: "Logout",
+      title: t("activity.logout"),
       number: stats ? String(stats.logout) : "0",
       icon: AlertCircle,
       upOrDown: true,
@@ -101,7 +103,7 @@ function ActivityLogs() {
       iconColorClass: "text-orange-600 bg-orange-100",
     },
     {
-      title: "Failed",
+      title: t("activity.failed"),
       number: stats ? String(stats.failed) : "0",
       icon: Edit,
       upOrDown: false,
@@ -110,9 +112,9 @@ function ActivityLogs() {
     },
   ];
 
-  const columns: any[] = [
+  const columns: any[] = useMemo(() => [
     columnHelper.accessor("createdAt", {
-      header: "Time Stamp",
+      header: t("activity.colTimestamp"),
       cell: (info) => (
         <span className="text-xs text-gray-500 font-mono">
           {formatDate(info.getValue())}
@@ -120,7 +122,7 @@ function ActivityLogs() {
       ),
     }),
     columnHelper.accessor("userName", {
-      header: "User Name",
+      header: t("activity.colUserName"),
       cell: (info) => (
         <span className="text-sm font-medium text-slate-800">
           {info.getValue()}
@@ -128,7 +130,7 @@ function ActivityLogs() {
       ),
     }),
     columnHelper.accessor("role", {
-      header: "Role",
+      header: t("activity.colRole"),
       cell: (info) => (
         <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">
           {info.getValue()}
@@ -136,7 +138,7 @@ function ActivityLogs() {
       ),
     }),
     columnHelper.accessor("action", {
-      header: "Action",
+      header: t("activity.colAction"),
       cell: (info) => {
         const val = info.getValue() as string;
         const lowerVal = (val || "").toLowerCase();
@@ -152,19 +154,19 @@ function ActivityLogs() {
       },
     }),
     columnHelper.accessor("module", {
-      header: "Module",
+      header: t("activity.colModule"),
       cell: (info) => (
         <span className="text-xs font-medium text-slate-600">{info.getValue()}</span>
       ),
     }),
     columnHelper.accessor("ipAddress", {
-      header: "IP Address",
+      header: t("activity.colIpAddress"),
       cell: (info) => (
         <span className="text-xs text-gray-500 font-mono">{info.getValue()}</span>
       ),
     }),
     columnHelper.accessor("status", {
-      header: "Status",
+      header: t("activity.colStatus"),
       cell: (info) => {
         const val = (info.getValue() || "").toUpperCase();
         const isSuccess = val === "SUCCESS";
@@ -183,7 +185,7 @@ function ActivityLogs() {
     }),
     columnHelper.display({
       id: "actions",
-      header: "Actions",
+      header: t("activity.colActions"),
       cell: (info) => (
         <div className="flex justify-center">
           <button
@@ -199,14 +201,14 @@ function ActivityLogs() {
         </div>
       ),
     }),
-  ];
+  ], [t]);
 
   return (
     <div className="p-4 md:p-1 w-full max-w-full animate-in fade-in duration-300">
       <div className="flex flex-col justify-between items-start mb-4">
-        <h1 className="page-title">Activity Logs</h1>
+        <h1 className="page-title">{t("activity.title")}</h1>
         <span className="text-sm text-gray-500">
-          {totalItems} activities found
+          {t("activity.activitiesFound", { count: totalItems })}
         </span>
       </div>
 
@@ -218,17 +220,17 @@ function ActivityLogs() {
 
       <div>
         <div className="flex items-center gap-2 mt-4 overflow-x-auto scrollbar-hide pb-2 w-full">
-          {Tabs.map((tab) => (
+          {tabs.map((tab) => (
             <button
-              key={tab}
-              onClick={() => handleTabChange(tab)}
+              key={tab.key}
+              onClick={() => handleTabChange(tab.key)}
               className={`whitespace-nowrap text-xs font-semibold border rounded-full hover:cursor-pointer px-4 py-1.5 transition-all duration-200 ${
-                activeTab === tab
+                activeTab === tab.key
                   ? "bg-active text-white border-active shadow-md shadow-active/10"
                   : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:text-active hover:border-gray-300"
               }`}
             >
-              {tab}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -236,7 +238,7 @@ function ActivityLogs() {
         <div className="mt-2 bg-white rounded-xl">
           {isLoadingLogs ? (
             <div className="p-8 text-center text-sm text-slate-400">
-              Loading activity logs...
+              {t("activity.loadingLogs")}
             </div>
           ) : (
             <Table data={logs} columns={columns} pagination={false} />
@@ -249,7 +251,7 @@ function ActivityLogs() {
             pagination={paginationData}
             page={page}
             setPage={setPage}
-            itemName="activities"
+            itemName={t("activity.activities")}
           />
         )}
       </div>

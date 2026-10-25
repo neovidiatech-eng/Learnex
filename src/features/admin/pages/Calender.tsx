@@ -7,8 +7,10 @@ import CalendarTable from "../components/CalendarTable";
 import { useCalendar, useSessionInDay } from "../hooks/useCalendar";
 import ViewSessionModal from "../../../components/models/Session/ViewSessionModal";
 import type { Session } from "../../../types/sessions";
+import { useTranslation } from "react-i18next";
 
 export default function Calender() {
+  const { t } = useTranslation();
   const [currentMonth, setCurrentMonth] = useState(dayjs());
   const [selectedDate, setSelectedDate] = useState(dayjs());
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -66,30 +68,30 @@ export default function Calender() {
     <>
       <div className="flex justify-between items-center bg-primary p-6 text-white rounded-xl">
         <div>
-          <h1 className="text-xl font-bold">Session Calendar</h1>
-          <p className="text-gray-300 text-sm">Manage and track all study sessions</p>
+          <h1 className="text-xl font-bold">{t("calendar.title")}</h1>
+          <p className="text-gray-300 text-sm">{t("calendar.subtitle")}</p>
         </div>
         <Calendar size={35} />
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 my-5">
         <StatCard
-          label={"Total Sessions"}
+          label={t("calendar.totalSessions")}
           value={stats?.totalSessions !== undefined ? String(stats.totalSessions) : "0"}
           icon={<Video />}
         />
         <StatCard
-          label={"Scheduled"}
+          label={t("calendar.scheduled")}
           value={stats?.scheduled !== undefined ? String(stats.scheduled) : "0"}
           icon={<Calendar />}
         />
         <StatCard
-          label={"Completed"}
+          label={t("calendar.completed")}
           value={stats?.completed !== undefined ? String(stats.completed) : "0"}
           icon={<ScheduleFilled />}
         />
         <StatCard
-          label={"Cancelled"}
+          label={t("calendar.cancelled")}
           value={stats?.cancelled !== undefined ? String(stats.cancelled) : "0"}
           icon={<XCircle />}
         />
@@ -113,7 +115,9 @@ export default function Calender() {
           <div className="flex items-center justify-between border-b pb-3">
             <div className="flex items-center gap-2">
               <h4 className="text-lg text-gray-900 font-bold">
-                {isToday ? "Today's Sessions" : `Sessions (${selectedDate.format("DD MMM")})`}
+                {isToday
+                  ? t("calendar.todaySessions")
+                  : t("calendar.sessionsOnDate", { date: selectedDate.format("DD MMM") })}
               </h4>
               <Clock size={20} className="text-gray-500" />
             </div>
@@ -124,13 +128,15 @@ export default function Calender() {
 
           {isCalendarLoading ? (
             <div className="flex items-center justify-center p-8 text-gray-400">
-              <Loader2 className="animate-spin mr-2" size={20} />
-              <span className="text-sm">Loading sessions...</span>
+              <Loader2 className="animate-spin me-2" size={20} />
+              <span className="text-sm">{t("calendar.loadingSessions")}</span>
             </div>
           ) : currentDaySessions.length === 0 ? (
             <div className="bg-[#fef9f5] p-4 rounded-xl my-4">
               <p className="text-[#f37c25] text-sm">
-                No sessions scheduled for {isToday ? "today" : selectedDate.format("DD MMMM YYYY")}.
+                {isToday
+                  ? t("calendar.noSessions")
+                  : t("calendar.noSessionsDate", { date: selectedDate.format("DD MMMM YYYY") })}
               </p>
             </div>
           ) : (
@@ -170,13 +176,13 @@ export default function Calender() {
                     <div className="mt-2 text-xs text-gray-600 flex flex-col gap-1">
                       {session.teacher?.user?.fullName && (
                         <div>
-                          <span className="font-medium text-gray-700">Teacher: </span>
+                          <span className="font-medium text-gray-700">{t("calendar.teacher")}: </span>
                           {session.teacher.user.fullName}
                         </div>
                       )}
                       {session.student?.user?.fullName && (
                         <div>
-                          <span className="font-medium text-gray-700">Student: </span>
+                          <span className="font-medium text-gray-700">{t("calendar.student")}: </span>
                           {session.student.user.fullName}
                         </div>
                       )}
@@ -194,7 +200,7 @@ export default function Calender() {
                     {isSelected && isSessionLoading && (
                       <div className="mt-2 pt-2 border-t border-gray-200 flex items-center gap-2 text-xs text-gray-500">
                         <Loader2 className="animate-spin" size={14} />
-                        <span>Loading session details...</span>
+                        <span>{t("calendar.loadingDetails")}</span>
                       </div>
                     )}
                   </div>

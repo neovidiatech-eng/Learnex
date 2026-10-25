@@ -5,6 +5,7 @@ import { RolesSchema, type RolesFormValues } from "../../../lib/schema/RolesSche
 import { X, ChartNoAxesGantt, Palette, ShieldAlert, Check, Search } from "lucide-react";
 import type { Permission, Role } from "../../../types/role";
 import { usePermissions } from "../../../features/admin/hooks/useRoles";
+import { useTranslation } from "react-i18next";
 
 interface AddRoleModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ export default function AddRoleModal({
   onSubmitSuccess,
   isLoading = false
 }: AddRoleModalProps) {
+  const { t } = useTranslation();
   const [permissionSearch, setPermissionSearch] = useState("");
 
   // Fetch permissions if not passed from parent
@@ -107,22 +109,21 @@ export default function AddRoleModal({
   }, [permissionsList, permissionSearch]);
 
   const groupedPermissions = useMemo(() => {
-    const groups: Record<string, Permission[]> = {};
-    filteredPermissions.forEach((perm) => {
-      const res = perm.resource || "general";
-      if (!groups[res]) groups[res] = [];
-      groups[res].push(perm);
-    });
-    return groups;
+    return filteredPermissions.reduce<Record<string, Permission[]>>((acc, perm) => {
+      const res = perm.resource || "General";
+      if (!acc[res]) acc[res] = [];
+      acc[res].push(perm);
+      return acc;
+    }, {});
   }, [filteredPermissions]);
 
-  const handleTogglePermission = (id: string) => {
-    const current = selectedPermissions;
-    if (current.includes(id)) {
-      setValue("permissions", current.filter((p) => p !== id), { shouldValidate: true });
-    } else {
-      setValue("permissions", [...current, id], { shouldValidate: true });
-    }
+  const handleTogglePermission = (permissionId: string) => {
+    const exists = selectedPermissions.includes(permissionId);
+    const updated = exists
+      ? selectedPermissions.filter((id) => id !== permissionId)
+      : [...selectedPermissions, permissionId];
+
+    setValue("permissions", updated, { shouldValidate: true });
   };
 
   const handleSelectAllFiltered = () => {
@@ -161,7 +162,7 @@ export default function AddRoleModal({
         <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-3">
             <h2 className="text-[16px] font-bold text-slate-900 font-sans">
-              {roleToEdit ? "Edit Role" : "Create New Role"}
+              {roleToEdit ? t("roles.editRole") : t("roles.createRole")}
             </h2>
           </div>
           <button
@@ -179,7 +180,7 @@ export default function AddRoleModal({
             <div className="w-full">
               <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
                 <ChartNoAxesGantt className="w-3.5 h-3.5" />
-                Role Name
+                {t("roles.roleName")}
                 <span className="text-red-500">*</span>
               </label>
               <input
@@ -187,7 +188,7 @@ export default function AddRoleModal({
                 className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${
                   errors.name ? "border-red-500" : "border-slate-200"
                 }`}
-                placeholder="e.g. Content Manager"
+                placeholder={t("roles.roleNamePlaceholder")}
                 {...register("name")}
               />
               {errors.name && (
@@ -195,29 +196,11 @@ export default function AddRoleModal({
               )}
             </div>
 
-            {/* Description */}
-            {/* <div className="w-full">
-              <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                <AlignLeft className="w-3.5 h-3.5" />
-                Description
-              </label>
-              <textarea
-                className={`w-full max-h-24 min-h-12 rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white ${
-                  errors.description ? "border-red-500" : "border-slate-200"
-                }`}
-                placeholder="What does this role do?"
-                {...register("description")}
-              />
-              {errors.description && (
-                <span className="text-xs text-red-500 mt-1 block">{errors.description.message}</span>
-              )}
-            </div> */}
-
             {/* Role Color */}
             <div className="w-full">
               <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
                 <Palette className="w-3.5 h-3.5" />
-                Role Color
+                {t("roles.roleColor")}
               </label>
               <div className="flex flex-wrap gap-2.5">
                 {COLORS.map((color) => {
@@ -247,7 +230,7 @@ export default function AddRoleModal({
               <div className="flex items-center justify-between mb-2">
                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   <ShieldAlert className="w-3.5 h-3.5" />
-                  Permissions ({selectedPermissions.length} selected)
+                  {t("roles.permissions")} ({t("roles.permissionsSelected", { count: selectedPermissions.length })})
                   <span className="text-red-500">*</span>
                 </label>
                 <div className="flex items-center gap-2 text-xs">
@@ -256,7 +239,7 @@ export default function AddRoleModal({
                     onClick={handleSelectAllFiltered}
                     className="text-primary hover:underline font-semibold cursor-pointer"
                   >
-                    Select All
+                    {t("roles.selectAll")}
                   </button>
                   <span className="text-slate-300">|</span>
                   <button
@@ -264,30 +247,30 @@ export default function AddRoleModal({
                     onClick={handleDeselectAllFiltered}
                     className="text-slate-500 hover:underline cursor-pointer"
                   >
-                    Clear All
+                    {t("roles.clearAll")}
                   </button>
                 </div>
               </div>
 
               {/* Search Permissions */}
               <div className="relative mb-2.5">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   value={permissionSearch}
                   onChange={(e) => setPermissionSearch(e.target.value)}
-                  placeholder="Search permissions by name, code or resource..."
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-slate-50/50"
+                  placeholder={t("roles.searchPermissions")}
+                  className="w-full ps-9 pe-3 py-2 text-xs rounded-xl border border-slate-200 outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-slate-50/50"
                 />
               </div>
 
               {/* Permissions List */}
               <div className="border border-slate-200 rounded-xl max-h-60 overflow-y-auto p-3 bg-slate-50/40">
                 {isFetchingPermissions && permissionsList.length === 0 ? (
-                  <div className="text-center py-6 text-xs text-slate-400">Loading permissions...</div>
+                  <div className="text-center py-6 text-xs text-slate-400">{t("common.loading")}</div>
                 ) : filteredPermissions.length === 0 ? (
                   <div className="text-center py-6 text-xs text-slate-400">
-                    No permissions match your search.
+                    {t("roles.noPermissionsMatch")}
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -346,7 +329,7 @@ export default function AddRoleModal({
               disabled={isLoading}
               className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
@@ -356,7 +339,7 @@ export default function AddRoleModal({
               {isLoading && (
                 <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               )}
-              {roleToEdit ? "Save Changes" : "Create Role"}
+              {roleToEdit ? t("common.save") : t("roles.createRole")}
             </button>
           </div>
         </form>

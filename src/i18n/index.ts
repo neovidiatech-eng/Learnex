@@ -8,24 +8,31 @@ const resources = {
   en: { translation: enTranslation },
 };
 
-const SUPPORTED_LANGS = ["ar", "en"];
-const DEFAULT_LANG = "en";
+import dayjs from "dayjs";
+import "dayjs/locale/ar";
+import "dayjs/locale/en";
 
-const updateDocumentDirection = (lng: string) => {
-  const direction = lng.startsWith("ar") ? "rtl" : "ltr";
+export const SUPPORTED_LANGS = ["ar", "en"];
+export const DEFAULT_LANG = "ar";
+
+export const updateDocumentDirection = (lng: string) => {
+  const isArabic = lng.startsWith("ar");
+  const direction = isArabic ? "rtl" : "ltr";
   document.documentElement.dir = direction;
   document.documentElement.lang = lng;
+  dayjs.locale(isArabic ? "ar" : "en");
+  if (isArabic) {
+    document.body.classList.add("font-arabic");
+  } else {
+    document.body.classList.remove("font-arabic");
+  }
 };
 
-// One-time forced reset: clears old "ar" default (runs once per browser)
-if (!localStorage.getItem("i18nReset-v3")) {
-  localStorage.removeItem("i18nextLng");
-  localStorage.setItem("i18nReset-v3", "1");
-}
-
-// Read stored preference, fallback to "en"
+// Read stored preference, fallback to "ar"
 const stored = localStorage.getItem("i18nextLng");
-const initialLang = stored && SUPPORTED_LANGS.includes(stored) ? stored : DEFAULT_LANG;
+const initialLang = stored && SUPPORTED_LANGS.includes(stored.split("-")[0]) 
+  ? stored.split("-")[0] 
+  : DEFAULT_LANG;
 
 i18n
   .use(initReactI18next)
@@ -40,9 +47,9 @@ i18n
 updateDocumentDirection(initialLang);
 
 i18n.on("languageChanged", (lng) => {
-  localStorage.setItem("i18nextLng", lng);
-  updateDocumentDirection(lng);
+  const normalized = lng.split("-")[0];
+  localStorage.setItem("i18nextLng", normalized);
+  updateDocumentDirection(normalized);
 });
 
 export default i18n;
-

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { DatePicker, TimePicker } from "antd";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import { useTranslation } from "react-i18next";
 
 dayjs.extend(customParseFormat);
 import { ScheduleNotificationSchema, type ScheduleNotificationFormValues } from "../../lib/schema/SendNotification";
@@ -27,6 +28,7 @@ export default function SchedualeModal({
     type: "Push Notification",
   },
 }: SchedualeModalProps) {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const { register, handleSubmit, formState: { errors }, reset, watch, control } = useForm<ScheduleNotificationFormValues>({
@@ -61,7 +63,7 @@ export default function SchedualeModal({
       <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-md flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-slate-100 shrink-0">
-          <h2 className="text-[16px] font-bold text-slate-900">Schedule Notification</h2>
+          <h2 className="text-[16px] font-bold text-slate-900">{t("modals.notifications.scheduleTitle", "Schedule Notification")}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -77,7 +79,7 @@ export default function SchedualeModal({
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-4">
             <h4 className="text-[14px] font-bold text-slate-800">{notificationData.title}</h4>
             <p className="text-[12px] font-medium text-slate-500 mt-1">
-              To: {notificationData.audience} • {notificationData.type}
+              {t("common.to", "To")}: {notificationData.audience} • {notificationData.type}
             </p>
           </div>
 
@@ -85,7 +87,7 @@ export default function SchedualeModal({
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-[12px] font-bold text-slate-700">
-                Send Date <span className="text-red-500">*</span>
+                {t("modals.notifications.sendDate", "Send Date")} <span className="text-red-500">*</span>
               </label>
               <Controller
                 name="sendDate"
@@ -104,7 +106,7 @@ export default function SchedualeModal({
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-[12px] font-bold text-slate-700">
-                Send Time <span className="text-red-500">*</span>
+                {t("modals.notifications.sendTime", "Send Time")} <span className="text-red-500">*</span>
               </label>
               <Controller
                 name="sendTime"
@@ -125,11 +127,11 @@ export default function SchedualeModal({
 
           {/* Timezone */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-bold text-slate-700">Timezone</label>
+            <label className="text-[12px] font-bold text-slate-700">{t("modals.notifications.timezone", "Timezone")}</label>
             <div className="relative">
               <select
                 {...register("timezone")}
-                className="w-full rounded-xl border border-slate-200 p-2.5 pr-10 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white appearance-none cursor-pointer"
+                className="w-full rounded-xl border border-slate-200 p-2.5 pe-10 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white appearance-none cursor-pointer"
               >
                 <option value="UTC">UTC</option>
                 <option value="EST">EST (Eastern Standard Time)</option>
@@ -137,7 +139,7 @@ export default function SchedualeModal({
                 <option value="GMT">GMT (Greenwich Mean Time)</option>
                 <option value="IST">IST (Indian Standard Time)</option>
               </select>
-              <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 end-3 flex items-center pointer-events-none text-slate-400">
                 <ChevronDown className="w-4 h-4" />
               </div>
             </div>
@@ -146,18 +148,18 @@ export default function SchedualeModal({
 
           {/* Repeat */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-bold text-slate-700">Repeat</label>
+            <label className="text-[12px] font-bold text-slate-700">{t("modals.notifications.repeat", "Repeat")}</label>
             <div className="relative">
               <select
                 {...register("repeat")}
-                className="w-full rounded-xl border border-slate-200 p-2.5 pr-10 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white appearance-none cursor-pointer"
+                className="w-full rounded-xl border border-slate-200 p-2.5 pe-10 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white appearance-none cursor-pointer"
               >
-                <option value="No repeat">No repeat</option>
-                <option value="Daily">Daily</option>
-                <option value="Weekly">Weekly</option>
-                <option value="Monthly">Monthly</option>
+                <option value="No repeat">{t("modals.notifications.noRepeat", "No repeat")}</option>
+                <option value="Daily">{t("modals.notifications.daily", "Daily")}</option>
+                <option value="Weekly">{t("modals.notifications.weekly", "Weekly")}</option>
+                <option value="Monthly">{t("modals.notifications.monthly", "Monthly")}</option>
               </select>
-              <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 end-3 flex items-center pointer-events-none text-slate-400">
                 <ChevronDown className="w-4 h-4" />
               </div>
             </div>
@@ -168,10 +170,10 @@ export default function SchedualeModal({
           <div className="bg-primary/5 border border-primary/10 rounded-xl p-3 flex items-center gap-2 text-[12px] font-medium text-primary">
             <Clock className="w-4 h-4 shrink-0 text-primary" />
             <span>
-              Will be sent on{" "}
+              {t("modals.notifications.willBeSentOn", "Will be sent on")}{" "}
               <strong className="font-bold">
                 {watchedDate ? watchedDate : "Monday, Apr 15"}{" "}
-                {watchedTime ? `at ${watchedTime}` : "at 9:00 AM"}{" "}
+                {watchedTime ? `${t("common.at", "at")} ${watchedTime}` : `${t("common.at", "at")} 9:00 AM`}{" "}
                 {watchedTimezone}
               </strong>
             </span>
@@ -184,14 +186,14 @@ export default function SchedualeModal({
               onClick={onClose}
               className="px-4 py-2.5 text-[13px] font-bold text-slate-600 border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2.5 text-[13px] font-bold text-white bg-primary hover:bg-[#0f293e] rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Clock className="w-4 h-4" />
-              <span>Schedule Notification</span>
+              <span>{t("modals.notifications.scheduleBtn", "Schedule Notification")}</span>
             </button>
           </div>
         </form>
