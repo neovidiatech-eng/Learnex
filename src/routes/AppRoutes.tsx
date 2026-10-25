@@ -4,6 +4,8 @@ import DashboardLayout from '../components/layouts/DashboardLayout'
 import AuthLayout from '../pages/Auth/components/AuthLayout'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import ProtectedRoute from './ProtectedRoute'
+import Login from '../pages/Auth/Login'
+import AddCourseModal from '../components/models/Course/AddCourseModal'
 
 // Lazy loaded page components
 const Dashboard = lazy(() => import('../features/admin/pages/Dashboard'))
@@ -12,8 +14,6 @@ const Teachers = lazy(() => import('../features/admin/pages/Teachers'))
 const Courses = lazy(() => import('../features/admin/pages/Courses'))
 const CourseDetails = lazy(() => import('../features/admin/pages/CourseDetails/CourseDetails'))
 const Categories = lazy(() => import('../features/admin/pages/Categories/Categories'))
-import Login from '../pages/Auth/Login'
-import AddCourseModal from '../components/models/Course/AddCourseModal'
 const Register = lazy(() => import('../pages/Auth/Register'))
 const ForgotPassword = lazy(() => import('../pages/Auth/ForgotPassword'))
 const ResetPassword = lazy(() => import('../pages/Auth/ResetPassword'))
@@ -31,7 +31,7 @@ const Roles = lazy(() => import('../features/admin/pages/Roles/Roles'))
 const Profile = lazy(() => import('../features/admin/pages/Profile'))
 const Finance = lazy(() => import('../features/admin/pages/Finance'))
 const ActivityLogs = lazy(() => import('../features/admin/pages/ActivityLogs'))
-const SupportChat = lazy(() => import('../features/admin/pages/SupportChat'))
+const SupportChat = lazy(() => import('../features/admin/pages/SupportChat/SupportChat'))
 const Calender = lazy(() => import('../features/admin/pages/Calender'))
 const Settings = lazy(() => import('../features/admin/pages/Settings'))
 const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
@@ -62,37 +62,37 @@ export default function AppRoutes() {
         {/* Dashboard/Admin routes — Protected */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
-          <Route path="/dashboard"             element={<Dashboard />} />
-          <Route path="/students"     element={<Students />} />
-          <Route path="/teachers"     element={<Teachers />} />
-          <Route path="/courses"      element={<Courses />} />
-          <Route path="/courses/:id"  element={<CourseDetails />} />
-          <Route path="/categories"   element={<Categories />} />
-          <Route path="/plans"        element={<Plans />} />
-          <Route path="/sessions"     element={<Sessions />} />
-          <Route path="/enrollments"  element={<Page title="Enrollments" />} />
-          <Route path="/calender"     element={<Calender />} />
-          <Route path="/certificates" element={<Certificates/>} />
-          <Route path='/courses/addcourse' element={<AddCourseModal/>} />
-          <Route path='/courses/edit/:id' element={<AddCourseModal/>} />
-          
-          {/* Operations */}
-          <Route path="/reviews"      element={<Reviews />} />
-          <Route path="/requests"     element={<Requests />} />
-          <Route path="/coupons"      element={<Coupons />} />
-          <Route path="/offers"       element={<OffersNotif />} />
-          
-          {/* Platform */}
-          <Route path="/support"      element={<SupportChat />} />
-          <Route path="/transactions" element={<Transaction />} />
-          <Route path="/activity"     element={<ActivityLogs />} />
-          <Route path="/reports"      element={<Reports />} />
-          <Route path="/notifications"element={<Notification />} />
-          <Route path="/finance"      element={<Finance />} />
-          <Route path="/roles"        element={<Roles />} />
-          <Route path="/users"        element={<Users />} />
-          <Route path="/settings"     element={<Settings />} />
-          <Route path="/profile"      element={<Profile />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/students" element={<Students />} />
+            <Route path="/teachers" element={<Teachers />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<CourseDetails />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/plans" element={<Plans />} />
+            <Route path="/sessions" element={<Sessions />} />
+            <Route path="/enrollments" element={<Page title="Enrollments" />} />
+            <Route path="/calender" element={<Calender />} />
+            <Route path="/certificates" element={<Certificates />} />
+            <Route path='/courses/addcourse' element={<AddCourseModal />} />
+            <Route path='/courses/edit/:id' element={<AddCourseModal />} />
+
+            {/* Operations */}
+            <Route path="/reviews" element={<Reviews />} />
+            <Route path="/requests" element={<Requests />} />
+            <Route path="/coupons" element={<Coupons />} />
+            <Route path="/offers" element={<OffersNotif />} />
+
+            {/* Platform */}
+            <Route path="/support" element={<SupportChat />} />
+            <Route path="/transactions" element={<Transaction />} />
+            <Route path="/activity" element={<ActivityLogs />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/notifications" element={<Notification />} />
+            <Route path="/finance" element={<Finance />} />
+            <Route path="/roles" element={<Roles />} />
+            <Route path="/users" element={<Users />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
       </Routes>

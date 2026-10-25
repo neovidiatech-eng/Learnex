@@ -9,8 +9,6 @@ const isAuthenticated = (): boolean => {
     localStorage.getItem('refresh_token') ||
     sessionStorage.getItem('refresh_token');
 
-  // If user has a token or refresh token, consider them logged in.
-  // Axios response interceptor will automatically perform silent refresh on 401.
   return Boolean(token || refreshToken);
 };
 

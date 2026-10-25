@@ -57,7 +57,7 @@ export const navGroups: NavGroup[] = [
   {
     title: 'Platform',
     items: [
-      { label: 'Support Chat', path: '/support', icon: MessageSquare },
+      { label: 'Support Tickets', path: '/support', icon: MessageSquare },
       { label: 'Transactions', path: '/transactions', icon: ReceiptText },
       { label: 'Activity Logs', path: '/activity', icon: Activity },
       { label: 'Notifications', path: '/notifications', icon: Bell },
