@@ -1,9 +1,9 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { 
-  Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked , Award,
-  Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings, 
+import {
+  Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Award,
+  Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings,
   LogOut, ChevronRight,
-  Calendar, Package
+  Calendar, Package,SquareSplitVertical
 } from 'lucide-react';
 
 import { logOut } from '../../services/AuthService';
@@ -51,7 +51,8 @@ export const navGroups: NavGroup[] = [
       { label: 'Reviews & Ratings', path: '/reviews', icon: Star },
       { label: 'Requests', path: '/requests', icon: FileText },
       { label: 'Coupons', path: '/coupons', icon: Ticket },
-      { label: 'Offers & Notifications', path: '/offers', icon: Percent }
+      { label: 'Offers & Notifications', path: '/offers', icon: Percent },
+      {label:"Banners",path:"/banners" , icon : SquareSplitVertical}
     ]
   },
   {

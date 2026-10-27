@@ -36,6 +36,7 @@ const Calender = lazy(() => import('../features/admin/pages/Calender'))
 const Settings = lazy(() => import('../features/admin/pages/Settings'))
 const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
 const Certificates = lazy(() => import('../features/admin/pages/Certificates/Certificates'))
+const Banners = lazy(() => import('../features/admin/pages/Banners/Banners'))
 
 /* ── Placeholder pages ── */
 const Page = ({ title }: { title: string }) => (
@@ -81,6 +82,7 @@ export default function AppRoutes() {
             <Route path="/requests" element={<Requests />} />
             <Route path="/coupons" element={<Coupons />} />
             <Route path="/offers" element={<OffersNotif />} />
+            <Route path='/banners' element={<Banners />} />
 
             {/* Platform */}
             <Route path="/support" element={<SupportChat />} />
