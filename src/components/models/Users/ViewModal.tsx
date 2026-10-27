@@ -114,7 +114,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                         </div>
                                         <div>
                                             <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.status", "Status")}</p>
-                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{t(`status.${member?.status?.toLowerCase()}`, member?.status || 'Active')}</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{String(t(`status.${member?.status?.toLowerCase()}`, (member?.status || 'Active') as string))}</p>
                                         </div>
                                     </div>
                                 )
