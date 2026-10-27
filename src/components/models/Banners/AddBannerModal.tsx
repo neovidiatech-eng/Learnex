@@ -1,0 +1,519 @@
+import React, { useState, useEffect } from "react";
+import { X, UploadCloud, Trash2, Loader2, Image as ImageIcon, Edit } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { AddBannerSchema, EditBannerSchema, type BannerFormData } from "../../../lib/schema/BannerSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreateBanner, useUpdateBanner } from "../../../features/admin/hooks/useBanners";
+import type { Banners } from "../../../types/banners";
+import ToggleButton from "../../common/ToggleButton";
+
+interface AddBannerModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    bannerToEdit?: Banners | null;
+}
+
+const getBannerImageUrl = (banner?: Banners | null) => {
+    if (!banner?.imageUrl) return null;
+    let url = banner.imageUrl.trim();
+
+    if (url.includes('learnx.agro-plus.net')) {
+        url = url.replace(/^https?:\/\/learnx\.agro-plus\.net\/?/, '');
+    }
+
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+        return url;
+    }
+
+    const cleanPath = url.replace(/^\/+/, '');
+    if (cleanPath.startsWith('uploads/')) {
+        return `/${cleanPath}`;
+    }
+    return `/uploads/banners/${cleanPath}`;
+};
+
+export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBannerModalProps) {
+    const isEditMode = Boolean(bannerToEdit);
+    const { mutate: createBanner, isPending: isCreating } = useCreateBanner();
+    const { mutate: updateBanner, isPending: isUpdating } = useUpdateBanner();
+    const isPending = isCreating || isUpdating;
+
+    const [serverError, setServerError] = useState<string | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+    const {
+        register,
+        handleSubmit,
+        reset,
+        setValue,
+        watch,
+        formState: { errors }
+    } = useForm<BannerFormData>({
+        resolver: zodResolver(isEditMode ? EditBannerSchema : AddBannerSchema),
+        defaultValues: {
+            image: undefined,
+            isActive: false,
+            actionType: "NONE",
+            targetId: "",
+            translations: {
+                en: {
+                    title: "",
+                    subtitle: "",
+                    buttonText: "",
+                },
+                ar: {
+                    title: "",
+                    subtitle: "",
+                    buttonText: "",
+                }
+            }
+        }
+    });
+
+    const actionType = watch("actionType");
+    const isActive = watch("isActive");
+
+    useEffect(() => {
+        if (isOpen && bannerToEdit) {
+            const enTrans = bannerToEdit.translations?.find((t) => t.locale === "en");
+            const arTrans = bannerToEdit.translations?.find((t) => t.locale === "ar");
+
+            reset({
+                image: undefined,
+                isActive: bannerToEdit.isActive ?? true,
+                actionType: bannerToEdit.actionType || "NONE",
+                targetId: bannerToEdit.targetId || "",
+                translations: {
+                    en: {
+                        title: enTrans?.title || "",
+                        subtitle: enTrans?.subtitle || "",
+                        buttonText: enTrans?.buttonText || "",
+                    },
+                    ar: {
+                        title: arTrans?.title || "",
+                        subtitle: arTrans?.subtitle || "",
+                        buttonText: arTrans?.buttonText || "",
+                    }
+                }
+            });
+            setImagePreview(getBannerImageUrl(bannerToEdit));
+            setServerError(null);
+        } else if (isOpen && !bannerToEdit) {
+            reset({
+                image: undefined,
+                isActive: true ,
+                actionType: "NONE",
+                targetId: "",
+                translations: {
+                    en: { title: "", subtitle: "", buttonText: "" },
+                    ar: { title: "", subtitle: "", buttonText: "" }
+                }
+            });
+            setImagePreview(null);
+            setServerError(null);
+        }
+    }, [isOpen, bannerToEdit, reset]);
+
+    const handleClose = () => {
+        if (isPending) return;
+        reset();
+        if (imagePreview && imagePreview.startsWith("blob:")) {
+            URL.revokeObjectURL(imagePreview);
+        }
+        setImagePreview(null);
+        setServerError(null);
+        onClose();
+    };
+
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setValue("image", file, { shouldValidate: true });
+            const url = URL.createObjectURL(file);
+            setImagePreview(url);
+        }
+    };
+
+    const removeImage = () => {
+        setValue("image", undefined as any, { shouldValidate: true });
+        if (imagePreview && imagePreview.startsWith("blob:")) {
+            URL.revokeObjectURL(imagePreview);
+        }
+        setImagePreview(null);
+    };
+
+    const onSubmit = (data: BannerFormData) => {
+        setServerError(null);
+        const formData = new FormData();
+
+        const imageFile = data.image instanceof File ? data.image : data.image?.[0];
+        if (imageFile instanceof File) {
+            formData.append("image", imageFile);
+        }
+
+        formData.append("actionType", data.actionType);
+        formData.append("isActive", String(data.isActive));
+        formData.append("targetId", data.targetId || "");
+
+        const translations = [
+            {
+                locale: "en",
+                title: data.translations.en.title,
+                subtitle: data.translations.en.subtitle,
+                buttonText: data.translations.en.buttonText,
+            },
+            {
+                locale: "ar",
+                title: data.translations.ar.title,
+                subtitle: data.translations.ar.subtitle,
+                buttonText: data.translations.ar.buttonText,
+            },
+        ];
+        formData.append("translations", JSON.stringify(translations));
+
+        if (isEditMode && bannerToEdit) {
+            updateBanner(
+                { id: bannerToEdit.id, data: formData },
+                {
+                    onSuccess: () => {
+                        handleClose();
+                    },
+                    onError: (err: any) => {
+                        const msg =
+                            err?.response?.data?.message ||
+                            err?.response?.data?.error ||
+                            "Failed to update banner. Please check your data.";
+                        setServerError(msg);
+                    },
+                }
+            );
+        } else {
+            createBanner(formData, {
+                onSuccess: () => {
+                    handleClose();
+                },
+                onError: (err: any) => {
+                    const msg =
+                        err?.response?.data?.message ||
+                        err?.response?.data?.error ||
+                        "Failed to create banner. Please check your data.";
+                    setServerError(msg);
+                },
+            });
+        }
+    };
+
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            {/* Backdrop */}
+            <div
+                className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                onClick={handleClose}
+            />
+
+            {/* Modal Content */}
+            <div className="relative z-50 bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden p-6 shadow-2xl border border-gray-100 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200">
+                {/* Header */}
+                <div className="flex items-center justify-between pb-3 border-b border-gray-100 shrink-0">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-xl bg-[#163f5f]/10 flex items-center justify-center text-[#163f5f]">
+                            {isEditMode ? <Edit className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-bold text-[#163f5f]">
+                                {isEditMode ? "Edit Banner" : "Add New Banner"}
+                            </h2>
+                            <p className="text-xs text-gray-400">
+                                {isEditMode ? "Update banner details and settings" : "Create and publish an advertising banner"}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleClose}
+                        disabled={isPending}
+                        className="p-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                {/* Server Error Alert */}
+                {serverError && (
+                    <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-medium shrink-0">
+                        {serverError}
+                    </div>
+                )}
+
+                {/* Form Body */}
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 overflow-y-auto scrollbar-hide pr-1">
+                    {/* Image Upload Area with Preview */}
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-semibold text-gray-700">
+                            Banner Image {!isEditMode && <span className="text-red-500">*</span>}
+                        </label>
+                        {imagePreview ? (
+                            <div className="relative rounded-xl overflow-hidden border border-slate-200 h-44 w-full bg-slate-50 group">
+                                <img
+                                    src={imagePreview}
+                                    alt="Banner preview"
+                                    className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                    <label className="px-3 py-1.5 bg-white text-[#163f5f] text-xs font-semibold rounded-lg shadow-sm hover:bg-slate-50 cursor-pointer transition-colors">
+                                        Change Image
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleImageChange}
+                                            className="hidden"
+                                        />
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={removeImage}
+                                        className="p-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors cursor-pointer"
+                                        title="Remove image"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <label className={`relative border-2 border-dashed rounded-xl p-5 flex flex-col items-center justify-center text-center transition-all cursor-pointer group bg-slate-50/60 hover:bg-slate-50 hover:border-[#163f5f]/40 ${errors.image ? 'border-red-400 bg-red-50/20' : 'border-slate-200'}`}>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="hidden"
+                                />
+                                <div className="w-10 h-10 rounded-xl bg-[#163f5f]/10 group-hover:bg-[#163f5f]/15 text-[#163f5f] flex items-center justify-center mb-2 transition-colors">
+                                    <UploadCloud className="w-5 h-5" />
+                                </div>
+                                <p className="text-xs font-semibold text-slate-700">
+                                    <span className="text-[#163f5f] group-hover:underline">Click to upload banner image</span> or drag & drop
+                                </p>
+                                <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP recommended</p>
+                            </label>
+                        )}
+                        {errors.image && (
+                            <span className="text-xs text-red-500 font-medium mt-0.5">{errors.image.message as string}</span>
+                        )}
+                    </div>
+
+                    {/* Translations: English & Arabic Columns */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#f8fafc] rounded-2xl border border-slate-100">
+                        {/* English Fields */}
+                        <div className="flex flex-col gap-3">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">English Details</h3>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-gray-600">
+                                    Banner Title <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Autumn Sale"
+                                    className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.title
+                                            ? 'border-red-400 focus:ring-red-400/20'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                        }`}
+                                    {...register('translations.en.title')}
+                                />
+                                {errors.translations?.en?.title && (
+                                    <span className="text-xs text-red-500">{errors.translations.en.title.message}</span>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-gray-600">
+                                    Banner Subtitle <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Up to 50% off"
+                                    className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.subtitle
+                                            ? 'border-red-400 focus:ring-red-400/20'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                        }`}
+                                    {...register('translations.en.subtitle')}
+                                />
+                                {errors.translations?.en?.subtitle && (
+                                    <span className="text-xs text-red-500">{errors.translations.en.subtitle.message}</span>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-gray-600">
+                                    Button Text <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Join Now"
+                                    className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.buttonText
+                                            ? 'border-red-400 focus:ring-red-400/20'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                        }`}
+                                    {...register('translations.en.buttonText')}
+                                />
+                                {errors.translations?.en?.buttonText && (
+                                    <span className="text-xs text-red-500">{errors.translations.en.buttonText.message}</span>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Arabic Fields */}
+                        <div className="flex flex-col gap-3" dir="rtl">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">البيانات بالعربية</h3>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-gray-600">
+                                    عنوان البانر <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="مثال: خصم الخريف"
+                                    className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.title
+                                            ? 'border-red-400 focus:ring-red-400/20'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                        }`}
+                                    {...register('translations.ar.title')}
+                                />
+                                {errors.translations?.ar?.title && (
+                                    <span className="text-xs text-red-500">{errors.translations.ar.title.message}</span>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-gray-600">
+                                    وصف البانر <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="مثال: خصومات تصل إلى 50%"
+                                    className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.subtitle
+                                            ? 'border-red-400 focus:ring-red-400/20'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                        }`}
+                                    {...register('translations.ar.subtitle')}
+                                />
+                                {errors.translations?.ar?.subtitle && (
+                                    <span className="text-xs text-red-500">{errors.translations.ar.subtitle.message}</span>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-medium text-gray-600">
+                                    نص زر البانر <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="مثال: اشترك الآن"
+                                    className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.buttonText
+                                            ? 'border-red-400 focus:ring-red-400/20'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                        }`}
+                                    {...register('translations.ar.buttonText')}
+                                />
+                                {errors.translations?.ar?.buttonText && (
+                                    <span className="text-xs text-red-500">{errors.translations.ar.buttonText.message}</span>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Target and Action Type */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-xs font-semibold text-gray-700">Action Type</label>
+                            <select
+                                className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all bg-white cursor-pointer"
+                                {...register('actionType')}
+                            >
+                                <option value="NONE">NONE</option>
+                                <option value="COURSES">COURSES</option>
+                                <option value="DISCOUNT_ON_COURSES">DISCOUNT ON COURSES</option>
+                                <option value="CATEGORIES">CATEGORIES</option>
+                                <option value="INSTRUCTORS">INSTRUCTORS</option>
+                                <option value="EXTERNAL_URL">EXTERNAL URL</option>
+                            </select>
+                            {errors.actionType && (
+                                <span className="text-xs text-red-500">{errors.actionType.message}</span>
+                            )}
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-xs font-semibold text-gray-700">
+                                Banner Target {actionType !== "NONE" && <span className="text-red-500">*</span>}
+                            </label>
+                            <input
+                                type="text"
+                                placeholder={actionType === "NONE" ? "Optional for NONE" : "Target ID or URL"}
+                                disabled={actionType === "NONE"}
+                                className={`w-full border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${actionType === "NONE"
+                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
+                                        : errors.targetId
+                                            ? 'border-red-400 focus:ring-red-400/20 bg-white'
+                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f] bg-white'
+                                    }`}
+                                {...register('targetId')}
+                            />
+                            {errors.targetId && (
+                                <span className="text-xs text-red-500">{errors.targetId.message}</span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Active Status Checkbox */}
+                    <div className="flex items-center gap-2 pt-1">
+                        <ToggleButton
+                            checked={Boolean(isActive)}
+                            disabled={isPending}
+                            onChange={(checked) =>
+                                setValue("isActive", checked, { shouldValidate: true, shouldDirty: true })
+                            }
+                        />
+                        <label
+                            onClick={() => {
+                                if (!isPending) {
+                                    setValue("isActive", !isActive, { shouldValidate: true, shouldDirty: true });
+                                }
+                            }}
+                            className="text-xs font-semibold text-gray-700 cursor-pointer select-none"
+                        >
+                            Banner Is Active
+                        </label>
+                    </div>
+
+                    {/* Footer Buttons */}
+                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 shrink-0">
+                        <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={handleClose}
+                            className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={isPending}
+                            className="inline-flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-semibold bg-[#163f5f] hover:bg-[#11314a] text-white transition-all shadow-sm cursor-pointer disabled:opacity-50"
+                        >
+                            {isPending ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <span>{isEditMode ? "Updating Banner..." : "Adding Banner..."}</span>
+                                </>
+                            ) : (
+                                <span>{isEditMode ? "Save Changes" : "Add Banner"}</span>
+                            )}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
