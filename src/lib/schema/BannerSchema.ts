@@ -12,6 +12,7 @@ export const getBannerSchema = (isEdit: boolean = false) =>
         isActive: z.boolean(),
         actionType: z.enum(["COURSES", "DISCOUNT_ON_COURSES", "CATEGORIES", "INSTRUCTORS", "EXTERNAL_URL", "NONE"]),
         targetId: z.string().optional(),
+        order: z.number().min(1, "Order is required"),
         translations: z.object({
             en: z.object({
                 title: z.string().min(1, "Title is required"),
@@ -28,4 +29,4 @@ export const getBannerSchema = (isEdit: boolean = false) =>
 
 export const AddBannerSchema = getBannerSchema(false);
 export const EditBannerSchema = getBannerSchema(true);
-export type BannerFormData = z.infer<typeof AddBannerSchema>;
+export type BannerFormData = z.infer<typeof AddBannerSchema>;

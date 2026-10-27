@@ -55,6 +55,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
             isActive: false,
             actionType: "NONE",
             targetId: "",
+            order:1,
             translations: {
                 en: {
                     title: "",
@@ -83,6 +84,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                 isActive: bannerToEdit.isActive ?? true,
                 actionType: bannerToEdit.actionType || "NONE",
                 targetId: bannerToEdit.targetId || "",
+                order: bannerToEdit.order ?? 1,
                 translations: {
                     en: {
                         title: enTrans?.title || "",
@@ -104,6 +106,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                 isActive: true ,
                 actionType: "NONE",
                 targetId: "",
+                order: 1,
                 translations: {
                     en: { title: "", subtitle: "", buttonText: "" },
                     ar: { title: "", subtitle: "", buttonText: "" }
@@ -154,6 +157,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
         formData.append("actionType", data.actionType);
         formData.append("isActive", String(data.isActive));
         formData.append("targetId", data.targetId || "");
+        formData.append("order", data.order.toString());
 
         const translations = [
             {
@@ -467,6 +471,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                     </div>
 
                     {/* Active Status Checkbox */}
+                    <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center gap-2 pt-1">
                         <ToggleButton
                             checked={Boolean(isActive)}
@@ -485,6 +490,21 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                         >
                             Banner Is Active
                         </label>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="order" className="block text-xs font-semibold text-gray-700 mb-1">Order</label>
+                        <input
+                            type="number"
+                            id="order"
+                            className={`w-full px-3 py-2 rounded-xl text-xs border transition-all ${errors.order
+                                    ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
+                                    : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'}`}
+                            {...register('order', { valueAsNumber: true })}
+                        />
+                        {errors.order && (
+                            <span className="text-xs text-red-500">{errors.order.message}</span>
+                        )}
+                    </div>
                     </div>
 
                     {/* Footer Buttons */}
