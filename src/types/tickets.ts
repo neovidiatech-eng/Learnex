@@ -4,8 +4,10 @@ export type Priority = "LOW" | "NORMAL" | "HIGH" | "URGENT"
 export type TicketStatus = "OPEN" | "RESOLVED" | "IN_PROGRESS" | "CLOSED"
 
 export interface RoleTranslation {
+    id?: string;
     name: string;
-    lang: string;
+    lang?: string;
+    locale?: string;
 }
 
 export interface Role {

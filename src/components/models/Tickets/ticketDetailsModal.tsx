@@ -56,7 +56,8 @@ export default function TicketDetailsModal({
   // Requester & Staff Data
   const user = ticket?.user;
   const staff = ticket?.staff;
-  const requesterRole = user?.role?.roleTranslations?.find((rt) => rt.locale === (isRtl ? 'ar' : 'en'))?.name
+  const targetLang = isRtl ? 'ar' : 'en';
+  const requesterRole = user?.role?.roleTranslations?.find((rt) => rt.locale === targetLang || rt.lang === targetLang)?.name
     || user?.role?.roleTranslations?.[0]?.name
     || user?.role?.slug;
 

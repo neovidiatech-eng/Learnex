@@ -177,7 +177,8 @@ export default function AssignTicketModal({
             staffList.map((member) => {
               const isCurrent = currentStaffId === member.id;
               const isThisAssigning = isAssigning && selectedStaffId === member.id;
-              const roleName = member.role?.roleTranslations?.find((rt) => rt.locale === (isRtl ? 'ar' : 'en'))?.name
+              const targetLang = isRtl ? 'ar' : 'en';
+              const roleName = member.role?.roleTranslations?.find((rt) => rt.locale === targetLang || rt.lang === targetLang)?.name
                 || member.role?.roleTranslations?.[0]?.name
                 || member.role?.slug
                 || "Staff";
