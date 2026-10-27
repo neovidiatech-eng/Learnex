@@ -3,7 +3,8 @@ import {
   Users, LayoutDashboard, GraduationCap, BookOpen, Tag, BookMarked, Award,
   Star, FileText, Ticket, Percent, MessageSquare, ReceiptText, Activity, Bell, BarChart3, DollarSign, Shield, Settings,
   LogOut, ChevronRight,
-  Calendar, Package,SquareSplitVertical
+  Calendar, Package,SquareSplitVertical,
+  ChevronLeft
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { logOut } from '../../services/AuthService';
@@ -53,11 +54,11 @@ export const getNavGroups = (t: (key: string) => string): NavGroup[] => [
     key: 'operations',
     title: t('navigation.operations'),
     items: [
-      { label: 'Reviews & Ratings', path: '/reviews', icon: Star },
-      { label: 'Requests', path: '/requests', icon: FileText },
-      { label: 'Coupons', path: '/coupons', icon: Ticket },
-      { label: 'Offers & Notifications', path: '/offers', icon: Percent },
-      {label:"Banners",path:"/banners" , icon : SquareSplitVertical}
+      { key: 'reviews', label: t('navigation.reviews'), path: '/reviews', icon: Star },
+      { key: 'requests', label: t('navigation.requests'), path: '/requests', icon: FileText },
+      { key: 'coupons', label: t('navigation.coupons'), path: '/coupons', icon: Ticket },
+      { key: 'offers', label: t('navigation.offers'), path: '/offers', icon: Percent },
+      { key: 'banners', label: t('navigation.banners'), path: '/banners', icon: SquareSplitVertical },
     ]
   },
   {
