@@ -1,47 +1,49 @@
-import { GraduationCap, Users, BookOpen, DollarSign, Activity } from "lucide-react"
-import StatCard from "../../../../../components/ui/Card"
-import type { ReportCards } from "../../../../../types/report"
+import { GraduationCap, Users, BookOpen, DollarSign, Activity } from "lucide-react";
+import StatCard from "../../../../../components/ui/Card";
+import { useTranslation } from "react-i18next";
+import type { ReportCards } from "../../../../../types/report";
 
 interface ReportStatsProps {
   cards?: ReportCards;
 }
 
 export default function ReportStats({ cards }: ReportStatsProps) {
+  const { t } = useTranslation();
   const stats = [
     {
-      label: 'Total Students',
+      label: t("reports.totalStudents"),
       value: cards?.totalStudents?.count?.toLocaleString() ?? '0',
-      description: cards?.totalStudents?.subTitle ?? 'Across all courses',
+      description: cards?.totalStudents?.subTitle ?? t("reports.acrossAllCourses"),
       icon: <GraduationCap size={20} />,
       iconBg: 'bg-blue-50',
       iconColor: 'text-blue-500',
       trend: cards?.totalStudents
-        ? `${cards.totalStudents.growthPercent >= 0 ? '+' : ''}${cards.totalStudents.growthPercent}% this month`
+        ? `${cards.totalStudents.growthPercent >= 0 ? '+' : ''}${cards.totalStudents.growthPercent}% ${t("reports.thisMonth")}`
         : undefined,
       trendType: (cards?.totalStudents && cards.totalStudents.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
     },
     {
-      label: 'Total Teachers',
+      label: t("reports.totalTeachers"),
       value: cards?.totalTeachers?.count?.toLocaleString() ?? '0',
-      description: `${cards?.totalTeachers?.pendingApprovalCount ?? 0} pending approval`,
+      description: t("reports.pendingApproval", { count: cards?.totalTeachers?.pendingApprovalCount ?? 0 }),
       icon: <Users size={20} />,
       iconBg: 'bg-purple-50',
       iconColor: 'text-purple-500',
-      trend: cards?.totalTeachers ? `+${cards.totalTeachers.thisMonthCount} this month` : undefined,
+      trend: cards?.totalTeachers ? `+${cards.totalTeachers.thisMonthCount} ${t("reports.thisMonth")}` : undefined,
       trendType: 'up' as const,
     },
     {
-      label: 'Active Courses',
+      label: t("reports.activeCourses"),
       value: cards?.activeCourses?.count?.toLocaleString() ?? '0',
-      description: `${cards?.activeCourses?.draftCount ?? 0} in draft`,
+      description: t("reports.inDraft", { count: cards?.activeCourses?.draftCount ?? 0 }),
       icon: <BookOpen size={20} />,
       iconBg: 'bg-sky-50',
       iconColor: 'text-sky-500',
-      trend: cards?.activeCourses ? `+${cards.activeCourses.thisMonthCount} this month` : undefined,
+      trend: cards?.activeCourses ? `+${cards.activeCourses.thisMonthCount} ${t("reports.thisMonth")}` : undefined,
       trendType: 'up' as const,
     },
     {
-      label: 'Monthly Revenue',
+      label: t("reports.monthlyRevenue"),
       value: cards?.monthlyRevenue
         ? `$${cards.monthlyRevenue.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         : '$0.00',
@@ -50,14 +52,14 @@ export default function ReportStats({ cards }: ReportStatsProps) {
       iconBg: 'bg-emerald-50',
       iconColor: 'text-emerald-500',
       trend: cards?.monthlyRevenue
-        ? `${cards.monthlyRevenue.growthPercent >= 0 ? '+' : ''}${cards.monthlyRevenue.growthPercent}% vs last`
+        ? `${cards.monthlyRevenue.growthPercent >= 0 ? '+' : ''}${cards.monthlyRevenue.growthPercent}% ${t("reports.vsLast")}`
         : undefined,
       trendType: (cards?.monthlyRevenue && cards.monthlyRevenue.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
     },
     {
-      label: 'Active Sessions',
+      label: t("reports.activeSessions"),
       value: cards?.activeSessions?.count?.toLocaleString() ?? '0',
-      description: cards?.activeSessions?.subTitle ?? 'Right now',
+      description: cards?.activeSessions?.subTitle ?? t("reports.rightNow"),
       icon: <Activity size={20} />,
       iconBg: 'bg-rose-50',
       iconColor: 'text-rose-500',

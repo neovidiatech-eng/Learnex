@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { CheckCircle, XCircle } from "lucide-react";
 import type { Permission, Role } from "../../../../../types/role";
 import Pagination, { type PaginationData } from "../../../../../components/ui/Pagination";
+import { useTranslation } from "react-i18next";
 
 interface PermissionMatrixProps {
   permissions?: Permission[];
@@ -22,6 +23,7 @@ export default function PermissionMatrix({
   onPageChange,
   pagination: propPagination,
 }: PermissionMatrixProps) {
+  const { t } = useTranslation();
   const [internalPage, setInternalPage] = useState(1);
   const [internalPageSize, setInternalPageSize] = useState(propPageSize);
 
@@ -87,22 +89,22 @@ export default function PermissionMatrix({
     <div className="bg-white rounded-2xl shadow-sm mt-6 border border-gray-100 mb-8 h-auto">
       <div className="p-6 pb-4 flex items-center justify-between">
         <div>
-          <h3 className="text-md font-semibold text-gray-800">Permission Matrix</h3>
-          <p className="text-xs text-gray-400">Permissions overview per role</p>
+          <h3 className="text-md font-semibold text-gray-800">{t("roles.permissionMatrix")}</h3>
+          <p className="text-xs text-gray-400">{t("roles.matrixOverview")}</p>
         </div>
         {permissions.length > 0 && (
           <span className="text-xs font-semibold px-2.5 py-1 bg-[#f4f7fa] text-primary rounded-full border border-gray-200">
-            {totalItems} Permissions
+            {t("roles.permissionsCount", { count: totalItems })}
           </span>
         )}
       </div>
 
       <div className="overflow-x-auto w-full">
-        <table className="w-full text-left border-collapse min-w-175 table-auto">
+        <table className="w-full text-start border-collapse min-w-175 table-auto">
           <thead>
             <tr className="border-b border-gray-100 bg-[#f8fafc]">
-              <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider sticky left-0 bg-[#f8fafc] z-10 shadow-[1px_0_0_0_#f3f4f6]">
-                Permission
+              <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider sticky start-0 bg-[#f8fafc] z-10 shadow-[1px_0_0_0_#f3f4f6]">
+                {t("roles.permission")}
               </th>
               {roles.map((role) => (
                 <th
@@ -124,19 +126,19 @@ export default function PermissionMatrix({
             {isLoading ? (
               <tr>
                 <td colSpan={roles.length + 1} className="px-6 py-8 text-center text-xs text-gray-400">
-                  Loading permissions matrix...
+                  {t("common.loading")}
                 </td>
               </tr>
             ) : permissions.length === 0 ? (
               <tr>
                 <td colSpan={roles.length + 1} className="px-6 py-8 text-center text-xs text-gray-400">
-                  No permissions found.
+                  {t("common.noData")}
                 </td>
               </tr>
             ) : (
               displayedPermissions.map((perm) => (
                 <tr key={perm.id} className="group hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-3.5 text-xs font-medium text-gray-700 sticky left-0 bg-white group-hover:bg-gray-50 z-10 shadow-[1px_0_0_0_#f3f4f6]">
+                  <td className="px-6 py-3.5 text-xs font-medium text-gray-700 sticky start-0 bg-white group-hover:bg-gray-50 z-10 shadow-[1px_0_0_0_#f3f4f6]">
                     <div>
                       <p className="font-semibold text-gray-800">{perm.name}</p>
                       <span className="text-[11px] text-gray-400 font-mono">{perm.code}</span>
@@ -166,7 +168,7 @@ export default function PermissionMatrix({
       {!isLoading && totalItems > 0 && (
         <div className="px-6 py-3.5 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#fbfcfd] rounded-b-2xl">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400 font-medium">Rows per page:</span>
+            <span className="text-xs text-gray-400 font-medium">{t("common.showing")}</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -187,7 +189,7 @@ export default function PermissionMatrix({
             pagination={paginationData}
             page={currentPage}
             setPage={handlePageChange}
-            itemName="permissions"
+            itemName={t("roles.permission")}
             className="w-auto mt-0"
           />
         </div>

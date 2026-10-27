@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { UploadCloud, Trash2, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
 import { useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
 import { toPreviewUrl } from "../../../utils/courseUtils";
 
 export default function ContentStep() {
+  const { t } = useTranslation();
   const { register, formState: { errors }, watch, setValue } = useFormContext<CourseFormData>();
   const thumbnail = watch("thumbnail");
   const previewVideo = watch("previewVideo");
@@ -79,7 +81,7 @@ export default function ContentStep() {
     <div className="space-y-5">
       {/* Course Thumbnail */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">Course Thumbnail</label>
+        <label className="text-sm font-medium text-gray-700">{t('courses.thumbnail', 'Course Thumbnail')}</label>
         {thumbnailPreview ? (
           <div className="relative border border-gray-200 rounded-xl overflow-hidden bg-gray-50 max-w-lg mx-auto w-full h-64 flex items-center justify-center p-2 shadow-sm">
             <img
@@ -87,10 +89,10 @@ export default function ContentStep() {
               alt="Course Thumbnail Preview"
               className="w-full h-full object-contain rounded-lg"
             />
-            <div className="absolute top-3 right-3 flex items-center gap-2 bg-black/60 backdrop-blur-sm p-1.5 rounded-lg opacity-90 hover:opacity-100 transition-opacity">
+            <div className="absolute top-3 end-3 flex items-center gap-2 bg-black/60 backdrop-blur-sm p-1.5 rounded-lg opacity-90 hover:opacity-100 transition-opacity">
               <label className="cursor-pointer bg-white text-gray-800 px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-gray-100 transition-colors shadow flex items-center gap-1.5">
                 <ImageIcon size={14} />
-                Change Image
+                {t('categories.change', 'Change')}
                 <input
                   type="file"
                   {...register("thumbnail")}
@@ -102,7 +104,7 @@ export default function ContentStep() {
                 type="button"
                 onClick={handleRemoveThumbnail}
                 className="bg-red-500 text-white p-1.5 rounded-md hover:bg-red-600 transition-colors shadow flex items-center gap-1 text-xs font-semibold cursor-pointer"
-                title="Remove image"
+                title={t('common.delete', 'Delete')}
               >
                 <Trash2 size={14} />
               </button>
@@ -117,14 +119,14 @@ export default function ContentStep() {
               accept="image/png, image/jpeg, image/webp"
             />
             <UploadCloud className="text-[#163f5f] mb-2" size={28} />
-            <p className="text-sm text-[#163f5f] font-medium">Upload thumbnail</p>
-            <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
-            <p className="text-xs text-gray-400">PNG, JPG - 1280x720 recommended</p>
+            <p className="text-sm text-[#163f5f] font-medium">{t('categories.clickUploadOrDrag', 'Click to upload')}</p>
+            <p className="text-xs text-gray-400 mt-1">{t('categories.orDragAndDrop', 'or drag & drop')}</p>
+            <p className="text-xs text-gray-400">PNG, JPG, WEBP - 1280x720</p>
             <button
               type="button"
               className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none"
             >
-              Browse Files
+              {t('common.upload', 'Upload File')}
             </button>
           </div>
         )}
@@ -132,7 +134,7 @@ export default function ContentStep() {
 
       {/* Intro Video */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">Intro Video</label>
+        <label className="text-sm font-medium text-gray-700">{t('courses.previewVideo', 'Preview Video')}</label>
         {videoPreview ? (
           <div className="relative border border-gray-200 rounded-xl overflow-hidden bg-black max-w-lg mx-auto w-full aspect-video flex items-center justify-center shadow-sm">
             <video
@@ -140,10 +142,10 @@ export default function ContentStep() {
               controls
               className="w-full h-full object-contain bg-black"
             />
-            <div className="absolute top-3 right-3 flex items-center gap-2 bg-black/60 backdrop-blur-sm p-1.5 rounded-lg opacity-90 hover:opacity-100 transition-opacity z-10">
+            <div className="absolute top-3 end-3 flex items-center gap-2 bg-black/60 backdrop-blur-sm p-1.5 rounded-lg opacity-90 hover:opacity-100 transition-opacity z-10">
               <label className="cursor-pointer bg-white text-gray-800 px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-gray-100 transition-colors shadow flex items-center gap-1.5">
                 <VideoIcon size={14} />
-                Change Video
+                {t('categories.change', 'Change')}
                 <input
                   type="file"
                   {...register("previewVideo")}
@@ -155,7 +157,7 @@ export default function ContentStep() {
                 type="button"
                 onClick={handleRemoveVideo}
                 className="bg-red-500 text-white p-1.5 rounded-md hover:bg-red-600 transition-colors shadow flex items-center gap-1 text-xs font-semibold cursor-pointer"
-                title="Remove video"
+                title={t('common.delete', 'Delete')}
               >
                 <Trash2 size={14} />
               </button>
@@ -170,14 +172,14 @@ export default function ContentStep() {
               accept="video/mp4, video/quicktime, video/webm"
             />
             <UploadCloud className="text-[#163f5f] mb-2" size={28} />
-            <p className="text-sm text-[#163f5f] font-medium">Upload intro video</p>
-            <p className="text-xs text-gray-400 mt-1">Drag & drop or click to browse</p>
+            <p className="text-sm text-[#163f5f] font-medium">{t('categories.clickUploadOrDrag', 'Click to upload')}</p>
+            <p className="text-xs text-gray-400 mt-1">{t('categories.orDragAndDrop', 'or drag & drop')}</p>
             <p className="text-xs text-gray-400">MP4, MOV up to 500MB</p>
             <button
               type="button"
               className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none"
             >
-              Browse Files
+              {t('common.upload', 'Upload File')}
             </button>
           </div>
         )}
@@ -185,7 +187,7 @@ export default function ContentStep() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-700">Duration (hours)</label>
+          <label className="text-sm font-medium text-gray-700">{t('courseDetails.totalDuration', 'Duration (hours)')}</label>
           <input
             type="number"
             {...register("duration", { valueAsNumber: true })}
@@ -195,7 +197,7 @@ export default function ContentStep() {
           {errors.duration && <span className="text-xs text-red-500">{errors.duration.message}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-700">Number of Lessons</label>
+          <label className="text-sm font-medium text-gray-700">{t('courseDetails.totalLessons', 'Number of Lessons')}</label>
           <input
             type="number"
             {...register("lessons", { valueAsNumber: true })}
@@ -207,17 +209,17 @@ export default function ContentStep() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">Language</label>
+        <label className="text-sm font-medium text-gray-700">{t('courses.language', 'Language')}</label>
         <div className="relative">
           <select
             {...register("language")}
             className="border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700"
           >
             <option value="english">English</option>
-            <option value="arabic">Arabic</option>
-            <option value="spanish">Spanish</option>
+            <option value="arabic">العربية</option>
+            <option value="spanish">Español</option>
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400">
+          <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-4 text-gray-400">
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
           </div>
         </div>

@@ -6,8 +6,10 @@ import CourseTabs from "./components/CourseTabs";
 import { useGetCourseById, useTeacherCourses } from "../../hooks/useCourses";
 import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
 import type { Course, TeacherCourse } from "../../../../types/course";
+import { useTranslation } from "react-i18next";
 
 export default function CourseDetails() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
 
@@ -37,16 +39,17 @@ export default function CourseDetails() {
     if (!course) {
         return (
             <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-12 flex flex-col items-center justify-center text-center max-w-xl mx-auto my-12">
-                <p className="text-base font-bold text-[#163f5f] mb-2">Course not found</p>
+                <p className="text-base font-bold text-[#163f5f] mb-2">{t("courseDetails.courseNotFound")}</p>
                 <p className="text-xs text-[#8b9ab0] mb-5">
-                    The requested course ID could not be found among platform courses or teacher courses.
+                    {t("courseDetails.courseNotFoundDesc")}
                 </p>
                 <button
+                    type="button"
                     onClick={() => navigate('/courses')}
                     className="flex items-center gap-2 text-white bg-[#163f5f] hover:bg-[#1a4d74] text-[13px] font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
                 >
-                    <ArrowLeftIcon className="w-4 h-4" />
-                    Back to Courses
+                    <ArrowLeftIcon className="w-4 h-4 rtl:rotate-180" />
+                    {t("courseDetails.backToCourses")}
                 </button>
             </div>
         );
@@ -56,15 +59,33 @@ export default function CourseDetails() {
         ? (course as TeacherCourse).price
         : ((course as Course).salePrice || (course as Course).originalPrice || "0");
 
+    const getLocalizedStatus = (statusStr?: string) => {
+        const s = (statusStr || "").toUpperCase();
+        switch (s) {
+            case "APPROVED":
+            case "PUBLISHED":
+                return t("courseDetails.published");
+            case "PENDING":
+                return t("courseDetails.pending");
+            case "REJECTED":
+                return t("courseDetails.rejected");
+            case "DRAFT":
+                return t("courseDetails.draft");
+            default:
+                return statusStr || "";
+        }
+    };
+
     return (
         <div className="flex flex-col gap-2 max-w-350 w-full animate-in fade-in duration-500">
             <div>
                 <button
+                    type="button"
                     className="flex items-center gap-2 text-[#4a6680] hover:text-[#163f5f] text-[13px] font-medium transition-colors cursor-pointer"
                     onClick={() => navigate('/courses')}
                 >
-                    <ArrowLeftIcon className="w-4 h-4" />
-                    Back to Courses
+                    <ArrowLeftIcon className="w-4 h-4 rtl:rotate-180" />
+                    {t("courseDetails.backToCourses")}
                 </button>
             </div>
 
@@ -83,42 +104,42 @@ export default function CourseDetails() {
                     {/* Action Card */}
                     <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-[#8b9ab0] block mb-2">
-                            TUITION & PRICE
+                            {t("courseDetails.tuitionPrice")}
                         </span>
                         <h2 className="text-[26px] font-bold text-[#1a1a2e] tracking-tight mb-4">
                             ${price}
                         </h2>
                         <div className="flex flex-col gap-2.5 pt-3 border-t border-gray-100 text-xs text-[#8b9ab0]">
                             <div className="flex items-center justify-between">
-                                <span>Course Type</span>
+                                <span>{t("courseDetails.courseType")}</span>
                                 <span className="font-semibold text-gray-800">
-                                    {isTeacher ? "Teacher Course" : "Platform Course"}
+                                    {isTeacher ? t("courseDetails.teacherCourse") : t("courseDetails.platformCourse")}
                                 </span>
                             </div>
                             {isTeacher && (
                                 <>
                                     <div className="flex items-center justify-between">
-                                        <span>Total Duration</span>
+                                        <span>{t("courseDetails.totalDuration")}</span>
                                         <span className="font-semibold text-gray-800">
-                                            {(course as TeacherCourse).totalHours} Hours
+                                            {t("courseDetails.hours", { count: (course as TeacherCourse).totalHours ?? 0 })}
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span>Sections</span>
+                                        <span>{t("courseDetails.sections")}</span>
                                         <span className="font-semibold text-gray-800">
-                                            {(course as TeacherCourse).stats?.totalSections ?? (course as TeacherCourse).sections?.length ?? 0} Sections
+                                            {t("courseDetails.sectionsCount", { count: (course as TeacherCourse).stats?.totalSections ?? (course as TeacherCourse).sections?.length ?? 0 })}
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span>Lessons</span>
+                                        <span>{t("courseDetails.lessons")}</span>
                                         <span className="font-semibold text-gray-800">
-                                            {(course as TeacherCourse).stats?.totalLessons ?? 0} Lessons
+                                            {t("courseDetails.lessonsCount", { count: (course as TeacherCourse).stats?.totalLessons ?? 0 })}
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span>Status</span>
+                                        <span>{t("courseDetails.status")}</span>
                                         <span className="font-semibold text-[#1aa06d] capitalize">
-                                            {(course as TeacherCourse).status?.toLowerCase()}
+                                            {getLocalizedStatus((course as TeacherCourse).status)}
                                         </span>
                                     </div>
                                 </>

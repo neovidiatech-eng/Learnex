@@ -5,8 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { type CategoryForm, CategoriesSchema } from "../../../lib/schema/CateogriesSchema";
 import type { Categories } from "../../../types/categories";
 import { useUpdateCategories } from '../../../features/admin/hooks/useCategories';
-
-
+import { useTranslation } from 'react-i18next';
 
 const getCategoryImageUrl = (cat: Categories | null) => {
     if (!cat) return null;
@@ -33,6 +32,7 @@ interface EditModalProps {
 }
 
 function EditModal({ isOpen, onClose, category }: EditModalProps) {
+    const { t } = useTranslation();
     const [imagePreview, setImagePreview] = useState<string | null>(() => getCategoryImageUrl(category));
     const { mutate: updateCategory, isPending } = useUpdateCategories();
 
@@ -105,11 +105,10 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
         );
     };
 
-    if (!isOpen || !category)
-        return null;
+    if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"
@@ -117,33 +116,35 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
             />
 
             {/* Modal Content */}
-            <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
+            <div className="relative z-50 bg-white rounded-2xl shadow-2xl w-full max-w-xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-100 max-h-[90vh]">
+                {/* Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#163f5f]/10 flex items-center justify-center text-[#163f5f]">
                             <Edit className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Edit Category</h2>
-                            <p className="text-[13px] font-medium text-slate-500">Update category details below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.categories.editTitle", "Edit Category")}</h2>
+                            <p className="text-[12px] font-medium text-slate-500">{t("modals.categories.updateDesc", "Update category details and image.")}</p>
                         </div>
                     </div>
                     <button
                         type="button"
                         onClick={handleClose}
-                        className="text-slate-400 hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                        className="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1.5 rounded-lg transition-colors cursor-pointer"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0 overflow-hidden w-full">
-                    <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                {/* Form */}
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div className="flex-1 overflow-y-auto p-6 space-y-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
 
-                        {/* Row 1: Image upload  */}
-                        <div className="w-full">
+                        {/* Image Upload Box with Preview */}
+                        <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <ImageIcon className="w-3.5 h-3.5" /> Category Image
+                                <ImageIcon className="w-3.5 h-3.5" /> {t("modals.categories.image", "Category Image")}
                             </label>
 
                             {imagePreview ? (
@@ -155,7 +156,7 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
                                     />
                                     <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                                         <label className="px-3 py-1.5 bg-white text-[#163f5f] text-xs font-semibold rounded-lg shadow-sm hover:bg-slate-50 cursor-pointer transition-colors">
-                                            Change
+                                            {t("modals.categories.change", "Change")}
                                             <input
                                                 type="file"
                                                 accept="image/png, image/jpeg, image/webp"
@@ -185,9 +186,9 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
                                         <UploadCloud className="w-5 h-5" />
                                     </div>
                                     <p className="text-xs font-semibold text-slate-700">
-                                        <span className="text-[#163f5f] group-hover:underline">Click to upload</span> or drag & drop
+                                        <span className="text-[#163f5f] group-hover:underline">{t("modals.categories.clickUploadOrDrag", "Click to upload")}</span> {t("modals.categories.orDragAndDrop", "or drag & drop")}
                                     </p>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP (Max 5MB)</p>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">{t("modals.categories.imageFormats", "PNG, JPG, WEBP (Max 5MB)")}</p>
                                 </label>
                             )}
                             {errors.image && (
@@ -195,48 +196,47 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
                             )}
                         </div>
 
-                        {/* Row 2: Category Name and Courses Count side-by-side */}
+                        {/* Name and Courses */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="w-full">
+                            <div>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Folder className="w-3.5 h-3.5" /> Category Name <span className="text-red-500">*</span>
+                                    <Folder className="w-3.5 h-3.5" /> {t("modals.categories.categoryName", "Category Name")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.name ? 'border-red-500' : 'border-slate-200'}`}
-                                    placeholder="Enter category name"
+                                    placeholder={t("modals.categories.categoryNamePlaceholder", "e.g. Web Development")}
                                     {...register("name")}
                                 />
                                 {errors.name && <span className="text-xs text-red-500 mt-1 block">{errors.name.message}</span>}
                             </div>
 
-                            <div className="w-full">
+                            <div>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <BookOpen className="w-3.5 h-3.5" /> Courses Number <span className="text-red-500">*</span>
+                                    <BookOpen className="w-3.5 h-3.5" /> {t("modals.categories.coursesNumber", "Courses Number")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="number"
                                     className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.coursesCount ? 'border-red-500' : 'border-slate-200'}`}
-                                    placeholder="Enter courses number"
+                                    placeholder="0"
                                     {...register("coursesCount", { valueAsNumber: true })}
                                 />
                                 {errors.coursesCount && <span className="text-xs text-red-500 mt-1 block">{errors.coursesCount.message}</span>}
                             </div>
                         </div>
 
-                        {/* Row 3: Description (صف لوحده تحت) */}
-                        <div className="w-full">
+                        {/* Description */}
+                        <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <AlignLeft className="w-3.5 h-3.5" /> Description
+                                <AlignLeft className="w-3.5 h-3.5" /> {t("modals.categories.description", "Description")} <span className="text-red-500">*</span>
                             </label>
                             <textarea
-                                className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white min-h-[100px] resize-none ${errors.description ? 'border-red-500' : 'border-slate-200'}`}
-                                placeholder="Enter category description"
+                                className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white min-h-[90px] resize-none ${errors.description ? 'border-red-500' : 'border-slate-200'}`}
+                                placeholder={t("modals.categories.descriptionPlaceholder", "Enter category description...")}
                                 {...register("description")}
                             />
                             {errors.description && <span className="text-xs text-red-500 mt-1 block">{errors.description.message}</span>}
                         </div>
-
                     </div>
 
                     {/* Fixed Footer Buttons */}
@@ -244,25 +244,24 @@ function EditModal({ isOpen, onClose, category }: EditModalProps) {
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
+                            className="px-5 py-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl transition-colors border border-slate-200 cursor-pointer"
+                            disabled={isPending}
                         >
-                            Cancel
+                            {t("common.cancel", "Cancel")}
                         </button>
-
-                        {isPending ? 
-                        <div
-                                className="px-6 py-2.5 text-[13px] font-bold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer"
-                            >
-                               <Loader2 className="inline-block animate-spin" size={18}/>  Updating Category...
-                            </div>:
-
+                        {isPending ? (
+                            <div className="px-6 py-2 text-[13px] font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-all shadow-sm hover:shadow cursor-pointer flex items-center gap-2">
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <span>{t("common.saving", "Saving...")}</span>
+                            </div>
+                        ) : (
                             <button
                                 type="submit"
-                                className="px-6 py-2.5 text-[13px] font-bold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-colors shadow-sm cursor-pointer"
+                                className="px-6 py-2 text-[13px] font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
                             >
-                                Update Category
-                            </button>}
-
+                                {t("modals.categories.updateCategory", "Update Category")}
+                            </button>
+                        )}
                     </div>
                 </form>
             </div>

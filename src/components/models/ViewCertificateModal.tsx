@@ -1,4 +1,5 @@
 import { X, Download, Award, CheckCircle2, QrCode } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export interface CertificateModalData {
   id: string;
@@ -23,18 +24,20 @@ export default function ViewCertificateModal({
   onClose,
   certificate,
 }: ViewCertificateModalProps) {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.dir() === "rtl" || i18n.language?.startsWith("ar");
+
   if (!isOpen || !certificate) return null;
 
   const formattedDate = certificate.issueDate
-    ? new Date(certificate.issueDate).toLocaleDateString("en-US", {
+    ? new Date(certificate.issueDate).toLocaleDateString(isRtl ? "ar-EG" : "en-US", {
         month: "long",
         day: "numeric",
         year: "numeric",
       })
-    : "N/A";
+    : "—";
 
   const handleDownload = () => {
-    // Printable view / download trigger
     window.print();
   };
 
@@ -48,7 +51,6 @@ export default function ViewCertificateModal({
 
       {/* Modal Container */}
       <div
-        dir="ltr"
         className="relative bg-white rounded-3xl shadow-2xl shadow-slate-900/20 w-full max-w-2xl overflow-hidden z-10 border border-slate-100 animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
@@ -59,7 +61,7 @@ export default function ViewCertificateModal({
             </div>
             <div>
               <h3 className="text-base font-bold text-[#163f5f]">
-                Certificate Preview
+                {t("modals.viewCertificate.title")}
               </h3>
               <p className="text-xs text-[#8b9ab0] font-mono">
                 {certificate.credentialId}
@@ -67,6 +69,7 @@ export default function ViewCertificateModal({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
           >
@@ -78,10 +81,10 @@ export default function ViewCertificateModal({
         <div className="p-6 bg-slate-50/50">
           <div className="relative bg-white rounded-2xl border-4 border double border-[#163f5f]/20 p-8 shadow-sm flex flex-col items-center text-center">
             {/* Corner Decorative Ornaments */}
-            <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#163f5f]" />
-            <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#163f5f]" />
-            <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-[#163f5f]" />
-            <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#163f5f]" />
+            <div className="absolute top-2 start-2 w-4 h-4 border-t-2 border-s-2 border-[#163f5f]" />
+            <div className="absolute top-2 end-2 w-4 h-4 border-t-2 border-e-2 border-[#163f5f]" />
+            <div className="absolute bottom-2 start-2 w-4 h-4 border-b-2 border-s-2 border-[#163f5f]" />
+            <div className="absolute bottom-2 end-2 w-4 h-4 border-b-2 border-e-2 border-[#163f5f]" />
 
             {/* Platform Brand */}
             <div className="flex items-center gap-2 mb-2">
@@ -91,10 +94,10 @@ export default function ViewCertificateModal({
             </div>
 
             <h2 className="text-2xl font-serif font-bold text-[#163f5f] tracking-wide mb-1">
-              Certificate of Completion
+              {t("modals.viewCertificate.completionTitle")}
             </h2>
             <p className="text-xs text-[#8b9ab0] italic mb-6">
-              This is proudly presented to
+              {t("modals.viewCertificate.presentedTo")}
             </p>
 
             {/* Student Name */}
@@ -104,8 +107,7 @@ export default function ViewCertificateModal({
 
             {/* Course Details */}
             <p className="text-xs text-[#4a6680] max-w-md leading-relaxed mb-6">
-              for successfully mastering and completing all required coursework,
-              assessments, and practical projects in
+              {t("modals.viewCertificate.body")}
               <span className="block font-bold text-sm text-[#163f5f] mt-1">
                 {certificate.courseName}
               </span>
@@ -113,12 +115,12 @@ export default function ViewCertificateModal({
 
             {/* Certificate Footer / Metadata */}
             <div className="w-full grid grid-cols-3 items-end pt-4 border-t border-gray-100 text-xs">
-              <div className="flex flex-col items-center text-left">
+              <div className="flex flex-col items-center text-center">
                 <div className="w-20 border-b border-gray-400 mb-1" />
                 <span className="font-semibold text-gray-700">
-                  {certificate.instructorName || "Lead Instructor"}
+                  {certificate.instructorName || t("courseDetails.instructor")}
                 </span>
-                <span className="text-[10px] text-gray-400">Instructor Signature</span>
+                <span className="text-[10px] text-gray-400">{t("modals.viewCertificate.instructorSig")}</span>
               </div>
 
               <div className="flex flex-col items-center">
@@ -126,7 +128,7 @@ export default function ViewCertificateModal({
                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 </div>
                 <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
-                  Verified
+                  {t("modals.viewCertificate.verified")}
                 </span>
               </div>
 
@@ -143,17 +145,19 @@ export default function ViewCertificateModal({
         {/* Modal Actions */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 bg-white border-t border-gray-100">
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
           >
-            Close
+            {t("common.close")}
           </button>
           <button
+            type="button"
             onClick={handleDownload}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] transition-all shadow-xs cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Download PDF
+            {t("modals.viewCertificate.downloadPdf")}
           </button>
         </div>
       </div>

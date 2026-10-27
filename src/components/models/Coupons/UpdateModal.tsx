@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CouponsSchema, type CouponFormData } from "../../../lib/schema/CouponsSchema";
 import { useUpdateCoupon } from "../../../features/admin/hooks/useCoupons";
 import type { Coupon } from "../../../types/coupons";
+import { useTranslation } from "react-i18next";
 
 interface UpdateModalProps {
     isOpen: boolean;
@@ -22,6 +23,7 @@ const formatDateForInput = (dateString?: string) => {
 };
 
 export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProps) {
+    const { t } = useTranslation();
     const [serverError, setServerError] = useState<string | null>(null);
     const { mutate: updateCoupon, isPending } = useUpdateCoupon(coupon?.id);
 
@@ -101,7 +103,7 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                     const msg =
                         err?.response?.data?.message ||
                         err?.response?.data?.error ||
-                        "Failed to update coupon. Please check your data.";
+                        t("common.failed", "Failed to update coupon. Please check your data.");
                     setServerError(msg);
                 },
             }
@@ -123,13 +125,13 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                             <Edit3 className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-slate-900">Update Coupon</h2>
+                            <h2 className="text-lg font-bold text-slate-900">{t("modals.coupons.editTitle", "Edit Coupon")}</h2>
                             <p className="text-xs font-medium text-slate-500">
-                                Edit details and parameters for {coupon.name}
+                                {t("modals.coupons.editDesc", "Update coupon configuration, rules, and validity dates")}
                             </p>
                         </div>
                     </div>
@@ -155,15 +157,15 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Coupon Name <span className="text-red-500">*</span>
+                                    {t("modals.coupons.couponName", "Coupon Name")} <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <Tag className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <Tag className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     <input
                                         type="text"
-                                        placeholder="e.g. Summer Sale 20%"
+                                        placeholder={t("modals.coupons.couponNamePlaceholder", "e.g. Summer Sale 20%")}
                                         {...register("name")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
+                                        className="w-full h-10 ps-9 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
                                     />
                                 </div>
                                 {errors.name && (
@@ -173,15 +175,15 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
 
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Coupon Code <span className="text-red-500">*</span>
+                                    {t("modals.coupons.couponCode", "Coupon Code")} <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <Ticket className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <Ticket className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     <input
                                         type="text"
-                                        placeholder="e.g. SUMMER20"
+                                        placeholder={t("modals.coupons.couponCodePlaceholder", "e.g. SUMMER20")}
                                         {...register("code")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs font-mono uppercase bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
+                                        className="w-full h-10 ps-9 pe-3 text-xs font-mono uppercase bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
                                     />
                                 </div>
                                 {errors.code && (
@@ -194,14 +196,14 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Discount Type <span className="text-red-500">*</span>
+                                    {t("modals.coupons.discountType", "Discount Type")} <span className="text-red-500">*</span>
                                 </label>
                                 <select
                                     {...register("discountType")}
                                     className="w-full h-10 px-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors cursor-pointer"
                                 >
-                                    <option value="PERCENTAGE">Percentage (%)</option>
-                                    <option value="AMOUNT">Fixed Amount ($)</option>
+                                    <option value="PERCENTAGE">{t("modals.coupons.percentage", "Percentage (%)")}</option>
+                                    <option value="AMOUNT">{t("modals.coupons.fixed", "Fixed Amount ($)")}</option>
                                 </select>
                                 {errors.discountType && (
                                     <p className="text-[11px] text-red-500 mt-1">{errors.discountType.message}</p>
@@ -210,20 +212,20 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
 
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Discount Value <span className="text-red-500">*</span>
+                                    {t("modals.coupons.discount", "Discount Value")} <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
                                     {discountType === "PERCENTAGE" ? (
-                                        <Percent className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <Percent className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     ) : (
-                                        <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <DollarSign className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     )}
                                     <input
                                         type="number"
                                         step="any"
                                         placeholder={discountType === "PERCENTAGE" ? "20" : "50"}
                                         {...register("discountValue")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
+                                        className="w-full h-10 ps-9 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
                                     />
                                 </div>
                                 {errors.discountValue && (
@@ -238,14 +240,14 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Start Date <span className="text-red-500">*</span>
+                                    {t("modals.coupons.startDate", "Start Date")} <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <Calendar className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     <input
                                         type="date"
                                         {...register("startDate")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors cursor-pointer"
+                                        className="w-full h-10 ps-9 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors cursor-pointer"
                                     />
                                 </div>
                                 {errors.startDate && (
@@ -255,14 +257,14 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
 
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Expiration Date <span className="text-red-500">*</span>
+                                    {t("modals.coupons.expirationDate", "Expiration Date")} <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <Calendar className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     <input
                                         type="date"
                                         {...register("expirationDate")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors cursor-pointer"
+                                        className="w-full h-10 ps-9 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors cursor-pointer"
                                     />
                                 </div>
                                 {errors.expirationDate && (
@@ -277,15 +279,15 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Usage Limit <span className="text-slate-400 text-[10px]">(Optional)</span>
+                                    {t("modals.coupons.usageLimit", "Usage Limit")} <span className="text-slate-400 text-[10px]">{t("modals.coupons.optional", "(Optional)")}</span>
                                 </label>
                                 <div className="relative">
-                                    <Users className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <Users className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     <input
                                         type="number"
                                         placeholder="e.g. 500"
                                         {...register("usageLimit")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
+                                        className="w-full h-10 ps-9 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
                                     />
                                 </div>
                                 {errors.usageLimit && (
@@ -295,15 +297,15 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
 
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Max Uses Per User
+                                    {t("modals.coupons.maxUsesPerUser", "Max Uses Per User")}
                                 </label>
                                 <div className="relative">
-                                    <Users className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                    <Users className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                                     <input
                                         type="number"
                                         placeholder="1"
                                         {...register("maxUsesPerUser")}
-                                        className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
+                                        className="w-full h-10 ps-9 pe-3 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-primary outline-none transition-colors"
                                     />
                                 </div>
                                 {errors.maxUsesPerUser && (
@@ -322,7 +324,7 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                             onClick={handleClose}
                             className="px-4 py-2 border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                         >
-                            Cancel
+                            {t("common.cancel", "Cancel")}
                         </button>
                         <button
                             type="submit"
@@ -332,10 +334,10 @@ export default function UpdateModal({ isOpen, onClose, coupon }: UpdateModalProp
                             {isPending ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>Saving...</span>
+                                    <span>{t("modals.coupons.updating", "Updating...")}</span>
                                 </>
                             ) : (
-                                <span>Save Changes</span>
+                                <span>{t("modals.coupons.updateCoupon", "Update Coupon")}</span>
                             )}
                         </button>
                     </div>

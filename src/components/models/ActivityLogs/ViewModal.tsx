@@ -13,6 +13,7 @@ import {
     Layers,
     Hash,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useActivityLogsById } from "../../../features/admin/hooks/useLogs";
 import type { ActivityLog } from "../../../types/logs";
 
@@ -50,6 +51,7 @@ const actionColors: Record<string, string> = {
 };
 
 export default function ViewModal({ log, isOpen, onClose }: ViewModalProps) {
+    const { t } = useTranslation();
     const [copiedField, setCopiedField] = useState<string | null>(null);
 
     const { data: logDetails, isLoading } = useActivityLogsById(
@@ -96,10 +98,7 @@ export default function ViewModal({ log, isOpen, onClose }: ViewModalProps) {
                             <Activity className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-slate-900">Activity Log Details</h2>
-                            <p className="text-xs font-medium text-slate-500">
-                                Detailed audit trail and event information
-                            </p>
+                            <h2 className="text-lg font-bold text-slate-900">{t("activity.modalTitle")}</h2>
                         </div>
                     </div>
                     <button
@@ -292,7 +291,7 @@ export default function ViewModal({ log, isOpen, onClose }: ViewModalProps) {
                         onClick={onClose}
                         className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shadow-sm"
                     >
-                        Close
+                        {t("common.close")}
                     </button>
                 </div>
             </div>

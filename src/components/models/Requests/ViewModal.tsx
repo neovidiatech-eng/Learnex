@@ -1,4 +1,5 @@
 import { User, Activity, AlertCircle, Clock, X, DollarSign, Wallet, FileText, CreditCard, UserCheck, Check, Loader2, ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useRequestById } from "../../../features/admin/hooks/useRequests";
 
 export interface RequestData {
@@ -34,6 +35,8 @@ export default function ViewModal({
     onApprove,
     onReject
 }: ViewModalProps) {
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.language === 'ar';
     const activeId = requestId || requestedData?.id;
     const { data: requestDetailsResponse, isLoading } = useRequestById(
         requestId,
@@ -55,7 +58,7 @@ export default function ViewModal({
     const priority = fetchedItem?.priority || requestedData?.priority;
     const type = fetchedItem?.type ? fetchedItem.type.replace(/_/g, ' ') : requestedData?.type;
     const createdDate = fetchedItem?.createdAt
-        ? new Date(fetchedItem.createdAt).toLocaleDateString()
+        ? new Date(fetchedItem.createdAt).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US')
         : (requestedData?.created || requestedData?.date);
     const assignedTo = fetchedItem?.requesterRole || requestedData?.assignedTo;
 
@@ -85,10 +88,10 @@ export default function ViewModal({
                     <div className="flex items-center gap-3">
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-[16px] font-bold text-slate-900">Request Details</h2>
+                                <h2 className="text-[16px] font-bold text-slate-900">{t('requests.viewTitle', 'Request Details')}</h2>
                                 {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
                             </div>
-                            <p className="text-[13px] font-medium text-slate-500">View complete request information below.</p>
+                            <p className="text-[13px] font-medium text-slate-500">{t('requests.viewSubtitle', 'View complete request information below.')}</p>
                         </div>
                     </div>
                     <button
@@ -133,7 +136,7 @@ export default function ViewModal({
                                     </div>
                                     <div>
                                         <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">
-                                            {teacherName ? 'Teacher' : 'Student'}
+                                            {teacherName ? t('requests.teacher', 'Teacher') : t('requests.student', 'Student')}
                                         </p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">
                                             {teacherName || studentName}
@@ -149,7 +152,7 @@ export default function ViewModal({
                                         <Activity className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Status</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('common.status', 'Status')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{status}</p>
                                     </div>
                                 </div>
@@ -162,7 +165,7 @@ export default function ViewModal({
                                         <AlertCircle className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Priority</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('requests.priority', 'Priority')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{priority}</p>
                                     </div>
                                 </div>
@@ -175,7 +178,7 @@ export default function ViewModal({
                                         <DollarSign className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Amount</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('requests.amount', 'Amount')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{amount}</p>
                                     </div>
                                 </div>
@@ -188,7 +191,7 @@ export default function ViewModal({
                                         <Wallet className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Method</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('requests.method', 'Method')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{method}</p>
                                     </div>
                                 </div>
@@ -201,7 +204,7 @@ export default function ViewModal({
                                         <CreditCard className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Account / Wallet</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('requests.account', 'Account / Wallet')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{account}</p>
                                     </div>
                                 </div>
@@ -214,7 +217,7 @@ export default function ViewModal({
                                         <Clock className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Date</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('common.date', 'Date')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{createdDate}</p>
                                     </div>
                                 </div>
@@ -227,7 +230,7 @@ export default function ViewModal({
                                         <UserCheck className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Role / Assigned</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('requests.roleAssigned', 'Role / Assigned')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{assignedTo}</p>
                                     </div>
                                 </div>
@@ -240,7 +243,7 @@ export default function ViewModal({
                                         <FileText className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Type</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('common.type', 'Type')}</p>
                                         <p className="text-[14px] font-bold text-[#1a1a2e]">{type}</p>
                                     </div>
                                 </div>
@@ -253,8 +256,8 @@ export default function ViewModal({
                                         <Clock className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Experience</p>
-                                        <p className="text-[14px] font-bold text-[#1a1a2e]">{experienceYears} Years</p>
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t('requests.experience', 'Experience')}</p>
+                                        <p className="text-[14px] font-bold text-[#1a1a2e]">{t('requests.experienceYears', { count: experienceYears, defaultValue: `${experienceYears} Years` })}</p>
                                     </div>
                                 </div>
                             )}
@@ -265,8 +268,8 @@ export default function ViewModal({
                                     <div className="flex items-center gap-3">
                                         <FileText className="w-5 h-5 text-primary" />
                                         <div>
-                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider">Curriculum Vitae (CV)</p>
-                                            <p className="text-[13px] font-semibold text-primary">Attached Document</p>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider">{t('requests.cv', 'Curriculum Vitae (CV)')}</p>
+                                            <p className="text-[13px] font-semibold text-primary">{t('requests.attachedDoc', 'Attached Document')}</p>
                                         </div>
                                     </div>
                                     <a
@@ -275,8 +278,8 @@ export default function ViewModal({
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
                                     >
-                                        <span>View Document</span>
-                                        <ExternalLink className="w-3.5 h-3.5" />
+                                        <span>{t('requests.viewDoc', 'View Document')}</span>
+                                        <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
                                     </a>
                                 </div>
                             )}
@@ -287,7 +290,7 @@ export default function ViewModal({
                                     <div className="flex items-center gap-3">
                                         <User className="w-5 h-5 text-indigo-600" />
                                         <div>
-                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider">LinkedIn Profile</p>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider">{t('requests.linkedin', 'LinkedIn Profile')}</p>
                                             <p className="text-[13px] font-semibold text-indigo-700 truncate max-w-xs">{linkedinUrl}</p>
                                         </div>
                                     </div>
@@ -297,8 +300,8 @@ export default function ViewModal({
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-600 bg-white border border-indigo-200 rounded-lg hover:bg-indigo-50 transition-colors"
                                     >
-                                        <span>Visit Profile</span>
-                                        <ExternalLink className="w-3.5 h-3.5" />
+                                        <span>{t('requests.visitProfile', 'Visit Profile')}</span>
+                                        <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
                                     </a>
                                 </div>
                             )}
@@ -308,7 +311,7 @@ export default function ViewModal({
                                 <div className="col-span-1 sm:col-span-2 bg-red-50/70 border border-red-200 rounded-2xl p-4 flex flex-col gap-1.5 shadow-sm">
                                     <p className="text-[11px] font-semibold text-red-600 uppercase tracking-wider flex items-center gap-1.5">
                                         <AlertCircle className="w-3.5 h-3.5" />
-                                        Rejection Reason
+                                        {t('requests.rejectionReason', 'Rejection Reason')}
                                     </p>
                                     <p className="text-[13px] font-medium text-red-700">{rejectionReason}</p>
                                 </div>
@@ -317,7 +320,7 @@ export default function ViewModal({
                             {/* Description */}
                             {description && (
                                 <div className="col-span-1 sm:col-span-2 bg-white border border-gray-100 rounded-2xl p-4 flex flex-col gap-2 shadow-sm">
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider">Description</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider">{t('common.description', 'Description')}</p>
                                     <p className="text-[14px] font-medium text-[#1a1a2e] whitespace-pre-line">{description}</p>
                                 </div>
                             )}
@@ -335,7 +338,7 @@ export default function ViewModal({
                                         className="px-4 py-2 text-[13px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                                     >
                                         <Check className="w-4 h-4" />
-                                        <span>Approve</span>
+                                        <span>{t('requests.approve', 'Approve')}</span>
                                     </button>
                                 )}
                                 {onReject && activeId && (
@@ -345,7 +348,7 @@ export default function ViewModal({
                                         className="px-4 py-2 text-[13px] font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                                     >
                                         <X className="w-4 h-4" />
-                                        <span>Reject</span>
+                                        <span>{t('requests.reject', 'Reject')}</span>
                                     </button>
                                 )}
                             </div>
@@ -356,7 +359,7 @@ export default function ViewModal({
                             onClick={onClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Close
+                            {t('common.close', 'Close')}
                         </button>
                     </div>
                 </div>

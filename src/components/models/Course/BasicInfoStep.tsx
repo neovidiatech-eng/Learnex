@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Loader2, ChevronDown } from "lucide-react";
 import { useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
 import { useParams } from "react-router-dom";
 import { useGetCategories } from "../../../features/admin/hooks/useCategories";
@@ -8,6 +9,8 @@ import { useTeachers } from "../../../features/admin/hooks/useTeachers";
 import { useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
 export default function BasicInfoStep() {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const { register, formState: { errors }, watch, setValue } = useFormContext<CourseFormData>();
   const tags = watch("tags") || [];
   const whatYouWillLearn = watch("whatYouWillLearn") || [];
@@ -25,7 +28,7 @@ export default function BasicInfoStep() {
   useEffect(() => {
     if (!currentInstructorId || teachers.length === 0) return;
     const match = teachers.find(
-      (t) => t.id === currentInstructorId || t.user?.id === currentInstructorId
+      (tr) => tr.id === currentInstructorId || tr.user?.id === currentInstructorId
     );
     if (match) {
       setValue("instructor", match.id);
@@ -44,7 +47,7 @@ export default function BasicInfoStep() {
   };
 
   const removeTag = (tagToRemove: string) => {
-    setValue("tags", tags.filter(t => t !== tagToRemove), { shouldValidate: true });
+    setValue("tags", tags.filter(tr => tr !== tagToRemove), { shouldValidate: true });
   };
 
   const handleAddLearnItem = () => {
@@ -75,12 +78,12 @@ export default function BasicInfoStep() {
       {/* Course Title */}
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-gray-700">
-          Course Title <span className="text-red-500">*</span>
+          {t('courses.title', 'Course Title')} <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
           {...register("title")}
-          placeholder="e.g. Complete Web Development 2024"
+          placeholder={t('courses.titlePlaceholder', 'e.g. Complete Web Development 2024')}
           className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.title ? 'border-red-500' : 'border-gray-200'}`}
         />
         {errors.title && <span className="text-xs text-red-500">{errors.title.message}</span>}
@@ -90,7 +93,7 @@ export default function BasicInfoStep() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-gray-700">
-            Category <span className="text-red-500">*</span>
+            {t('courses.category', 'Category')} <span className="text-red-500">*</span>
           </label>
           <div className="relative">
             <select
@@ -99,17 +102,22 @@ export default function BasicInfoStep() {
               className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700 disabled:bg-gray-50 disabled:cursor-not-allowed ${errors.category ? 'border-red-500' : 'border-gray-200'}`}
             >
               {categoryLoading ? (
-                <option value="" disabled>Loading categories...</option>
+                <option value="" disabled>{t('common.loading', 'Loading categories...')}</option>
               ) : (
                 <>
-                  <option value="">Select a category</option>
-                  {categories?.data?.categories?.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat?.translations?.[0]?.name || cat.slug}</option>
-                  ))}
+                  <option value="">{t('courses.selectCategory', 'Select a category')}</option>
+                  {categories?.data?.categories?.map((cat) => {
+                    const catName = cat?.translations?.find((tr) => tr.locale === (isRtl ? 'ar' : 'en'))?.name
+                      || cat?.translations?.[0]?.name
+                      || cat.slug;
+                    return (
+                      <option key={cat.id} value={cat.id}>{catName}</option>
+                    );
+                  })}
                 </>
               )}
             </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400">
+            <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-4 text-gray-400">
               {categoryLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
               ) : (
@@ -120,19 +128,18 @@ export default function BasicInfoStep() {
           {errors.category && <span className="text-xs text-red-500">{errors.category.message}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-700">Level</label>
+          <label className="text-sm font-medium text-gray-700">{t('courses.level', 'Level')}</label>
           <div className="relative">
             <select
               {...register("level")}
               className="border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700"
             >
-              <option value="">Select level</option>
-              <option value="BEGINNER">Beginner</option>
-              <option value="INTERMEDIATE">Intermediate</option>
-              <option value="ADVANCED">Advanced</option>
-              <option value="ALL_LEVELS">All Levels</option>
+              <option value="">{t('courses.selectLevel', 'Select level')}</option>
+              <option value="BEGINNER">{t('courses.levelBeginner', 'Beginner')}</option>
+              <option value="INTERMEDIATE">{t('courses.levelIntermediate', 'Intermediate')}</option>
+              <option value="ADVANCED">{t('courses.levelAdvanced', 'Advanced')}</option>
             </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400">
+            <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-4 text-gray-400">
               <ChevronDown className="h-4 w-4" />
             </div>
           </div>
@@ -142,12 +149,12 @@ export default function BasicInfoStep() {
       {/* Description */}
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-gray-700">
-          Description <span className="text-red-500">*</span>
+          {t('common.description', 'Description')} <span className="text-red-500">*</span>
         </label>
         <textarea
           rows={4}
           {...register("description")}
-          placeholder="What will students learn in this course?"
+          placeholder={t('courses.whatYouWillLearnPlaceholder', 'What will students learn in this course?')}
           className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full resize-none text-sm placeholder:text-gray-400 ${errors.description ? 'border-red-500' : 'border-gray-200'}`}
         ></textarea>
         {errors.description && <span className="text-xs text-red-500">{errors.description.message}</span>}
@@ -156,15 +163,15 @@ export default function BasicInfoStep() {
       {/* Instructor */}
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-gray-700">
-          Instructor <span className="text-red-500">*</span>
+          {t('courses.instructor', 'Instructor')} <span className="text-red-500">*</span>
         </label>
         <div className="relative">
           <select
             {...register("instructor")}
             className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700 ${errors.instructor ? 'border-red-500' : 'border-gray-200'}`}
           >
-            <option value="">{teachersLoading ? "Loading instructors..." : "Select instructor"}</option>
-            {currentInstructor && currentInstructorId && !teachers.some((t) => t.id === currentInstructorId) && (
+            <option value="">{teachersLoading ? t('common.loading', 'Loading instructors...') : t('courses.selectInstructor', 'Select instructor')}</option>
+            {currentInstructor && currentInstructorId && !teachers.some((tr) => tr.id === currentInstructorId) && (
               <option key={currentInstructorId} value={currentInstructorId}>
                 {currentInstructor.fullName}
               </option>
@@ -175,7 +182,7 @@ export default function BasicInfoStep() {
               </option>
             ))}
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400">
+          <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-4 text-gray-400">
             {teachersLoading ? (
               <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
             ) : (
@@ -188,7 +195,7 @@ export default function BasicInfoStep() {
 
       {/* Tags */}
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-gray-700">Tags</label>
+        <label className="text-sm font-medium text-gray-700">{t('courses.tags', 'Tags')}</label>
         <div className="border border-gray-200 rounded-lg px-3 py-2.5 focus-within:ring-2 focus-within:ring-[#163f5f]/20 focus-within:border-[#163f5f] flex flex-wrap gap-2 items-center bg-white min-h-11.5">
           {tags.map((tag, index) => (
             <span key={index} className="flex items-center gap-1.5 bg-[#f0f4f8] text-[#163f5f] px-2.5 py-1 rounded-md text-xs font-medium">
@@ -197,24 +204,23 @@ export default function BasicInfoStep() {
           ))}
           <input
             type="text"
-            placeholder="Add tag..."
+            placeholder={t('courses.tagsPlaceholder', 'Type and press enter to add tags')}
             className="flex-1 min-w-30 outline-none text-sm placeholder:text-gray-400 bg-transparent"
             onKeyDown={handleAddTag}
           />
         </div>
-        <span className="text-xs text-gray-400 mt-1 font-medium">Press Enter to add tags</span>
       </div>
 
       {/* What You'll Learn */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">What You'll Learn</label>
+        <label className="text-sm font-medium text-gray-700">{t('courses.whatYouWillLearn', "What You'll Learn")}</label>
         <div className="border border-gray-200 rounded-lg p-3 bg-white space-y-2.5">
           {whatYouWillLearn.length > 0 && (
             <div className="flex flex-col gap-2">
               {whatYouWillLearn.map((item, index) => (
                 <div key={index} className="flex items-center justify-between bg-[#f0f4f8] text-[#163f5f] px-3 py-2 rounded-lg text-sm">
                   <span className="flex-1 font-medium">{item}</span>
-                  <X size={15} className="cursor-pointer text-gray-400 hover:text-red-500 shrink-0 ml-2" onClick={() => removeLearnItem(index)} />
+                  <X size={15} className="cursor-pointer text-gray-400 hover:text-red-500 shrink-0 ms-2" onClick={() => removeLearnItem(index)} />
                 </div>
               ))}
             </div>
@@ -225,8 +231,7 @@ export default function BasicInfoStep() {
               value={learnInput}
               onChange={(e) => setLearnInput(e.target.value)}
               onKeyDown={handleLearnKeyDown}
-              onBlur={handleAddLearnItem}
-              placeholder="e.g. Master modern React with TypeScript"
+              placeholder={t('courses.whatYouWillLearnPlaceholder', 'e.g. Master modern React with TypeScript')}
               className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#163f5f]"
             />
             <button
@@ -234,11 +239,10 @@ export default function BasicInfoStep() {
               onClick={handleAddLearnItem}
               className="bg-[#163f5f] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#163f5f]/90 transition-colors shrink-0 cursor-pointer"
             >
-              Add
+              {t('courses.addOutcome', 'Add Outcome')}
             </button>
           </div>
         </div>
-        <span className="text-xs text-gray-400 font-medium">Add key skills or knowledge points students will gain.</span>
       </div>
 
       {/* Certificate Checkbox */}
@@ -250,8 +254,7 @@ export default function BasicInfoStep() {
             className="w-4 h-4 text-[#163f5f] rounded border-gray-300 focus:ring-[#163f5f] cursor-pointer"
           />
           <div>
-            <span className="text-sm font-semibold text-[#163f5f]">Include Certificate of Completion</span>
-            <p className="text-xs text-gray-500 mt-0.5">Students will be granted a certificate upon finishing all lessons.</p>
+            <span className="text-sm font-semibold text-[#163f5f]">{t('courses.hasCertificate', 'Verified Certificate Included')}</span>
           </div>
         </label>
       </div>

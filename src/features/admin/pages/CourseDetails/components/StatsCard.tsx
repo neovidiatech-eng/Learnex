@@ -1,5 +1,6 @@
 import { Users, Layers, DollarSign, Percent, Star } from "lucide-react";
 import type { Course, TeacherCourse } from "../../../../../types/course";
+import { useTranslation } from "react-i18next";
 
 interface StatsCardProps {
     course: Course | TeacherCourse;
@@ -7,6 +8,7 @@ interface StatsCardProps {
 }
 
 export default function StatsCard({ course, isTeacher = false }: StatsCardProps) {
+    const { t } = useTranslation();
     const teacherCourse = isTeacher ? (course as TeacherCourse) : null;
     const adminCourse = !isTeacher ? (course as Course) : null;
     const stats = teacherCourse?.stats;
@@ -32,16 +34,16 @@ export default function StatsCard({ course, isTeacher = false }: StatsCardProps)
         : `${Number(adminCourse?.avgRating ?? 0).toFixed(1)} / 5.0`;
 
     const statsList = [
-        { icon: Users, label: "Total Students", value: totalStudents.toLocaleString() },
-        { icon: Layers, label: "Total Lessons", value: totalLessons },
-        { icon: DollarSign, label: "Total Revenue", value: totalRevenue },
-        { icon: Percent, label: "% Completion Rate", value: completionRate },
-        { icon: Star, label: "Avg. Rating", value: avgRating },
+        { icon: Users, label: t("courseDetails.totalStudents"), value: totalStudents.toLocaleString() },
+        { icon: Layers, label: t("courseDetails.totalLessons"), value: totalLessons },
+        { icon: DollarSign, label: t("courseDetails.totalRevenue"), value: totalRevenue },
+        { icon: Percent, label: t("courseDetails.completionRate"), value: completionRate },
+        { icon: Star, label: t("courseDetails.avgRating"), value: avgRating },
     ];
 
     return (
         <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
-            <h3 className="text-[16px] font-bold text-[#163f5f] mb-5">Course Stats</h3>
+            <h3 className="text-[16px] font-bold text-[#163f5f] mb-5">{t("courseDetails.courseStats")}</h3>
             <div className="flex flex-col gap-4">
                 {statsList.map((stat, i) => (
                     <div key={i} className="flex items-center justify-between">

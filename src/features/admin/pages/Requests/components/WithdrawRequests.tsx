@@ -23,9 +23,12 @@ const getStatusColor = (status?: string) => {
     }
 };
 
+import { useTranslation } from "react-i18next";
+
 const columnHelper = createColumnHelper<RequestItem>();
 
 export default function WithdrawRequests() {
+    const { t, i18n } = useTranslation();
     const [page, setPage] = useState<number>(1);
     const [limit] = useState<number>(10);
     const [search, setSearch] = useState<string>("");
@@ -76,26 +79,26 @@ export default function WithdrawRequests() {
 
     const withdrawalCards: RequestCardProps[] = [
         {
-            title: "Pending Reviews",
+            title: t("requests.pending"),
             number: pendingCount.toString(),
             icon: CreditCard,
             upOrDown: true,
-            numberOfUpDown: "Awaiting approval",
+            numberOfUpDown: t("requests.needsAction"),
         },
         {
-            title: "Approved Requests",
+            title: t("requests.approved"),
             number: approvedCount.toString(),
             icon: CheckCircle,
             ishiddenArrow: true
         },
         {
-            title: "Rejected",
+            title: t("requests.rejected"),
             number: rejectedCount.toString(),
             icon: XCircle,
             ishiddenArrow: true
         },
         {
-            title: "Total Requests",
+            title: t("requests.total"),
             number: totalCount.toString(),
             icon: DollarSign,
             ishiddenArrow: true
@@ -105,14 +108,14 @@ export default function WithdrawRequests() {
     const columns: any[] = [
         columnHelper.accessor((row) => row.code || row.id, {
             id: 'code',
-            header: 'REQUEST ID',
+            header: t("requests.colRequestId"),
             cell: (info) => (
                 <span className="text-primary font-medium text-[13px]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor((row) => row.requester?.fullName || row.requester?.email || '-', {
             id: 'teacher',
-            header: 'TEACHER',
+            header: t("requests.colTeacher"),
             cell: (info) => (
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold">
@@ -124,35 +127,39 @@ export default function WithdrawRequests() {
         }),
         columnHelper.accessor((row) => (row.details as any)?.amount ? `$${(row.details as any).amount}` : '-', {
             id: 'amount',
-            header: 'AMOUNT',
+            header: t("requests.colAmount"),
             cell: (info) => (
                 <span className="font-semibold text-xs text-[#1a1a2e]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor((row) => (row.details as any)?.method || 'Bank Transfer', {
             id: 'method',
-            header: 'METHOD',
+            header: t("requests.colMethod"),
             cell: (info) => (
                 <span className="text-xs text-[#4a6680]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor((row) => (row.details as any)?.account || '-', {
             id: 'account',
-            header: 'ACCOUNT',
+            header: "ACCOUNT",
             cell: (info) => (
                 <span className="text-xs text-[#4a6680] font-mono">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor('createdAt', {
-            header: 'DATE',
-            cell: (info) => (
-                <span className="text-xs text-[#4a6680]">
-                    {info.getValue() ? new Date(info.getValue()).toLocaleDateString() : '-'}
-                </span>
-            )
+            header: t("requests.colDate"),
+            cell: (info) => {
+                const val = info.getValue();
+                const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-US";
+                return (
+                    <span className="text-[#4a6680] text-xs">
+                        {val ? new Date(val).toLocaleDateString(locale) : '-'}
+                    </span>
+                );
+            }
         }),
         columnHelper.accessor('status', {
-            header: 'STATUS',
+            header: t("requests.colStatus"),
             cell: (info) => (
                 <span className={`px-2 py-1 rounded-md text-xs font-medium ${getStatusColor(info.getValue())}`}>
                     {info.getValue()}
@@ -161,13 +168,13 @@ export default function WithdrawRequests() {
         }),
         columnHelper.display({
             id: 'actions',
-            header: 'ACTIONS',
+            header: t("requests.colActions"),
             cell: ({ row }) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
                     <button
                         className="hover:text-primary transition-colors hover:cursor-pointer"
                         aria-label="View"
-                        title="View Details"
+                        title={t("requests.viewDetails")}
                         onClick={() => {
                             setSelectedRequestId(row.original.id);
                             setSelectedRequest({
@@ -177,7 +184,7 @@ export default function WithdrawRequests() {
                                 method: (row.original.details as any)?.method,
                                 account: (row.original.details as any)?.account,
                                 status: row.original.status,
-                                date: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : '-',
+                                date: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-EG" : "en-US") : '-',
                                 description: (row.original.details as any)?.description || ''
                             });
                             setIsViewOpen(true);
@@ -192,7 +199,7 @@ export default function WithdrawRequests() {
                                 ? 'text-[#1aa06d] hover:text-[#147a53] hover:cursor-pointer'
                                 : 'text-gray-300 cursor-not-allowed opacity-40'
                         }`}
-                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Approve Request" : `Cannot approve (${row.original.status})`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? t("requests.approveRequest") : `Cannot approve (${row.original.status})`}
                         aria-label="Approve"
                         onClick={() => {
                             if (row.original.status?.toUpperCase() !== 'PENDING') return;
@@ -213,7 +220,7 @@ export default function WithdrawRequests() {
                                 ? 'text-[#e53935] hover:text-[#b71c1c] hover:cursor-pointer'
                                 : 'text-gray-300 cursor-not-allowed opacity-40'
                         }`}
-                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Reject Request" : `Cannot reject (${row.original.status})`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? t("requests.rejectRequest") : `Cannot reject (${row.original.status})`}
                         aria-label="Reject"
                         onClick={() => {
                             if (row.original.status?.toUpperCase() !== 'PENDING') return;
@@ -245,13 +252,13 @@ export default function WithdrawRequests() {
                 {/* Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2' />
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute start-3 top-1/2 -translate-y-1/2' />
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search requests..."
-                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
+                            placeholder={t("requests.searchWithdrawal")}
+                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] ps-9 pe-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
 
@@ -263,14 +270,14 @@ export default function WithdrawRequests() {
                                     setStatusFilter(e.target.value);
                                     setPage(1);
                                 }}
-                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
+                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] ps-4 pe-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
                             >
-                                <option value="">All Status</option>
-                                <option value="PENDING">Pending</option>
-                                <option value="APPROVED">Approved</option>
-                                <option value="REJECTED">Rejected</option>
+                                <option value="">{t("reviews.allStatuses")}</option>
+                                <option value="PENDING">{t("requests.statusPending")}</option>
+                                <option value="APPROVED">{t("requests.statusApproved")}</option>
+                                <option value="REJECTED">{t("requests.statusRejected")}</option>
                             </select>
-                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                     </div>
                 </div>
@@ -278,8 +285,8 @@ export default function WithdrawRequests() {
                 {/* Table */}
                 {isLoading ? (
                     <div className="flex items-center justify-center p-12 text-primary">
-                        <Loader2 className="w-6 h-6 animate-spin mr-2" />
-                        <span className="text-sm font-medium">Loading requests...</span>
+                        <Loader2 className="w-6 h-6 animate-spin me-2" />
+                        <span className="text-sm font-medium">{t("common.loading")}</span>
                     </div>
                 ) : (
                     <Table

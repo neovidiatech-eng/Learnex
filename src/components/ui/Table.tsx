@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, SortingState } from '@tanstack/react-table'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface TableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -101,12 +102,15 @@ export function Table<TData, TValue>({
     return pages
   }
 
+  const { t, i18n } = useTranslation()
+  const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar')
+
   const shouldShowPagination = pagination && effectivePageCount > 1
 
   return (
     <div className={`w-full bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] ${className}`}>
       <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
-        <table className="w-full text-sm text-left">
+        <table className="w-full text-sm text-start">
           {showHeader && (
             <thead className="bg-[#f4f7fa] border-b border-[#163f5f]/10 text-[#4a6680] uppercase text-[11px] tracking-wider font-semibold">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -163,7 +167,7 @@ export function Table<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center text-[#8b9ab0]"
                 >
-                  No results found.
+                  {t('table.noResults')}
                 </td>
               </tr>
             )}
@@ -180,23 +184,23 @@ export function Table<TData, TValue>({
               disabled={!canPrevious}
               className="relative inline-flex items-center px-4 py-2 border border-[#163f5f]/15 text-sm font-medium rounded-md text-[#4a6680] bg-white hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Previous
+              {t('table.previous')}
             </button>
             <button
               onClick={handleNext}
               disabled={!canNext}
               className="ml-3 relative inline-flex items-center px-4 py-2 border border-[#163f5f]/15 text-sm font-medium rounded-md text-[#4a6680] bg-white hover:bg-[#f4f7fa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Next
+              {t('table.next')}
             </button>
           </div>
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-[#8b9ab0]">
-                Page <span className="font-semibold text-[#163f5f]">{effectivePage}</span> of{' '}
+                {t('table.page')} <span className="font-semibold text-[#163f5f]">{effectivePage}</span> {t('table.of')}{' '}
                 <span className="font-semibold text-[#163f5f]">{effectivePageCount}</span>
                 {totalItems !== undefined && (
-                  <span className="ml-2 text-xs text-slate-400">({totalItems} total)</span>
+                  <span className="mx-2 text-xs text-slate-400">({totalItems} {t('table.total')})</span>
                 )}
               </p>
             </div>
@@ -205,10 +209,11 @@ export function Table<TData, TValue>({
                 <button
                   onClick={handlePrevious}
                   disabled={!canPrevious}
+                  title={t('table.previous')}
                   className="relative inline-flex items-center px-2.5 py-1.5 rounded-l-lg border border-[#163f5f]/15 bg-white text-sm font-medium text-[#8b9ab0] hover:bg-[#f4f7fa] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
-                  <span className="sr-only">Previous</span>
-                  <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                  <span className="sr-only">{t('table.previous')}</span>
+                  <svg className={`h-4 w-4 ${isRtl ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 </button>
@@ -228,10 +233,11 @@ export function Table<TData, TValue>({
                 <button
                   onClick={handleNext}
                   disabled={!canNext}
+                  title={t('table.next')}
                   className="relative inline-flex items-center px-2.5 py-1.5 rounded-r-lg border border-[#163f5f]/15 bg-white text-sm font-medium text-[#8b9ab0] hover:bg-[#f4f7fa] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
-                  <span className="sr-only">Next</span>
-                  <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                  <span className="sr-only">{t('table.next')}</span>
+                  <svg className={`h-4 w-4 ${isRtl ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                   </svg>
                 </button>

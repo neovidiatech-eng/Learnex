@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { Plan } from "../../../types/plan";
 import { useGetPlanById } from "../../../features/admin/hooks/usePlans";
+import { useTranslation } from "react-i18next";
 
 interface ViewPlanModalProps {
   isOpen: boolean;
@@ -26,15 +27,16 @@ export default function ViewPlanModal({
   planId,
   plan: initialPlan,
 }: ViewPlanModalProps) {
+  const { t, i18n } = useTranslation();
   const activeId = planId || initialPlan?.id || null;
   const {
     data: fetchedPlan,
     isLoading,
-  } = useGetPlanById(isOpen && activeId ? activeId : null, "en");
+  } = useGetPlanById(isOpen && activeId ? activeId : null, i18n.language);
 
   if (!isOpen) return null;
 
-    const rawPlan: any = fetchedPlan || initialPlan;
+  const rawPlan: any = fetchedPlan || initialPlan;
   const plan: Plan | null = (rawPlan?.data && typeof rawPlan.data === "object" && !rawPlan.sessionsCount) ? rawPlan.data : rawPlan;
 
   if (isLoading && !plan) {
@@ -45,15 +47,14 @@ export default function ViewPlanModal({
           onClick={onClose}
         />
         <div
-          dir="ltr"
           className="relative bg-white rounded-[28px] shadow-2xl shadow-slate-900/20 w-full max-w-md p-10 flex flex-col items-center justify-center gap-4 z-10 border border-slate-100 text-center animate-in fade-in zoom-in-95 duration-200"
         >
           <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-[#163f5f]">
             <Loader2 className="w-6 h-6 animate-spin text-[#163f5f]" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-800">Loading Plan Details</h3>
-            <p className="text-xs text-slate-400 mt-1">Fetching latest package information...</p>
+            <h3 className="text-base font-bold text-slate-800">{t("modals.plans.loadingPlan", "Loading Plan Details")}</h3>
+            <p className="text-xs text-slate-400 mt-1">{t("modals.plans.fetchingPlan", "Fetching latest package information...")}</p>
           </div>
         </div>
       </div>
@@ -68,22 +69,21 @@ export default function ViewPlanModal({
           onClick={onClose}
         />
         <div
-          dir="ltr"
           className="relative bg-white rounded-[28px] shadow-2xl shadow-slate-900/20 w-full max-w-md p-8 flex flex-col items-center justify-center gap-4 z-10 border border-slate-100 text-center animate-in fade-in zoom-in-95 duration-200"
         >
           <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center">
             <AlertCircle className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-800">Failed to Load Plan</h3>
-            <p className="text-xs text-slate-400 mt-1">Unable to retrieve plan details from the server.</p>
+            <h3 className="text-base font-bold text-slate-800">{t("modals.plans.failedLoad", "Failed to Load Plan")}</h3>
+            <p className="text-xs text-slate-400 mt-1">{t("modals.plans.failedLoadDesc", "Unable to retrieve plan details from the server.")}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="px-6 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
           >
-            Close
+            {t("common.close", "Close")}
           </button>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function ViewPlanModal({
   const translation = plan.sessionPlansTranslations?.[0];
   const title = translation?.title || "Subscription Plan";
   const description = translation?.description;
-  const teacherName = plan.teacher?.user?.fullName || "Not Assigned";
+  const teacherName = plan.teacher?.user?.fullName || t("modals.plans.notAssigned", "Not Assigned");
   const themeColor = plan.color || "#163f5f";
 
   const numPrice = Number(plan.price) || 0;
@@ -118,7 +118,7 @@ export default function ViewPlanModal({
   }
 
   const formattedDate = plan.createdAt
-    ? new Date(plan.createdAt).toLocaleDateString("en-US", {
+    ? new Date(plan.createdAt).toLocaleDateString(undefined, {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -135,8 +135,7 @@ export default function ViewPlanModal({
 
       {/* Modal Dialog */}
       <div
-        dir="ltr"
-        className="relative bg-white rounded-[28px] shadow-2xl shadow-slate-900/20 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-10 border border-slate-100 text-left"
+        className="relative bg-white rounded-[28px] shadow-2xl shadow-slate-900/20 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-10 border border-slate-100 text-start"
       >
         {/* Top Accent Strip */}
         <div
@@ -159,11 +158,11 @@ export default function ViewPlanModal({
             <div>
               <div className="flex items-center gap-2.5">
                 <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                  Plan Details
+                  {t("modals.plans.viewTitle", "Plan Details")}
                 </h2>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Overview of package quota, pricing & instructor assignment
+                {t("modals.plans.planDetailsDesc", "Overview of package quota, pricing & instructor assignment")}
               </p>
             </div>
           </div>
@@ -191,14 +190,14 @@ export default function ViewPlanModal({
             />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5 flex-1 pr-4">
+              <div className="space-y-1.5 flex-1 pe-4">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white border border-slate-200 text-slate-600 shadow-2xs">
                     <span
                       className="w-2 h-2 rounded-full"
                       style={{ backgroundColor: themeColor }}
                     />
-                    Package
+                    {t("modals.plans.package", "Package")}
                   </span>
                 </div>
                 <h3 className="text-xl font-extrabold text-slate-900 leading-snug">
@@ -228,7 +227,7 @@ export default function ViewPlanModal({
                 </div>
                 {hasDiscount && originalPrice && (
                   <span className="text-xs text-slate-400 line-through font-medium mt-0.5">
-                    Original: ${originalPrice}
+                    {t("modals.plans.original", "Original")}: ${originalPrice}
                   </span>
                 )}
               </div>
@@ -244,11 +243,11 @@ export default function ViewPlanModal({
               </div>
               <div>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Sessions
+                  {t("modals.plans.sessions", "Sessions")}
                 </p>
                 <p className="text-base font-extrabold text-slate-900 mt-0.5">
                   {plan.sessionsCount || 0}
-                  <span className="text-xs font-medium text-slate-400 ml-1">Classes</span>
+                  <span className="text-xs font-medium text-slate-400 ms-1">{t("modals.plans.classes", "Classes")}</span>
                 </p>
               </div>
             </div>
@@ -260,7 +259,7 @@ export default function ViewPlanModal({
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Instructor
+                  {t("modals.plans.instructor", "Instructor")}
                 </p>
                 <p className="text-sm font-bold text-slate-900 mt-0.5 truncate" title={teacherName}>
                   {teacherName}
@@ -275,7 +274,7 @@ export default function ViewPlanModal({
               </div>
               <div>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Language
+                  {t("modals.plans.language", "Language")}
                 </p>
                 <p className="text-sm font-bold text-slate-900 mt-0.5">
                   {translation?.lang ? translation.lang.toUpperCase() : "EN"}
@@ -290,7 +289,7 @@ export default function ViewPlanModal({
               </div>
               <div>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Created
+                  {t("modals.coupons.created", "Created")}
                 </p>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">
                   {formattedDate}
@@ -303,7 +302,7 @@ export default function ViewPlanModal({
           <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-xs space-y-2">
             <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
               <FileText className="w-4 h-4 text-slate-400" />
-              <span>Description</span>
+              <span>{t("modals.categories.description", "Description")}</span>
             </div>
             {description ? (
               <p className="text-sm text-slate-600 leading-relaxed font-normal">
@@ -311,7 +310,7 @@ export default function ViewPlanModal({
               </p>
             ) : (
               <p className="text-sm text-slate-400 italic font-normal">
-                No description provided for this plan.
+                {t("modals.plans.noDescription", "No description provided for this plan.")}
               </p>
             )}
           </div>        
@@ -324,7 +323,7 @@ export default function ViewPlanModal({
             onClick={onClose}
             className="px-6 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-xl transition-all shadow-2xs cursor-pointer active:scale-98"
           >
-            Close
+            {t("common.close", "Close")}
           </button>
         </div>
       </div>

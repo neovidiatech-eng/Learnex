@@ -1,10 +1,11 @@
 import dayjs from "dayjs";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { CalendarSession } from "../../../types/calender";
 
-const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const weekDayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 interface CalendarTableProps {
   currentMonth?: dayjs.Dayjs;
@@ -21,6 +22,7 @@ export default function CalendarTable({
   onSelectDate,
   sessionsByDay = {},
 }: CalendarTableProps = {}) {
+  const { t } = useTranslation();
   const [internalMonth, setInternalMonth] = useState(dayjs());
   const [internalSelectedDate, setInternalSelectedDate] = useState(dayjs());
 
@@ -56,9 +58,10 @@ export default function CalendarTable({
             if (onMonthChange) onMonthChange(prev);
             else setInternalMonth(prev);
           }}
-          className="rounded-lg  p-2 bg-gray-400 cursor-pointer"
+          className="rounded-lg  p-2 bg-gray-400 cursor-pointer hover:bg-gray-500 transition"
+          aria-label="Previous month"
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={18} className="rtl:rotate-180" />
         </button>
 
         <h2 className="text-xl font-bold">
@@ -71,9 +74,10 @@ export default function CalendarTable({
             if (onMonthChange) onMonthChange(next);
             else setInternalMonth(next);
           }}
-          className="rounded-lg  p-2 bg-gray-400 cursor-pointer"
+          className="rounded-lg  p-2 bg-gray-400 cursor-pointer hover:bg-gray-500 transition"
+          aria-label="Next month"
         >
-          <ChevronRight size={18} />
+          <ChevronRight size={18} className="rtl:rotate-180" />
         </button>
 
       </div>
@@ -82,12 +86,12 @@ export default function CalendarTable({
 
       <div className="grid grid-cols-7 border-b bg-gray-50">
 
-        {weekDays.map(day => (
+        {weekDayKeys.map((dayKey) => (
           <div
-            key={day}
-            className="py-4 text-center font-semibold"
+            key={dayKey}
+            className="py-4 text-center font-semibold text-gray-700 text-sm"
           >
-            {day}
+            {t(`calendar.${dayKey}`)}
           </div>
         ))}
 

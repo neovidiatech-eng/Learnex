@@ -1,4 +1,5 @@
 import { Send, BellRing, CheckCheck, AlertTriangle, Sparkles, MessageSquare } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface NotifCardProps {
   totalCount?: number;
@@ -13,9 +14,11 @@ export default function NotifCard({
   highPriorityCount = 0,
   onOpenCreate,
 }: NotifCardProps) {
+  const { t } = useTranslation();
+
   const stats = [
     {
-      title: "Total Sent",
+      title: t("notifications.totalSent"),
       number: totalCount,
       icon: BellRing,
       color: "text-primary",
@@ -23,7 +26,7 @@ export default function NotifCard({
       pillBg: "bg-slate-100 text-slate-800",
     },
     {
-      title: "Unread",
+      title: t("notifications.unread"),
       number: unreadCount,
       icon: CheckCheck,
       color: "text-emerald-600",
@@ -31,7 +34,7 @@ export default function NotifCard({
       pillBg: "bg-emerald-50 text-emerald-700",
     },
     {
-      title: "High Priority",
+      title: t("notifications.highPriority"),
       number: highPriorityCount,
       icon: AlertTriangle,
       color: "text-rose-600",
@@ -41,9 +44,9 @@ export default function NotifCard({
   ];
 
   const quickTemplates = [
-    { title: "Course Update Alert", desc: "Notify students of new lectures", icon: Sparkles, color: "text-amber-500 bg-amber-50" },
-    { title: "System Maintenance", desc: "Scheduled platform downtime", icon: AlertTriangle, color: "text-rose-500 bg-rose-50" },
-    { title: "Welcome New Users", desc: "Onboarding broadcast", icon: MessageSquare, color: "text-primary bg-primary/10" },
+    { title: t("notifications.templateCourse"), desc: t("notifications.templateCourseDesc"), icon: Sparkles, color: "text-amber-500 bg-amber-50" },
+    { title: t("notifications.templateMaintenance"), desc: t("notifications.templateMaintenanceDesc"), icon: AlertTriangle, color: "text-rose-500 bg-rose-50" },
+    { title: t("notifications.templateWelcome"), desc: t("notifications.templateWelcomeDesc"), icon: MessageSquare, color: "text-primary bg-primary/10" },
   ];
 
   return (
@@ -53,9 +56,9 @@ export default function NotifCard({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-primary" />
-            <h3 className="font-bold text-slate-900 text-sm tracking-tight">Notification Overview</h3>
+            <h3 className="font-bold text-slate-900 text-sm tracking-tight">{t("notifications.overview")}</h3>
           </div>
-          <span className="text-[11px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-md">Live</span>
+          <span className="text-[11px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-md">{t("notifications.live")}</span>
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -84,8 +87,8 @@ export default function NotifCard({
       {/* 2. Quick Actions Card */}
       <div className="bg-white shadow-sm border border-slate-100/80 p-5 rounded-2xl w-full">
         <div className="flex items-center justify-between mb-3.5">
-          <h3 className="font-bold text-slate-900 text-sm tracking-tight">Quick Broadcasts</h3>
-          <span className="text-[11px] text-slate-400 font-medium">Templates</span>
+          <h3 className="font-bold text-slate-900 text-sm tracking-tight">{t("notifications.quickBroadcasts")}</h3>
+          <span className="text-[11px] text-slate-400 font-medium">{t("notifications.templates")}</span>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -106,7 +109,7 @@ export default function NotifCard({
                   </h4>
                   <p className="text-[11px] text-slate-400 truncate mt-0.5">{template.desc}</p>
                 </div>
-                <Send className="w-3.5 h-3.5 text-slate-300 group-hover:text-primary transition-colors shrink-0 mt-1 opacity-0 group-hover:opacity-100" />
+                <Send className="w-3.5 h-3.5 text-slate-300 group-hover:text-primary transition-colors shrink-0 mt-1 opacity-0 group-hover:opacity-100 rtl:-scale-x-100" />
               </div>
             );
           })}
