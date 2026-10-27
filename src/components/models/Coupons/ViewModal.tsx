@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useCouponById, useToggleCouponStatus } from "../../../features/admin/hooks/useCoupons";
 import type { Coupon } from "../../../types/coupons";
+import { useTranslation } from "react-i18next";
 
 interface ViewModalProps {
     coupon: Coupon | null;
@@ -24,59 +25,8 @@ interface ViewModalProps {
     onClose: () => void;
 }
 
-const getStatusBadge = (status?: string) => {
-    switch (status?.toUpperCase()) {
-        case "ACTIVE":
-            return {
-                label: "Active",
-                className: "bg-emerald-50 text-emerald-700 border-emerald-200/60",
-                icon: CheckCircle2,
-            };
-        case "SCHEDULED":
-            return {
-                label: "Scheduled",
-                className: "bg-sky-50 text-sky-700 border-sky-200/60",
-                icon: Clock,
-            };
-        case "EXPIRED":
-            return {
-                label: "Expired",
-                className: "bg-rose-50 text-rose-700 border-rose-200/60",
-                icon: AlertCircle,
-            };
-        case "DISABLED":
-        case "INACTIVE":
-            return {
-                label: "Disabled",
-                className: "bg-slate-100 text-slate-600 border-slate-200",
-                icon: ShieldAlert,
-            };
-        default:
-            return {
-                label: status || "Unknown",
-                className: "bg-gray-100 text-gray-700 border-gray-200",
-                icon: Tag,
-            };
-    }
-};
-
-const formatDate = (dateString?: string) => {
-    if (!dateString) return "—";
-    try {
-        const date = new Date(dateString);
-        return date.toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-        });
-    } catch {
-        return dateString;
-    }
-};
-
 export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
+    const { t } = useTranslation();
     const [copied, setCopied] = useState(false);
 
     const { data: couponDetails, isLoading } = useCouponById(coupon?.id, isOpen && !!coupon?.id);
@@ -98,6 +48,58 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
         navigator.clipboard.writeText(data.code);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
+    };
+
+    const getStatusBadge = (status?: string) => {
+        switch (status?.toUpperCase()) {
+            case "ACTIVE":
+                return {
+                    label: t("modals.coupons.statusActive", "Active"),
+                    className: "bg-emerald-50 text-emerald-700 border-emerald-200/60",
+                    icon: CheckCircle2,
+                };
+            case "SCHEDULED":
+                return {
+                    label: t("modals.coupons.statusScheduled", "Scheduled"),
+                    className: "bg-sky-50 text-sky-700 border-sky-200/60",
+                    icon: Clock,
+                };
+            case "EXPIRED":
+                return {
+                    label: t("modals.coupons.statusExpired", "Expired"),
+                    className: "bg-rose-50 text-rose-700 border-rose-200/60",
+                    icon: AlertCircle,
+                };
+            case "DISABLED":
+            case "INACTIVE":
+                return {
+                    label: t("modals.coupons.statusDisabled", "Disabled"),
+                    className: "bg-slate-100 text-slate-600 border-slate-200",
+                    icon: ShieldAlert,
+                };
+            default:
+                return {
+                    label: status || "Unknown",
+                    className: "bg-gray-100 text-gray-700 border-gray-200",
+                    icon: Tag,
+                };
+        }
+    };
+
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return "—";
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+            });
+        } catch {
+            return dateString;
+        }
     };
 
     const statusInfo = getStatusBadge(data.status);
@@ -130,9 +132,9 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                             <Ticket className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-slate-900">Coupon Details</h2>
+                            <h2 className="text-lg font-bold text-slate-900">{t("modals.coupons.viewTitle", "Coupon Details")}</h2>
                             <p className="text-xs font-medium text-slate-500">
-                                View full details and usage statistics
+                                {t("modals.coupons.viewDesc", "Inspect configuration, validity period, and live usage stats")}
                             </p>
                         </div>
                     </div>
@@ -150,31 +152,31 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                     {isLoading && !data ? (
                         <div className="flex flex-col items-center justify-center py-12 gap-3 text-slate-400">
                             <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
-                            <span className="text-sm font-medium">Loading coupon details...</span>
+                            <span className="text-sm font-medium">{t("modals.coupons.loadingDetails", "Loading coupon details...")}</span>
                         </div>
                     ) : (
                         <>
                             {/* Top Hero Banner */}
-                            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary to-[#0f293e] p-6 text-white shadow-lg">
+                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[#0f293e] p-6 text-white shadow-lg">
                                 <div className="absolute -right-6 -bottom-6 w-32 h-32 bg-white/5 rounded-full blur-xl pointer-events-none" />
                                 
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div>
                                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md text-[11px] font-semibold tracking-wide text-white/90 uppercase mb-2">
                                             <Tag className="w-3 h-3" />
-                                            {data.discountType === "PERCENTAGE" ? "Percentage Discount" : "Fixed Discount"}
+                                            {data.discountType === "PERCENTAGE" ? t("modals.coupons.percentageDiscount", "Percentage Discount") : t("modals.coupons.fixedDiscount", "Fixed Discount")}
                                         </div>
                                         <h3 className="text-xl font-bold tracking-tight text-white">
                                             {data.name}
                                         </h3>
                                     </div>
 
-                                    <div className="text-right sm:text-right">
+                                    <div className="text-start sm:text-end">
                                         <div className="text-2xl font-black text-emerald-400 tracking-tight">
                                             {discountDisplay}
                                         </div>
                                         <span className="text-xs text-slate-300">
-                                            {data.discountType === "PERCENTAGE" ? "Off total price" : "Fixed reduction"}
+                                            {data.discountType === "PERCENTAGE" ? t("modals.coupons.offTotalPrice", "Off total price") : t("modals.coupons.fixedReduction", "Fixed reduction")}
                                         </span>
                                     </div>
                                 </div>
@@ -182,7 +184,7 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                                 {/* Code pill with copy action */}
                                 <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs text-slate-300 font-medium">Coupon Code:</span>
+                                        <span className="text-xs text-slate-300 font-medium">{t("modals.coupons.couponCode", "Coupon Code")}:</span>
                                         <span className="font-mono font-bold tracking-wider text-[15px] bg-white/10 px-3 py-1 rounded-md text-amber-300 border border-white/10">
                                             {data.code}
                                         </span>
@@ -196,12 +198,12 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                                         {copied ? (
                                             <>
                                                 <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                                <span className="text-emerald-600">Copied!</span>
+                                                <span className="text-emerald-600">{t("modals.coupons.copied", "Copied!")}</span>
                                             </>
                                         ) : (
                                             <>
                                                 <Copy className="w-3.5 h-3.5 text-slate-600" />
-                                                <span>Copy Code</span>
+                                                <span>{t("modals.coupons.copyCode", "Copy Code")}</span>
                                             </>
                                         )}
                                     </button>
@@ -212,7 +214,7 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 <div className="bg-[#f8fafc] border border-slate-100 rounded-xl p-3.5 flex flex-col gap-1">
                                     <span className="text-[11px] font-semibold uppercase text-slate-400 tracking-wider">
-                                        Status
+                                        {t("modals.users.status", "Status")}
                                     </span>
                                     <div className="flex items-center gap-1.5 mt-0.5">
                                         <span
@@ -226,18 +228,18 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
 
                                 <div className="bg-[#f8fafc] border border-slate-100 rounded-xl p-3.5 flex flex-col gap-1">
                                     <span className="text-[11px] font-semibold uppercase text-slate-400 tracking-wider">
-                                        Max Per User
+                                        {t("modals.coupons.maxUsesPerUser", "Max Per User")}
                                     </span>
                                     <span className="text-sm font-bold text-slate-800 flex items-center gap-1 mt-0.5">
                                         <Users className="w-3.5 h-3.5 text-slate-400" />
-                                        {data.maxUsesPerUser || 1} {data.maxUsesPerUser === 1 ? "time" : "times"}
+                                        {data.maxUsesPerUser || 1} {data.maxUsesPerUser === 1 ? t("modals.coupons.time", "1 time") : t("modals.coupons.times", { count: data.maxUsesPerUser || 1, defaultValue: `${data.maxUsesPerUser} times` })}
                                     </span>
                                 </div>
 
                                 <div className="bg-[#f8fafc] border border-slate-100 rounded-xl p-3.5 flex flex-col justify-between col-span-2 sm:col-span-1">
                                     <div className="flex items-center justify-between">
                                         <span className="text-[11px] font-semibold uppercase text-slate-400 tracking-wider">
-                                            Active Status
+                                            {t("modals.users.status", "Active Status")}
                                         </span>
                                         <button
                                             type="button"
@@ -246,11 +248,10 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                                             className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 ${
                                                 data.isActive ? "bg-emerald-500" : "bg-slate-300"
                                             }`}
-                                            title={data.isActive ? "Click to deactivate" : "Click to activate"}
                                         >
                                             <span
                                                 className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                                                    data.isActive ? "translate-x-4" : "translate-x-0"
+                                                    data.isActive ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0"
                                                 }`}
                                             />
                                         </button>
@@ -259,12 +260,12 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                                         {data.isActive ? (
                                             <span className="text-emerald-600 flex items-center gap-1">
                                                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                                Enabled
+                                                {t("status.active", "Enabled")}
                                             </span>
                                         ) : (
                                             <span className="text-slate-400 flex items-center gap-1">
                                                 <span className="w-2 h-2 rounded-full bg-slate-300" />
-                                                Disabled
+                                                {t("modals.coupons.statusDisabled", "Disabled")}
                                             </span>
                                         )}
                                     </span>
@@ -276,11 +277,11 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                                 <div className="flex items-center justify-between text-xs font-semibold">
                                     <span className="text-slate-500 flex items-center gap-1.5">
                                         <Percent className="w-3.5 h-3.5 text-slate-400" />
-                                        Usage Limit & Progress
+                                        {t("modals.coupons.usageLimitProgress", "Usage Limit & Progress")}
                                     </span>
                                     <span className="text-slate-700">
                                         <strong className="text-slate-900">{data.usedCount ?? 0}</strong> /{" "}
-                                        {data.usageLimit ?? "Unlimited"} used ({usagePercentage}%)
+                                        {data.usageLimit ?? t("modals.coupons.unlimited", "Unlimited")} ({usagePercentage}%)
                                     </span>
                                 </div>
                                 <div className="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
@@ -295,17 +296,17 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                             <div className="border border-slate-100 rounded-xl p-4 bg-white space-y-3">
                                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                                     <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                                    Validity Period
+                                    {t("modals.coupons.validityPeriod", "Validity Period")}
                                 </h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                                     <div className="flex flex-col gap-0.5">
-                                        <span className="text-[11px] font-medium text-slate-400">Start Date</span>
+                                        <span className="text-[11px] font-medium text-slate-400">{t("modals.coupons.startDate", "Start Date")}</span>
                                         <span className="text-xs font-semibold text-slate-800">
                                             {formatDate(data.startDate)}
                                         </span>
                                     </div>
                                     <div className="flex flex-col gap-0.5">
-                                        <span className="text-[11px] font-medium text-slate-400">Expiration Date</span>
+                                        <span className="text-[11px] font-medium text-slate-400">{t("modals.coupons.expirationDate", "Expiration Date")}</span>
                                         <span className="text-xs font-semibold text-slate-800">
                                             {formatDate(data.expirationDate)}
                                         </span>
@@ -315,8 +316,8 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
 
                             {/* Metadata */}
                             <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
-                                <span>Created: {formatDate(data.createdAt)}</span>
-                                <span>Updated: {formatDate(data.updatedAt)}</span>
+                                <span>{t("modals.coupons.created", "Created")}: {formatDate(data.createdAt)}</span>
+                                <span>{t("modals.coupons.updated", "Updated")}: {formatDate(data.updatedAt)}</span>
                             </div>
                         </>
                     )}
@@ -339,7 +340,7 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                         ) : (
                             <Power className="w-3.5 h-3.5" />
                         )}
-                        <span>{data.isActive ? "Deactivate Coupon" : "Activate Coupon"}</span>
+                        <span>{data.isActive ? t("modals.coupons.deactivateCoupon", "Deactivate Coupon") : t("modals.coupons.activateCoupon", "Activate Coupon")}</span>
                     </button>
 
                     <button
@@ -347,7 +348,7 @@ export default function ViewModal({ coupon, isOpen, onClose }: ViewModalProps) {
                         onClick={onClose}
                         className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shadow-sm"
                     >
-                        Close
+                        {t("common.close", "Close")}
                     </button>
                 </div>
             </div>

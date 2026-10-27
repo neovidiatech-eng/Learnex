@@ -1,6 +1,7 @@
 import type { Staff } from "../../../types/staff";
 import { useStaffById } from "../../../features/admin/hooks/useStaff";
 import { X, Mail, ShieldUser, Activity, Clock, XCircle, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface ViewModalProps {
     isOpen: boolean;
@@ -9,8 +10,9 @@ interface ViewModalProps {
 }
 
 export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
+    const { t } = useTranslation();
+    const { data: staffData, isLoading: isLoadingStaff } = useStaffById(staff?.id as string);
 
-    const {data:staffData , isLoading: isLoadingStaff} = useStaffById(staff?.id as string);
     if (isLoadingStaff) {
         return (
              <div className="flex items-center justify-center p-5">
@@ -52,10 +54,9 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
             <div className="relative z-50 bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-start justify-between p-5 border-b border-slate-100 shrink-0">
                     <div className="flex items-center gap-3">
-
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Staff Member Details</h2>
-                            <p className="text-[13px] font-medium text-slate-500">View staff member details below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.users.viewTitle", "Staff Member Details")}</h2>
+                            <p className="text-[13px] font-medium text-slate-500">{t("modals.users.viewDetailsDesc", "View staff member details below.")}</p>
                         </div>
                     </div>
                     <button
@@ -68,7 +69,6 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                 </div>
 
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                    {/* Scrollable Fields Area */}
                     {/* Scrollable Fields Area */}
                     <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
 
@@ -88,7 +88,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                     <ShieldUser className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member ID</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.memberId", "Member ID")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{member?.id}</p>
                                 </div>
                             </div>
@@ -99,7 +99,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                     <Mail className="w-5 h-5" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member Email</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.memberEmail", "Member Email")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e] truncate">{member?.email}</p>
                                 </div>
                             </div>
@@ -113,8 +113,8 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                             <Icon className="w-5 h-5" />
                                         </div>
                                         <div>
-                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Status</p>
-                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{member?.status || 'Active'}</p>
+                                            <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.status", "Status")}</p>
+                                            <p className="text-[14px] font-bold text-[#1a1a2e] capitalize">{String(t(`status.${member?.status?.toLowerCase()}`, (member?.status || 'Active') as string))}</p>
                                         </div>
                                     </div>
                                 )
@@ -126,7 +126,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                                     <Clock className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Member Joining Date</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.joiningDate", "Member Joining Date")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{member?.createdAt ? new Date(member?.createdAt).toLocaleDateString() : ''}</p>
                                 </div>
                             </div>
@@ -134,7 +134,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                             {/* Description */}
                             <div className="col-span-1 sm:col-span-2 bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Description</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.users.description", "Description")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{(member?.role?.roleTranslations?.[0]?.name || member?.role?.slug || 'Admin')}</p>
                                 </div>
                             </div>
@@ -148,7 +148,7 @@ export default function ViewModal({ isOpen, onClose, staff }: ViewModalProps) {
                             onClick={onClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Close
+                            {t("common.close", "Close")}
                         </button>
                     </div>
                 </div>

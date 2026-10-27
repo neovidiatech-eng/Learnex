@@ -22,8 +22,10 @@ import {
     useUpdateAppInfo
 } from '../hooks/useSettings';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { useTranslation } from 'react-i18next';
 
 export default function Settings() {
+    const { t } = useTranslation();
     const [selectedLocale, setSelectedLocale] = useState<'ar' | 'en'>('ar');
 
     const { data, isLoading, isError, error } = useSettings(1, 10, '', selectedLocale);
@@ -172,7 +174,7 @@ export default function Settings() {
                 {
                     onSuccess: () => {
                         setLogoFile(null);
-                        message.success('Platform info updated successfully!');
+                        message.success(t("settings.savedSuccess"));
                     },
                     onError: (err) => {
                         const axiosErr = err as { response?: { data?: { message?: string; error?: string } } };
@@ -180,7 +182,7 @@ export default function Settings() {
                             axiosErr.response?.data?.message ||
                             axiosErr.response?.data?.error ||
                             err.message ||
-                            'Failed to update platform info';
+                            t("settings.saveError");
                         message.error(errorMsg);
                     },
                 }
@@ -218,7 +220,7 @@ export default function Settings() {
             },
             {
                 onSuccess: (res) => {
-                    message.success(selectedLocale === 'ar' ? 'تم حفظ التعديلات بنجاح!' : 'Settings updated successfully!');
+                    message.success(t("settings.savedSuccess"));
                     if (res?.data) {
                         setPages((prevPages) =>
                             prevPages.map((p) => (p.slug === activePage.slug ? { ...p, ...res.data } : p))
@@ -231,7 +233,7 @@ export default function Settings() {
                         axiosErr.response?.data?.message ||
                         axiosErr.response?.data?.error ||
                         err.message ||
-                        'Failed to update settings';
+                        t("settings.saveError");
                     message.error(errorMsg);
                 },
             }
@@ -249,7 +251,7 @@ export default function Settings() {
     if (isError) {
         return (
             <div className="p-4 bg-red-50 text-red-600 rounded-lg text-sm border border-red-100">
-                Failed to load settings: {error?.message || 'Unknown error'}
+                {t("settings.saveError")}: {error?.message || ''}
             </div>
         );
     }
@@ -259,19 +261,20 @@ export default function Settings() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-xl font-bold text-[#163f5f] tracking-tight leading-tight">Settings</h1>
+                    <h1 className="text-xl font-bold text-[#163f5f] tracking-tight leading-tight">{t("settings.title")}</h1>
                     <p className="text-[12px] text-[#8b9ab0] mt-0.5 font-normal">
-                        Customize your platform, brand identity, and configure CMS settings
+                        {t("settings.subtitle")}
                     </p>
                 </div>
 
                 <button
+                    type="button"
                     onClick={handleSave}
                     disabled={isPending}
                     className="bg-[#163f5f] hover:bg-[#1a4d74] hover:-translate-y-0.5 text-white px-4 py-1.5 rounded-[10px] text-[13px] font-semibold transition-all cursor-pointer duration-200 flex items-center gap-2 self-start sm:self-auto shadow-[0_2px_8px_rgba(22,63,95,0.15)] active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     <Save className="w-3.5 h-3.5" />
-                    <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
+                    <span>{isPending ? t("settings.saving") : t("settings.saveChanges")}</span>
                 </button>
             </div>
 
@@ -284,7 +287,7 @@ export default function Settings() {
                         <button
                             type="button"
                             onClick={() => setActiveTab('app-info')}
-                            className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all text-left cursor-pointer ${
+                            className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all text-start cursor-pointer ${
                                 activeTab === 'app-info'
                                     ? 'bg-[#163f5f]/10 text-[#163f5f] font-semibold'
                                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -294,17 +297,17 @@ export default function Settings() {
                                 <span className={activeTab === 'app-info' ? 'text-[#163f5f]' : 'text-gray-400'}>
                                     <Sliders className="w-3.5 h-3.5 shrink-0" />
                                 </span>
-                                <span className="truncate">Platform & Logo</span>
+                                <span className="truncate">{t("settings.platformInfo")}</span>
                             </div>
                             {activeTab === 'app-info' && (
-                                <ChevronRight className="w-3.5 h-3.5 text-[#163f5f] shrink-0 ml-1.5" />
+                                <ChevronRight className="w-3.5 h-3.5 text-[#163f5f] shrink-0 ms-1.5 rtl:rotate-180" />
                             )}
                         </button>
 
                         {/* Static Pages Heading */}
                         {pages.length > 0 && (
                             <div className="px-3 pt-2.5 pb-1 text-[10.5px] font-semibold tracking-wider text-gray-400 uppercase border-t border-gray-100 mt-1">
-                                Static Pages
+                                {t("settings.staticPages")}
                             </div>
                         )}
 
@@ -320,7 +323,7 @@ export default function Settings() {
                                     key={page.id}
                                     type="button"
                                     onClick={() => setActiveTab(page.id)}
-                                    className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all text-left cursor-pointer ${
+                                    className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-[12.5px] font-medium transition-all text-start cursor-pointer ${
                                         isActive
                                             ? 'bg-[#163f5f]/10 text-[#163f5f] font-semibold'
                                             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -336,7 +339,7 @@ export default function Settings() {
                                     </div>
 
                                     {isActive && (
-                                        <ChevronRight className="w-3.5 h-3.5 text-[#163f5f] shrink-0 ml-1.5" />
+                                        <ChevronRight className="w-3.5 h-3.5 text-[#163f5f] shrink-0 ms-1.5 rtl:rotate-180" />
                                     )}
                                 </button>
                             );
@@ -361,7 +364,7 @@ export default function Settings() {
                                             <Building2 className="w-4 h-4" />
                                         </span>
                                         <h2 className="text-[14px] font-semibold tracking-tight text-gray-800">
-                                            Platform Info & Logo Branding
+                                            {t("settings.platformInfo")}
                                         </h2>
                                     </div>
 
@@ -396,7 +399,7 @@ export default function Settings() {
                                             <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
                                                 <Clock className="w-3 h-3 text-gray-400" />
                                                 <span>
-                                                    Updated:{' '}
+                                                    {t("common.date")}:{' '}
                                                     <span className="text-gray-600 font-medium">
                                                         {new Date(
                                                             (appInfoResponse?.data?.updatedAt || (appInfoResponse as any)?.updatedAt)!
@@ -416,7 +419,7 @@ export default function Settings() {
                             <div className="flex flex-col gap-2 p-3.5 rounded-lg bg-[#f8fafc] border border-gray-100">
                                 <label className="text-[11.5px] font-semibold text-gray-700 flex items-center gap-1.5">
                                     <ImageIcon className="w-3.5 h-3.5 text-[#163f5f]" />
-                                    Platform Logo
+                                    {t("settings.logo")}
                                 </label>
                                 <div className="flex items-center gap-4">
                                     <div className="w-16 h-16 rounded-lg border border-gray-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
@@ -444,10 +447,10 @@ export default function Settings() {
                                             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 hover:border-[#163f5f] hover:text-[#163f5f] text-gray-700 rounded-lg text-[11.5px] font-medium transition-all cursor-pointer shadow-xs"
                                         >
                                             <Upload className="w-3 h-3" />
-                                            <span>{logoFile ? 'Change Logo' : 'Upload Logo'}</span>
+                                            <span>{logoFile ? t("settings.uploadLogo") : t("settings.uploadLogo")}</span>
                                         </button>
                                         <span className="text-[10.5px] text-gray-400">
-                                            {logoFile ? logoFile.name : 'PNG, JPG, or SVG. Recommended size: 256x256.'}
+                                            {logoFile ? logoFile.name : 'PNG, JPG, SVG.'}
                                         </span>
                                     </div>
                                 </div>
@@ -458,13 +461,13 @@ export default function Settings() {
                                 {/* App Name */}
                                 <div className="flex flex-col gap-1">
                                     <label className="text-[11.5px] font-semibold text-gray-600">
-                                        App Name
+                                        {t("settings.appName")}
                                     </label>
                                     <input
                                         type="text"
                                         value={appInfoForm.appName || ''}
                                         onChange={(e) => handleAppInfoChange('appName', e.target.value)}
-                                        placeholder="e.g. LearnX Academy"
+                                        placeholder="e.g. Learnix"
                                         className="w-full h-9 px-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
                                     />
                                 </div>
@@ -472,13 +475,13 @@ export default function Settings() {
                                 {/* App Version */}
                                 <div className="flex flex-col gap-1">
                                     <label className="text-[11.5px] font-semibold text-gray-600">
-                                        App Version
+                                        {t("settings.appVersion")}
                                     </label>
                                     <input
                                         type="text"
                                         value={appInfoForm.appVersion || ''}
                                         onChange={(e) => handleAppInfoChange('appVersion', e.target.value)}
-                                        placeholder="e.g. 1.2.0"
+                                        placeholder="e.g. 1.0.0"
                                         className="w-full h-9 px-3 text-[12.5px] font-mono bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
                                     />
                                 </div>
@@ -493,39 +496,39 @@ export default function Settings() {
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     {/* Website URL */}
                                     <div className="flex flex-col gap-1">
-                                        <label className="text-[10.5px] font-medium text-gray-500">Website URL</label>
+                                        <label className="text-[10.5px] font-medium text-gray-500">{t("settings.websiteUrl")}</label>
                                         <div className="relative flex items-center">
-                                            <Globe className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 pointer-events-none" />
+                                            <Globe className="w-3.5 h-3.5 text-gray-400 absolute start-2.5 pointer-events-none" />
                                             <input
                                                 type="url"
                                                 value={appInfoForm.websiteUrl || ''}
                                                 onChange={(e) => handleAppInfoChange('websiteUrl', e.target.value)}
-                                                placeholder="https://learnx.com"
-                                                className="w-full h-9 pl-8 pr-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
+                                                placeholder="https://example.com"
+                                                className="w-full h-9 ps-8 pe-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
                                             />
                                         </div>
                                     </div>
 
                                     {/* Facebook URL */}
                                     <div className="flex flex-col gap-1">
-                                        <label className="text-[10.5px] font-medium text-gray-500">Facebook URL</label>
+                                        <label className="text-[10.5px] font-medium text-gray-500">{t("settings.facebookUrl")}</label>
                                         <input
                                             type="url"
                                             value={appInfoForm.facebookUrl || ''}
                                             onChange={(e) => handleAppInfoChange('facebookUrl', e.target.value)}
-                                            placeholder="https://facebook.com/learnx"
+                                            placeholder="https://facebook.com/..."
                                             className="w-full h-9 px-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
                                         />
                                     </div>
 
                                     {/* Instagram URL */}
                                     <div className="flex flex-col gap-1">
-                                        <label className="text-[10.5px] font-medium text-gray-500">Instagram URL</label>
+                                        <label className="text-[10.5px] font-medium text-gray-500">{t("settings.instaUrl")}</label>
                                         <input
                                             type="url"
                                             value={appInfoForm.instaUrl || ''}
                                             onChange={(e) => handleAppInfoChange('instaUrl', e.target.value)}
-                                            placeholder="https://instagram.com/learnx"
+                                            placeholder="https://instagram.com/..."
                                             className="w-full h-9 px-3 text-[12px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
                                         />
                                     </div>
@@ -535,13 +538,13 @@ export default function Settings() {
                             {/* About Us */}
                             <div className="flex flex-col gap-1">
                                 <label className="text-[11.5px] font-semibold text-gray-600">
-                                    About Us Description
+                                    {t("settings.aboutUs")}
                                 </label>
                                 <textarea
                                     rows={4}
                                     value={appInfoForm.aboutUs || ''}
                                     onChange={(e) => handleAppInfoChange('aboutUs', e.target.value)}
-                                    placeholder="Write a brief overview about the academy..."
+                                    placeholder="Write a brief overview..."
                                     className="w-full p-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800 leading-relaxed resize-y font-sans"
                                 />
                             </div>
@@ -549,13 +552,13 @@ export default function Settings() {
                             {/* Copyright */}
                             <div className="flex flex-col gap-1">
                                 <label className="text-[11.5px] font-semibold text-gray-600">
-                                    Copyright Notice
+                                    {t("settings.copyright")}
                                 </label>
                                 <input
                                     type="text"
                                     value={appInfoForm.copyright || ''}
                                     onChange={(e) => handleAppInfoChange('copyright', e.target.value)}
-                                    placeholder="e.g. All rights reserved © 2026 LearnX"
+                                    placeholder="All rights reserved © 2026"
                                     className="w-full h-9 px-3 text-[12.5px] bg-[#f8fafc] border border-gray-200/90 rounded-lg outline-none focus:border-[#163f5f] focus:bg-white transition-all text-gray-800"
                                 />
                             </div>
@@ -603,7 +606,7 @@ export default function Settings() {
                                     <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
                                         <Clock className="w-3 h-3 text-gray-400" />
                                         <span>
-                                            Updated:{' '}
+                                            {t("common.date")}:{' '}
                                             <span className="text-gray-600 font-medium">
                                                 {activePage?.updatedAt
                                                     ? new Date(activePage.updatedAt).toLocaleDateString(undefined, {
@@ -624,7 +627,7 @@ export default function Settings() {
                                 <div className="flex flex-col gap-1">
                                     <div className="flex items-center justify-between">
                                         <label className="text-[11.5px] font-semibold text-gray-600">
-                                            Page Title ({selectedLocale === 'ar' ? 'العربية' : 'English'})
+                                            {t("settings.pageTitle")} ({selectedLocale === 'ar' ? 'العربية' : 'English'})
                                         </label>
                                         <span className="text-[10.5px] text-gray-400">
                                             Locale: <span className="uppercase font-semibold text-[#163f5f]">{selectedLocale}</span>
@@ -643,7 +646,7 @@ export default function Settings() {
                                 <div className="flex flex-col gap-1">
                                     <div className="flex items-center justify-between">
                                         <label className="text-[11.5px] font-semibold text-gray-600">
-                                            URL Slug
+                                            {t("settings.pageSlug")}
                                         </label>
                                         <span className="text-[10px] text-gray-400 font-normal">Fixed route identifier</span>
                                     </div>
@@ -659,7 +662,7 @@ export default function Settings() {
                                 {/* Policy Category (Type) */}
                                 <div className="flex flex-col gap-1">
                                     <label className="text-[11.5px] font-semibold text-gray-600">
-                                        Policy Category (Type)
+                                        {t("common.type")}
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <span
@@ -687,7 +690,7 @@ export default function Settings() {
                                 <div className="flex flex-col gap-1">
                                     <div className="flex items-center justify-between">
                                         <label className="text-[11.5px] font-semibold text-gray-600">
-                                            Page Content ({selectedLocale === 'ar' ? 'العربية' : 'English'})
+                                            {t("settings.pageContent")} ({selectedLocale === 'ar' ? 'العربية' : 'English'})
                                         </label>
                                         <span className="text-[10.5px] text-gray-400">
                                             {(activeTranslation?.content || '').length} characters

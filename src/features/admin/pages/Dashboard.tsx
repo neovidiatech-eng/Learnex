@@ -12,9 +12,9 @@ import { useDashboard } from '../hooks/useDashboard'
 import LoadingSpinner from '../../../components/ui/LoadingSpinner'
 
 const Dashboard = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
-  const { data: response, isLoading, error } = useDashboard(selectedYear, i18n.language || "en");
+  const { data: response, isLoading, error } = useDashboard(selectedYear, i18n.language || "ar");
 
   const dashboardData = response?.data;
 
@@ -25,8 +25,8 @@ const Dashboard = () => {
   if (error) {
     return (
       <div className="p-8 text-center bg-white rounded-xl shadow-sm border border-red-100 my-4">
-        <p className="text-red-500 font-semibold mb-2">Failed to load dashboard data</p>
-        <p className="text-gray-500 text-sm">{error instanceof Error ? error.message : 'Unknown error'}</p>
+        <p className="text-red-500 font-semibold mb-2">{t('dashboard.failedToLoad')}</p>
+        <p className="text-gray-500 text-sm">{error instanceof Error ? error.message : t('common.error')}</p>
       </div>
     );
   }
@@ -41,7 +41,7 @@ const Dashboard = () => {
         <div className='col-span-1 lg:col-span-2 w-full h-full'>
           <div className="w-full h-full">
             <Chart
-              title="Students Enrollment"
+              title={t('dashboard.studentsEnrollment')}
               yearlyOverview={dashboardData?.charts?.yearlyOverview}
               selectedYear={selectedYear}
               onYearChange={setSelectedYear}

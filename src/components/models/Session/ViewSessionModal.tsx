@@ -1,6 +1,7 @@
 import { X, Calendar } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ViewSessionDetails } from './components/ViewSessionDetails';
-import type {Session} from '../../../types/sessions'
+import type { Session } from '../../../types/sessions';
 
 interface ViewSessionModalProps {
   isOpen: boolean;
@@ -9,12 +10,14 @@ interface ViewSessionModalProps {
 }
 
 export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewSessionModalProps) {
+  const { t } = useTranslation();
+
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-100 flex items-center justify-center p-4">
       <div
-        className=" bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={e => e.stopPropagation()}
       >
 
@@ -25,7 +28,7 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-[16px] font-bold text-slate-900">Session Details</h2>
+              <h2 className="text-[16px] font-bold text-slate-900">{t('sessions.viewTitle', 'Session Details')}</h2>
               <p className="text-[13px] font-medium text-slate-500">{sessionData?.title}</p>
             </div>
           </div>
@@ -50,7 +53,7 @@ export default function ViewSessionModal({ isOpen, onClose, sessionData }: ViewS
             onClick={onClose} 
             className="w-full py-3.5 bg-[#0f172a] hover:bg-slate-800 text-white text-[14px] font-bold rounded-xl transition-colors cursor-pointer"
           >
-            Close
+            {t('common.close', 'Close')}
           </button>
         </div>
 

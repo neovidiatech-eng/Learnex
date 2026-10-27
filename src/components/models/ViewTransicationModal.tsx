@@ -1,4 +1,5 @@
 import { X, Calendar, CheckCircle2, FileText, ArrowRightLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { TransactionData } from "../../features/admin/pages/Transaction/Transaction";
 
 interface ViewTransicationModalProps {
@@ -8,6 +9,7 @@ interface ViewTransicationModalProps {
 }
 
 export default function ViewTransicationModal({isOpen, onClose, transaction}: ViewTransicationModalProps) {
+    const { t } = useTranslation();
     if (!isOpen || !transaction) return null;
 
     return (
@@ -18,10 +20,10 @@ export default function ViewTransicationModal({isOpen, onClose, transaction}: Vi
             ></div>
             <div className="relative bg-white rounded-3xl shadow-xl w-full max-w-3xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-[#163f5f]">Transaction Details</h2>
+                    <h2 className="text-xl font-bold text-[#163f5f]">{t("transactions.modalTitle")}</h2>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-red-500 transition-colors p-2 -mr-2 rounded-lg hover:bg-red-50"
+                        className="text-gray-400 hover:text-red-500 transition-colors p-2 -me-2 rounded-lg hover:bg-red-50 cursor-pointer"
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -29,7 +31,7 @@ export default function ViewTransicationModal({isOpen, onClose, transaction}: Vi
 
                 <div className="flex flex-col md:flex-row gap-6">
                     <div className="flex-1 flex flex-col items-center justify-center p-8 bg-gray-50 rounded-2xl border border-gray-100">
-                        <span className="text-gray-500 text-sm font-medium mb-2">Amount</span>
+                        <span className="text-gray-500 text-sm font-medium mb-2">{t("transactions.amount")}</span>
                         <div className="flex items-baseline gap-1 mb-4">
                             <span className={`text-4xl sm:text-5xl font-bold ${transaction.amountColor || 'text-gray-900'}`}>
                                 {transaction.amount}
@@ -48,7 +50,7 @@ export default function ViewTransicationModal({isOpen, onClose, transaction}: Vi
                                 <ArrowRightLeft className="w-6 h-6" />
                             </div>
                             <div className="flex-1">
-                                <span className="block text-xs font-medium text-gray-500 mb-1">Transaction Type</span>
+                                <span className="block text-xs font-medium text-gray-500 mb-1">{t("transactions.transactionType")}</span>
                                 <span className={`text-base font-semibold ${transaction.typeColor || 'text-gray-900'}`}>{transaction.type}</span>
                             </div>
                         </div>
@@ -58,7 +60,7 @@ export default function ViewTransicationModal({isOpen, onClose, transaction}: Vi
                                 <Calendar className="w-6 h-6" />
                             </div>
                             <div className="flex-1">
-                                <span className="block text-xs font-medium text-gray-500 mb-1">Date</span>
+                                <span className="block text-xs font-medium text-gray-500 mb-1">{t("transactions.colDate")}</span>
                                 <span className="text-base font-medium text-gray-900">{transaction.date}</span>
                             </div>
                         </div>
@@ -68,7 +70,7 @@ export default function ViewTransicationModal({isOpen, onClose, transaction}: Vi
                                 <FileText className="w-6 h-6" />
                             </div>
                             <div className="flex-1">
-                                <span className="block text-xs font-medium text-gray-500 mb-1">Description</span>
+                                <span className="block text-xs font-medium text-gray-500 mb-1">{t("transactions.colDescription")}</span>
                                 <span className="text-base font-medium text-gray-900 leading-relaxed">{transaction.description}</span>
                             </div>
                         </div>
@@ -78,12 +80,12 @@ export default function ViewTransicationModal({isOpen, onClose, transaction}: Vi
                 <div className="mt-8 pt-4 border-t border-gray-100 flex justify-end">
                     <button 
                         onClick={onClose}
-                        className="px-6 py-2.5 bg-[#163f5f] hover:bg-[#0f293e] text-white text-sm font-medium rounded-xl transition-colors"
+                        className="px-6 py-2.5 bg-[#163f5f] hover:bg-[#0f293e] text-white text-sm font-medium rounded-xl transition-colors cursor-pointer"
                     >
-                        Close
+                        {t("transactions.close")}
                     </button>
                 </div>
             </div>
         </div>
-    )
+    );
 }

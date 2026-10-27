@@ -1,6 +1,8 @@
 import { BookOpen, UserCheck, Activity, type LucideIcon } from "lucide-react"
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
+import { useTranslation } from "react-i18next"
+import { useNavigate } from "react-router-dom"
 import type { DashboardActivity } from "../../../types/dashboard"
 
 dayjs.extend(relativeTime)
@@ -32,20 +34,25 @@ const getActivityStyle = (type: string): { icon: LucideIcon; iconColor: string; 
 }
 
 function RecentActivity({ activities }: RecentActivityProps) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
   const hasActivities = activities && activities.length > 0
 
   return (
     <div className='bg-white w-full flex-1 p-5 rounded-xl shadow-lg flex flex-col'>
       <div className="flex flex-row justify-between items-center mb-3">
-        <h3 className='font-bold text-black ml-3'>Recent Activity</h3>
-        <span className="text-primary text-sm font-medium mr-2 cursor-pointer hover:underline">
-          View All
+        <h3 className='font-bold text-black px-1'>{t('dashboard.recentActivity')}</h3>
+        <span 
+          onClick={() => navigate('/activity')}
+          className="text-primary text-sm font-medium cursor-pointer hover:underline"
+        >
+          {t('dashboard.viewAll')}
         </span>
       </div>
 
       <div className="flex flex-col gap-3 overflow-y-auto max-h-90 scrollbar-hide">
         {!hasActivities ? (
-          <div className="text-sm text-gray-400 py-6 text-center">No recent activity</div>
+          <div className="text-sm text-gray-400 py-6 text-center">{t('dashboard.noRecentActivity')}</div>
         ) : (
           activities.map((item) => {
             const style = getActivityStyle(item.type)

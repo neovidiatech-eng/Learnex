@@ -20,7 +20,10 @@ const defaultData = [
   { name: "Dec", revenue: 0 },
 ];
 
+import { useTranslation } from 'react-i18next';
+
 function RevenueChart({ yearlyOverview }: RevenueChartProps) {
+  const { t } = useTranslation();
   const chartData = yearlyOverview && yearlyOverview.length > 0
     ? yearlyOverview.map((item) => ({
         name: item.month,
@@ -32,8 +35,8 @@ function RevenueChart({ yearlyOverview }: RevenueChartProps) {
     <div className='w-full h-full min-h-87.5 p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
       <div className='flex flex-row justify-between items-start ml-3 mr-3 shrink-0'>
         <div className='flex flex-col gap-1'>
-          <h3 className='font-bold text-black ml-3'>Revenue Growth</h3>
-          <h4 className='text-gray-500 text-sm ml-3'>Total revenue over the year</h4>
+          <h3 className='font-bold text-black px-1'>{t('dashboard.revenue')}</h3>
+          <h4 className='text-gray-500 text-sm px-1'>{t('dashboard.yearlyOverview')}</h4>
         </div>
       </div>
       <div className='flex-1 w-full min-h-0'>

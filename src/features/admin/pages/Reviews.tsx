@@ -24,6 +24,7 @@ import {
   useDeleteReview,
   useUpdateReviewVisibility,
 } from "../hooks/useReviews";
+import { useTranslation } from "react-i18next";
 
 const getInitials = (name: string) => {
   return (name || "U")
@@ -36,6 +37,7 @@ const getInitials = (name: string) => {
 const columnHelper = createColumnHelper<ApiReviewItem>();
 
 export default function Reviews() {
+  const { t, i18n } = useTranslation();
   const [activeTab, setActiveTab] = useState<"platform" | "teachers">("platform");
   const [searchTerm, setSearchTerm] = useState("");
   const [debounceSearch, setDebounceSearch] = useState("");
@@ -128,7 +130,7 @@ export default function Reviews() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const baseColumns: any[] = [
       columnHelper.accessor("student", {
-        header: "STUDENT",
+        header: t("reviews.colStudent"),
         cell: (info) => {
           const student = info.getValue();
           const fullName = student?.fullName || "Student";
@@ -157,7 +159,7 @@ export default function Reviews() {
     if (activeTab === "teachers") {
       baseColumns.push(
         columnHelper.accessor("teacher", {
-          header: "TEACHER",
+          header: t("reviews.colTeacher"),
           cell: (info) => {
             const teacher = info.getValue();
             const teacherName =
@@ -177,11 +179,12 @@ export default function Reviews() {
 
     baseColumns.push(
       columnHelper.accessor("course", {
-        header: "COURSE",
+        header: t("reviews.colCourse"),
         cell: (info) => {
           const course = info.getValue();
           const title =
-            course?.translations?.find((t) => t.locale === "en")?.title ||
+            course?.translations?.find((tr) => tr.locale === i18n.language)?.title ||
+            course?.translations?.find((tr) => tr.locale === "en")?.title ||
             course?.translations?.[0]?.title ||
             (typeof course === "string" ? course : "Course");
 
@@ -195,7 +198,7 @@ export default function Reviews() {
         },
       }),
       columnHelper.accessor("rating", {
-        header: "RATING",
+        header: t("reviews.colRating"),
         cell: (info) => (
           <span className="text-xs text-[#4a6680] flex flex-row gap-1 items-center font-bold">
             <Star className="text-yellow-400 w-3.5 h-3.5" fill="currentColor" />
@@ -204,9 +207,9 @@ export default function Reviews() {
         ),
       }),
       columnHelper.accessor("comment", {
-        header: "FEEDBACK",
+        header: t("reviews.colFeedback"),
         cell: (info) => {
-          const text = info.getValue() ||"—";
+          const text = info.getValue() || "—";
           return (
             <div
               className="text-xs text-[#4a6680] max-w-[220px] sm:max-w-[280px] truncate"
@@ -218,11 +221,12 @@ export default function Reviews() {
         },
       }),
       columnHelper.accessor("createdAt", {
-        header: "DATE",
+        header: t("reviews.colDate"),
         cell: (info) => {
           const raw = info.getValue();
+          const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-US";
           const formatted = raw
-            ? new Date(raw).toLocaleDateString("en-US", {
+            ? new Date(raw).toLocaleDateString(locale, {
                 month: "short",
                 day: "numeric",
                 year: "numeric",
@@ -236,23 +240,23 @@ export default function Reviews() {
         },
       }),
       columnHelper.accessor("isHidden", {
-        header: "STATUS",
+        header: t("reviews.colStatus"),
         cell: (info) => {
           const isHidden = info.getValue();
           return isHidden ? (
             <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-              Hidden
+              {t("reviews.hidden")}
             </span>
           ) : (
             <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20">
-              Visible
+              {t("reviews.visible")}
             </span>
           );
         },
       }),
       columnHelper.display({
         id: "actions",
-        header: "ACTIONS",
+        header: t("reviews.colActions"),
         cell: (info) => {
           const review = info.row.original;
           return (
@@ -260,16 +264,16 @@ export default function Reviews() {
               <button
                 onClick={() => handleViewClick(review)}
                 className="hover:text-[#163f5f] transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"
-                aria-label="View Review"
-                title="View Details"
+                aria-label={t("reviews.viewDetails")}
+                title={t("reviews.viewDetails")}
               >
                 <EyeIcon className="w-4 h-4" />
               </button>
               <button
                 onClick={() => handleToggleVisibility(review)}
                 className="hover:text-[#163f5f] transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"
-                aria-label={review.isHidden ? "Make Visible" : "Hide Review"}
-                title={review.isHidden ? "Make Visible" : "Hide Review"}
+                aria-label={review.isHidden ? t("reviews.makeVisible") : t("reviews.hideReview")}
+                title={review.isHidden ? t("reviews.makeVisible") : t("reviews.hideReview")}
               >
                 {review.isHidden ? (
                   <EyeOff className="w-4 h-4 text-amber-500" />
@@ -280,8 +284,8 @@ export default function Reviews() {
               <button
                 onClick={() => handleDeleteClick(review)}
                 className="hover:text-red-500 transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-red-50"
-                aria-label="Delete Review"
-                title="Delete Review"
+                aria-label={t("reviews.deleteReview")}
+                title={t("reviews.deleteReview")}
               >
                 <Trash className="w-4 h-4" />
               </button>
@@ -292,18 +296,18 @@ export default function Reviews() {
     );
 
     return baseColumns;
-  }, [activeTab, handleToggleVisibility]);
+  }, [activeTab, handleToggleVisibility, t, i18n.language]);
 
   return (
-    <div dir="ltr" className="flex flex-col gap-5 w-full pt-4 text-left animate-in fade-in duration-300">
+    <div className="flex flex-col gap-5 w-full pt-4 animate-in fade-in duration-300">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-[#163f5f] tracking-tight">
-            Reviews & Ratings
+            {t("reviews.title")}
           </h1>
           <p className="text-[#8b9ab0] text-xs font-medium mt-0.5">
-            {totalItems} {activeTab === "platform" ? "Platform course" : "Teacher course"} reviews found
+            {t("reviews.reviewsFound", { count: totalItems })}
           </p>
         </div>
       </div>
@@ -316,17 +320,17 @@ export default function Reviews() {
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
             {/* Search Box */}
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#8b9ab0] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#8b9ab0] absolute start-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={
                   activeTab === "platform"
-                    ? "Search reviews by student or course..."
-                    : "Search reviews by student, teacher or course..."
+                    ? t("reviews.searchPlatformPlaceholder")
+                    : t("reviews.searchTeacherPlaceholder")
                 }
-                className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder:text-gray-400 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all"
+                className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-9 pe-4 py-2 text-xs text-slate-800 placeholder:text-gray-400 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all"
               />
             </div>
 
@@ -341,15 +345,15 @@ export default function Reviews() {
                       setSubTypeFilter(e.target.value as "COURSE" | "SESSION" | "");
                       setCurrentPage(1);
                     }}
-                    className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
+                    className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
                   >
-                    <option value="COURSE">Courses</option>
-                    <option value="SESSION">Sessions</option>
+                    <option value="COURSE">{t("reviews.courses")}</option>
+                    <option value="SESSION">{t("reviews.sessions")}</option>
                   </select>
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-[#163f5f]">
+                  <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-[#163f5f]">
                     <Layers className="w-3.5 h-3.5" />
                   </div>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
+                  <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-gray-400">
                     <ChevronDown className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -363,19 +367,19 @@ export default function Reviews() {
                     setRatingFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
+                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
                 >
-                  <option value="">All Ratings</option>
-                  <option value="5">5 Stars</option>
-                  <option value="4">4 Stars</option>
-                  <option value="3">3 Stars</option>
-                  <option value="2">2 Stars</option>
-                  <option value="1">1 Star</option>
+                  <option value="">{t("reviews.allRatings")}</option>
+                  <option value="5">{t("reviews.stars", { count: 5 })}</option>
+                  <option value="4">{t("reviews.stars", { count: 4 })}</option>
+                  <option value="3">{t("reviews.stars", { count: 3 })}</option>
+                  <option value="2">{t("reviews.stars", { count: 2 })}</option>
+                  <option value="1">{t("reviews.oneStar")}</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-yellow-400">
+                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-yellow-400">
                   <Star className="w-3.5 h-3.5" fill="currentColor" />
                 </div>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-gray-400">
                   <ChevronDown className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -388,23 +392,23 @@ export default function Reviews() {
                     setHiddenFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
+                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
                 >
-                  <option value="">All Statuses</option>
-                  <option value="false">Visible Only</option>
-                  <option value="true">Hidden Only</option>
+                  <option value="">{t("reviews.allStatuses")}</option>
+                  <option value="false">{t("reviews.visibleOnly")}</option>
+                  <option value="true">{t("reviews.hiddenOnly")}</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-gray-400">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                 </div>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-gray-400">
                   <ChevronDown className="w-3.5 h-3.5" />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Under Search on the Left: Segmented Two Tabs Switcher */}
+          {/* Under Search: Segmented Two Tabs Switcher */}
           <div className="flex items-center justify-start">
             <div className="flex items-center gap-1.5 p-1 bg-[#f4f7fa] border border-gray-200/60 rounded-2xl w-fit">
               <button
@@ -420,7 +424,7 @@ export default function Reviews() {
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Platform Courses</span>
+                <span>{t("reviews.platformCourses")}</span>
               </button>
 
               <button
@@ -436,7 +440,7 @@ export default function Reviews() {
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
-                <span>Teachers Courses</span>
+                <span>{t("reviews.teachersCourses")}</span>
               </button>
             </div>
           </div>
@@ -446,17 +450,17 @@ export default function Reviews() {
         {isLoading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-8 h-8 animate-spin text-[#163f5f]" />
-            <p className="text-xs font-semibold">Loading reviews...</p>
+            <p className="text-xs font-semibold">{t("reviews.loadingReviews")}</p>
           </div>
         ) : isError ? (
           <div className="py-16 flex flex-col items-center justify-center gap-2 text-red-500">
             <AlertCircle className="w-8 h-8" />
-            <p className="text-xs font-bold">Failed to load reviews from server.</p>
+            <p className="text-xs font-bold">{t("reviews.failedLoad")}</p>
           </div>
         ) : reviewsList.length === 0 ? (
           <div className="py-16 flex flex-col items-center justify-center gap-2 text-slate-400">
-            <p className="text-sm font-semibold">No reviews found.</p>
-            <p className="text-xs text-slate-400">Try adjusting your filters or search keywords.</p>
+            <p className="text-sm font-semibold">{t("reviews.noReviews")}</p>
+            <p className="text-xs text-slate-400">{t("reviews.adjustFilters")}</p>
           </div>
         ) : (
           <Table

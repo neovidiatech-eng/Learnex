@@ -9,6 +9,7 @@ import EditModal from "../../../../../components/models/Offers/EditModal";
 import DeleteModal from "../../../../../components/models/DeleteModal";
 import { useOffers, useOfferById, useDeleteOffer } from "../../../hooks/useOffers";
 import type { Offer } from "../../../../../types/offers";
+import { useTranslation } from "react-i18next";
 
 export type OfferRow = {
     id: string;
@@ -34,7 +35,7 @@ const getStatusColor = (status: string) => {
 }
 
 export default function Offers() {
-
+    const { t, i18n } = useTranslation();
     const [isViewOpen, setIsViewOpen] = useState(false);
     const [selectedOffer, setSelectedOffer] = useState<Offer | OfferRow | null>(null);
     const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
@@ -43,66 +44,69 @@ export default function Offers() {
     const [page] = useState("1");
     const [limit] = useState("10");
 
-    const { data: offersResponse, isLoading } = useOffers(page, limit, "en")
-    const { data: offerByIdResponse, isLoading: isOfferLoading } = useOfferById(selectedOfferId ?? "")
-    const { mutate: deleteOffer } = useDeleteOffer()
+    const locale = i18n.language.startsWith("ar") ? "ar" : "en";
+    const dateLocale = i18n.language.startsWith("ar") ? "ar-EG" : "en-US";
+
+    const { data: offersResponse, isLoading } = useOffers(page, limit, locale);
+    const { data: offerByIdResponse, isLoading: isOfferLoading } = useOfferById(selectedOfferId ?? "");
+    const { mutate: deleteOffer } = useDeleteOffer();
 
     const tableData: OfferRow[] = (offersResponse?.data?.offers ?? []).map((offer: Offer) => ({
         id: offer.id,
-        name: offer.translations?.find((t) => t.locale === "en")?.name ?? offer.translations?.[0]?.name ?? "-",
+        name: offer.translations?.find((tr) => tr.locale === locale)?.name ?? offer.translations?.[0]?.name ?? "-",
         target: offer.target,
         offerType: offer.offerType,
         offerDesc: offer.discount,
-        startDate: new Date(offer.startDate).toLocaleDateString(),
-        endDate: new Date(offer.endDate).toLocaleDateString(),
+        startDate: new Date(offer.startDate).toLocaleDateString(dateLocale),
+        endDate: new Date(offer.endDate).toLocaleDateString(dateLocale),
         status: (offer.status.charAt(0).toUpperCase() + offer.status.slice(1).toLowerCase()) as OfferRow["status"],
-    }))
-
+    }));
 
     const assignSign = (value: string) => {
-        if (value === "PERCENTAGE") return "%"
-        if (value === "FIXED") return "$"
-        return ""
-    }
+        if (value === "PERCENTAGE") return "%";
+        if (value === "FIXED") return "$";
+        return "";
+    };
+
     const columns: any[] = [
         columnHelper.accessor("name", {
-            header: "Name",
+            header: t("offers.colName"),
             cell: (info) => (
                 <span className="text-[13px] font-bold text-[#1a1a2e]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor("target", {
-            header: "Target",
+            header: t("offers.colTarget"),
             cell: (info) => (
                 <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor("offerType", {
-            header: "Offer Type",
+            header: t("offers.colOfferType"),
             cell: (info) => (
                 <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor("offerDesc", {
-            header: "Offer Dicount",
+            header: t("offers.colOfferDiscount"),
             cell: (info) => (
                 <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()} {assignSign(info.row.original.offerType)}</span>
             )
         }),
         columnHelper.accessor("startDate", {
-            header: "Start Date",
+            header: t("offers.colStartDate"),
             cell: (info) => (
                 <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor("endDate", {
-            header: "End Date",
+            header: t("offers.colEndDate"),
             cell: (info) => (
                 <span className="text-[13px] font-medium text-[#4a5568]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor("status", {
-            header: "Status",
+            header: t("offers.colStatus"),
             cell: (info) => (
                 <div className="flex items-center">
                     <span className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(info.getValue())}`}>
@@ -112,7 +116,7 @@ export default function Offers() {
         }),
         columnHelper.display({
             id: 'actions',
-            header: 'ACTIONS',
+            header: t("offers.colActions"),
             cell: (info) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
                     <button className="hover:text-primary transition-colors cursor-pointer" aria-label="View"
@@ -146,8 +150,7 @@ export default function Offers() {
                 </div>
             ),
         }),
-
-    ]
+    ];
 
     const stats = offersResponse?.data?.stats;
     const totalOffers = stats?.totalOffers ?? offersResponse?.data?.totalOffers ?? (offersResponse?.data?.offers?.length ?? 0);
@@ -158,27 +161,27 @@ export default function Offers() {
 
     const cardsData: OffersNotifCardProps[] = [
         {
-            title: "Total Offers",
+            title: t("offers.totalOffers"),
             number: String(totalOffers),
             icon: Tag,
             ishiddenArrow: true
         },
         {
-            title: "Active Offers",
+            title: t("offers.activeOffers"),
             number: String(activeOffers),
             icon: CheckCircle,
             upOrDown: true,
-            numberOfUpDown: `+${activeThisWeek} this week`,
+            numberOfUpDown: t("offers.thisWeek", { count: activeThisWeek }),
         },
         {
-            title: "Expiring Soon",
+            title: t("offers.expiringSoon"),
             number: String(expiringSoon),
             icon: Clock,
             upOrDown: false,
-            numberOfUpDown: expiringSoon > 0 ? "Needs attention" : "All on track",
+            numberOfUpDown: expiringSoon > 0 ? t("offers.needsAttention") : t("offers.allOnTrack"),
         },
         {
-            title: "Expired",
+            title: t("offers.expired"),
             number: String(expired),
             icon: Percent,
             ishiddenArrow: true
@@ -197,11 +200,11 @@ export default function Offers() {
                 {/* Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2 ' />
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute start-3 top-1/2 -translate-y-1/2' />
                         <input
                             type="text"
-                            placeholder="Search offers..."
-                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
+                            placeholder={t("offers.searchOffers")}
+                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] ps-9 pe-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
                 </div>

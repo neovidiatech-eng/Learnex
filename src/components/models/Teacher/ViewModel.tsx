@@ -1,24 +1,27 @@
-import { X, MapPin, BookOpen, Star , Phone, Globe, Mail, User } from 'lucide-react';
+import { X, MapPin, BookOpen, Star, Phone, Globe, Mail, User } from 'lucide-react';
 import type { Teacher } from '../../../types/teacher';
+import { useTranslation } from 'react-i18next';
 
 interface ViewModelProps {
     isOpen: boolean;
     onClose: () => void;
     teacher: Teacher | null;
-    isLoading:boolean;
+    isLoading: boolean;
 }
 
-export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewModelProps) {
+export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewModelProps) {
+    const { t } = useTranslation();
 
     if (!isOpen || !teacher)
         return null;
-      if (isLoading) {
-    return (
-      <div>
-        Loading student...
-      </div>
-    );
-  }
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center p-5">
+                {t("common.loading", "Loading...")}
+            </div>
+        );
+    }
 
     const getInitials = (name: string) => {
         return name
@@ -46,8 +49,8 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                             <User className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Teacher Details</h2>
-                            <p className="text-[13px] font-medium text-slate-500">View teacher information below.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.teachers.viewTitle", "Teacher Details")}</h2>
+                            <p className="text-[13px] font-medium text-slate-500">{t("modals.teachers.viewDetailsDesc", "View teacher information below.")}</p>
                         </div>
                     </div>
                     <button
@@ -68,7 +71,7 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                             <div className="w-16 h-16 rounded-full bg-[#163F5F] flex items-center justify-center text-white text-xl font-bold shrink-0">
                                 {getInitials(teacher.user.fullName)}
                             </div>
-                            <div className="flex flex-col items-center sm:items-start flex-1 text-center sm:text-left">
+                            <div className="flex flex-col items-center sm:items-start flex-1 text-center sm:text-left rtl:sm:text-right">
                                 <h3 className="text-lg font-bold text-[#1a1a2e]">{teacher.user.fullName}</h3>
                                 <p className="text-sm text-gray-500 mb-3">{teacher.user.email}</p>
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
@@ -77,9 +80,11 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                                             teacher.user.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
                                                 'bg-[#fff8e6] text-[#f2a71b]'}`}
                                     >
-                                        {teacher.user.status}
+                                        {t(`status.${teacher.user.status?.toLowerCase()}`, teacher.user.status)}
                                     </span>
-                                    <span className="text-sm text-gray-500 font-medium">Joined {teacher.createdAt}</span>
+                                    <span className="text-sm text-gray-500 font-medium">
+                                        {t("common.joined", "Joined")} {teacher.createdAt}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -91,7 +96,7 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                                     <MapPin className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Country</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.country", "Country")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{teacher.user.country}</p>
                                 </div>
                             </div>
@@ -101,27 +106,17 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                                     <BookOpen className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Courses</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.courses", "Courses")}</p>
                                     <p className="text-[14px] font-bold text-[#1a1a2e]">{teacher.user.courses.length}</p>
                                 </div>
                             </div>
-
-                            {/* <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                                <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#8b9ab0] shrink-0">
-                                    <Users className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Students</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{teacher}</p>
-                                </div>
-                            </div> */}
 
                             <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                                 <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#f2a71b] shrink-0">
                                     <Star className="w-5 h-5 fill-[#f2a71b]" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">Experience Years</p>
+                                    <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.experienceYears", "Experience Years")}</p>
                                     <div className="flex items-center gap-1 text-[14px] font-bold text-[#1a1a2e]">
                                         {teacher.experienceYears}
                                     </div>
@@ -131,7 +126,7 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
 
                         {/* Contact Information */}
                         <div className="flex flex-col mt-6">
-                            <h4 className="text-[13px] font-bold text-primary mb-3">Contact Information</h4>
+                            <h4 className="text-[13px] font-bold text-primary mb-3">{t("modals.teachers.contactInfo", "Contact Information")}</h4>
                             <div className="flex flex-col gap-3.5">
                                 <div className="flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-[#F4F7FA] flex items-center justify-center shrink-0">
@@ -156,7 +151,7 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
 
                         {/* Taught Courses */}
                         <div className="flex flex-col mt-6">
-                            <h4 className="text-[13px] font-bold text-primary mb-3">Taught Courses</h4>
+                            <h4 className="text-[13px] font-bold text-primary mb-3">{t("modals.teachers.taughtCourses", "Taught Courses")}</h4>
                             {teacher.user?.courses?.length !== 0 ? (
                                 <div className="flex flex-col gap-3.5">
                                     {teacher.user?.courses?.map((course, idx) => (
@@ -168,12 +163,11 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                                         </div>
                                     ))}
                                 </div>
-                              ) : (
-                                                                <div className="flex flex-col gap-3.5">
-
-                                <h1> No Courses Enrolled </h1>
+                            ) : (
+                                <div className="flex flex-col gap-3.5">
+                                    <p className="text-sm text-slate-500 font-medium">{t("modals.teachers.noCoursesEnrolled", "No Courses Enrolled")}</p>
                                 </div>
-                              )}
+                            )}
                         </div>
                     </div>
 
@@ -184,12 +178,11 @@ export default function ViewModel({ isOpen, onClose, teacher,isLoading }: ViewMo
                             onClick={onClose}
                             className="px-6 py-2.5 text-[13px] hover:text-red-600 font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                         >
-                            Close
+                            {t("common.close", "Close")}
                         </button>
                     </div>
                 </div>
             </div>
         </div>
     )
-
 }

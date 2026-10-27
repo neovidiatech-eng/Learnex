@@ -1,6 +1,8 @@
 export interface RoleTranslation {
+  id?: string;
   name: string;
-  lang: string;
+  lang?: string;
+  locale?: string;
 }
 
 export interface Role {
@@ -40,8 +42,10 @@ export interface StaffListResponse {
 }
 
 export interface RoleTranslation {
+  id?: string;
   name: string;
-  lang: string;
+  lang?: string;
+  locale?: string;
 }
 
 export interface StaffRole {

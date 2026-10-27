@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Loader2, FileText } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { getMessagesByTicketId } from "../../services/ticketsService";
 import type { Message } from "../../../../types/tickets";
 import { baseURL } from "../../../../const";
@@ -55,6 +56,7 @@ const mergeMessages = (prev: Message[], incoming: Message[]): Message[] => {
 };
 
 export default function ChatMessages({ ticketId, requesterId, refreshTrigger, isClosed }: ChatMessagesProps) {
+    const { t } = useTranslation();
     const [messages, setMessages] = useState<Message[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -210,10 +212,10 @@ export default function ChatMessages({ ticketId, requesterId, refreshTrigger, is
                         {isLoadingMore ? (
                             <>
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                <span>Loading older messages...</span>
+                                <span>{t("support.loadingOlderMessages")}</span>
                             </>
                         ) : (
-                            <span>Load older messages</span>
+                            <span>{t("support.loadOlderMessages")}</span>
                         )}
                     </button>
                 </div>
@@ -223,7 +225,7 @@ export default function ChatMessages({ ticketId, requesterId, refreshTrigger, is
             {!isLoading && messages.length > 0 && (
                 <div className="flex justify-center my-1">
                     <span className="px-3 md:px-4 py-1 md:py-1.5 bg-white border border-gray-100 rounded-full text-[11px] md:text-[12px] font-bold text-gray-400 shadow-sm">
-                        Today
+                        {t("support.today")}
                     </span>
                 </div>
             )}
@@ -231,14 +233,14 @@ export default function ChatMessages({ ticketId, requesterId, refreshTrigger, is
             {isLoading && (
                 <div className="flex-1 flex flex-col items-center justify-center p-8 text-gray-400">
                     <Loader2 className="w-8 h-8 animate-spin text-[#163f5f] mb-2" />
-                    <span className="text-sm font-medium">Loading messages...</span>
+                    <span className="text-sm font-medium">{t("support.loadingMessages")}</span>
                 </div>
             )}
             {/*No Messages*/}
             {!isLoading && messages.length === 0 && (
                 <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                    <p className="text-sm font-bold text-gray-500">No messages yet</p>
-                    <p className="text-xs text-gray-400 mt-1">Send a message below to start the conversation.</p>
+                    <p className="text-sm font-bold text-gray-500">{t("support.noMessagesYet")}</p>
+                    <p className="text-xs text-gray-400 mt-1">{t("support.startConversationPrompt")}</p>
                 </div>
             )}
             {/* Messages List*/}

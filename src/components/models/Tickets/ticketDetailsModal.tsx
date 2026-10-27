@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Loader2, Calendar, User, Mail, Shield, AlertCircle, Clock, CheckCircle2, MessageSquare, Tag, CheckCheck, UserPlus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useGetTicketById } from "../../../features/admin/hooks/useTickets";
 import type { Ticket, Priority } from "../../../types/tickets";
 import AssignTicketModal from "./AssignTicketModal";
@@ -11,19 +12,6 @@ interface TicketDetailsModalProps {
   onClose: () => void;
   ticketId?: string | null;
 }
-
-const PRIORITY: Record<Priority, { label: string; bg: string; text: string; border: string }> = {
-  LOW: { label: "Low", bg: "bg-slate-50", text: "text-slate-600", border: "border-slate-200" },
-  NORMAL: { label: "Normal", bg: "bg-blue-50", text: "text-blue-600", border: "border-blue-200" },
-  HIGH: { label: "High", bg: "bg-orange-50", text: "text-orange-600", border: "border-orange-200" },
-  URGENT: { label: "Urgent", bg: "bg-red-50", text: "text-red-600", border: "border-red-200" },
-};
-
-const formatDate = (dateStr?: string | null): string => {
-  if (!dateStr) return "-";
-  const d = new Date(dateStr);
-  return isNaN(d.getTime()) ? "-" : d.toLocaleString();
-};
 
 const getInitials = (name?: string | null, fallback = "?"): string => {
   if (!name) return fallback;
@@ -38,6 +26,8 @@ export default function TicketDetailsModal({
   onClose,
   ticketId,
 }: TicketDetailsModalProps) {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [isCloseOpen, setIsCloseOpen] = useState(false);
 
@@ -50,19 +40,35 @@ export default function TicketDetailsModal({
 
   const ticket: Ticket | undefined = (ticketResponse as any)?.data ?? ticketResponse;
 
+  const PRIORITY: Record<Priority, { label: string; bg: string; text: string; border: string }> = {
+    LOW: { label: t('tickets.priorityLow', 'Low'), bg: "bg-slate-50", text: "text-slate-600", border: "border-slate-200" },
+    NORMAL: { label: t('tickets.priorityNormal', 'Normal'), bg: "bg-blue-50", text: "text-blue-600", border: "border-blue-200" },
+    HIGH: { label: t('tickets.priorityHigh', 'High'), bg: "bg-orange-50", text: "text-orange-600", border: "border-orange-200" },
+    URGENT: { label: t('tickets.priorityUrgent', 'Urgent'), bg: "bg-red-50", text: "text-red-600", border: "border-red-200" },
+  };
+
+  const formatDate = (dateStr?: string | null): string => {
+    if (!dateStr) return "-";
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? "-" : d.toLocaleString(isRtl ? 'ar-EG' : 'en-US');
+  };
+
   // Requester & Staff Data
   const user = ticket?.user;
   const staff = ticket?.staff;
-  const requesterRole = user?.role?.roleTranslations?.[0]?.name || user?.role?.slug;
+  const targetLang = isRtl ? 'ar' : 'en';
+  const requesterRole = user?.role?.roleTranslations?.find((rt) => rt.locale === targetLang || rt.lang === targetLang)?.name
+    || user?.role?.roleTranslations?.[0]?.name
+    || user?.role?.slug;
 
   const priorityStyle = ticket?.priority ? PRIORITY[ticket.priority] : null;
 
   const timelineItems = ticket ? [
-    { label: "Created At", icon: Clock, value: formatDate(ticket.createdAt) },
-    { label: "Last Updated", icon: Calendar, value: formatDate(ticket.updatedAt) },
-    { label: "Last Message At", icon: MessageSquare, value: formatDate(ticket.lastMessageAt) },
-    { label: "Resolved At", icon: CheckCircle2, value: formatDate(ticket.resolvedAt), highlight: Boolean(ticket.resolvedAt) },
-    { label: "Closed At", icon: CheckCheck, value: formatDate(ticket.closedAt) },
+    { label: t('tickets.createdAt', 'Created At'), icon: Clock, value: formatDate(ticket.createdAt) },
+    { label: t('tickets.lastUpdated', 'Last Updated'), icon: Calendar, value: formatDate(ticket.updatedAt) },
+    { label: t('tickets.lastMessageAt', 'Last Message At'), icon: MessageSquare, value: formatDate(ticket.lastMessageAt) },
+    { label: t('tickets.resolvedAt', 'Resolved At'), icon: CheckCircle2, value: formatDate(ticket.resolvedAt), highlight: Boolean(ticket.resolvedAt) },
+    { label: t('tickets.closedAt', 'Closed At'), icon: CheckCheck, value: formatDate(ticket.closedAt) },
   ] : [];
 
   return (
@@ -84,7 +90,7 @@ export default function TicketDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-[#163f5f] text-base">Ticket Details</h3>
+                <h3 className="font-bold text-[#163f5f] text-base">{t('tickets.viewTitle', 'Ticket Details')}</h3>
                 <span className="text-xs bg-[#163f5f]/10 text-[#163f5f] font-semibold px-2 py-0.5 rounded-md">
                   #{ticket?.ticketNumber ?? "-"}
                 </span>
@@ -95,7 +101,7 @@ export default function TicketDetailsModal({
             type="button"
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-lg hover:bg-gray-200/60 cursor-pointer"
-            title="Close"
+            title={t('common.close', 'Close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,13 +112,13 @@ export default function TicketDetailsModal({
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 text-gray-400">
               <Loader2 className="w-8 h-8 animate-spin text-[#163f5f]" />
-              <p className="text-sm font-medium">Loading ticket details...</p>
+              <p className="text-sm font-medium">{t('tickets.loadingStaff', 'Loading ticket details...')}</p>
             </div>
           ) : isError || !ticket ? (
             <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
               <AlertCircle className="w-10 h-10 text-rose-500" />
-              <h4 className="font-semibold text-gray-800">Failed to load ticket</h4>
-              <p className="text-xs text-gray-500">Could not fetch information for this ticket.</p>
+              <h4 className="font-semibold text-gray-800">{t('tickets.failedLoad', 'Failed to load ticket')}</h4>
+              <p className="text-xs text-gray-500">{t('tickets.failedLoadDesc', 'Could not fetch information for this ticket.')}</p>
             </div>
           ) : (
             <>
@@ -120,7 +126,7 @@ export default function TicketDetailsModal({
               <div className="bg-[#f8fafc] p-4 rounded-xl border border-gray-100">
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium mb-1.5">
                   <Tag className="w-3.5 h-3.5" />
-                  <span>Subject</span>
+                  <span>{t('tickets.subject', 'Subject')}</span>
                 </div>
                 <h4 className="font-bold text-gray-900 text-sm md:text-base leading-snug">
                   {ticket.subject || "-"}
@@ -130,7 +136,7 @@ export default function TicketDetailsModal({
               {/* Status & Priority Badges */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-white p-3.5 rounded-xl border border-gray-100 shadow-xs flex flex-col gap-1.5">
-                  <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Status</span>
+                  <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">{t('common.status', 'Status')}</span>
                   <div>
                     {ticket.status ? (
                       <TicketStatusDropdown ticketId={ticket.id} currentStatus={ticket.status} />
@@ -141,7 +147,7 @@ export default function TicketDetailsModal({
                 </div>
 
                 <div className="bg-white p-3.5 rounded-xl border border-gray-100 shadow-xs flex flex-col gap-1.5">
-                  <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Priority</span>
+                  <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">{t('tickets.priority', 'Priority')}</span>
                   <div>
                     {priorityStyle ? (
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${priorityStyle.bg} ${priorityStyle.text} ${priorityStyle.border}`}>
@@ -159,7 +165,7 @@ export default function TicketDetailsModal({
                 <div className="flex items-center justify-between text-xs text-gray-400 font-medium mb-3">
                   <span className="flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5" />
-                    Requester Information
+                    {t('tickets.requesterInfo', 'Requester Information')}
                   </span>
                   {requesterRole && (
                     <span className="px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-medium text-[11px] uppercase">
@@ -192,7 +198,7 @@ export default function TicketDetailsModal({
                 <div className="flex items-center justify-between text-xs text-gray-400 font-medium mb-3">
                   <span className="flex items-center gap-1.5">
                     <Shield className="w-3.5 h-3.5 text-[#163f5f]" />
-                    <span>Assigned Staff</span>
+                    <span>{t('tickets.assignedStaff', 'Assigned Staff')}</span>
                   </span>
                 </div>
                 {staff ? (
@@ -218,8 +224,8 @@ export default function TicketDetailsModal({
                   <div className="flex items-center justify-between py-2 px-3 text-xs text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
                     <span className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-                      <span>Assigned To:</span>
-                      <span className="font-semibold text-gray-600">Unassigned</span>
+                      <span>{t('tickets.currentlyAssignedTo', 'Assigned To:')}</span>
+                      <span className="font-semibold text-gray-600">{t('tickets.unassigned', 'Unassigned')}</span>
                     </span>
                     <button
                       type="button"
@@ -227,7 +233,7 @@ export default function TicketDetailsModal({
                       className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-[#163f5f] text-white hover:bg-[#163f5f]/90 transition-colors shadow-xs cursor-pointer flex items-center gap-1"
                     >
                       <UserPlus className="w-3 h-3" />
-                      <span>Assign</span>
+                      <span>{t('tickets.assign', 'Assign')}</span>
                     </button>
                   </div>
                 )}
@@ -264,7 +270,7 @@ export default function TicketDetailsModal({
                 className="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Close Ticket</span>
+                <span>{t('tickets.closeTitle', 'Close Ticket')}</span>
               </button>
             )}
           </div>
@@ -273,7 +279,7 @@ export default function TicketDetailsModal({
             onClick={onClose}
             className="px-4 py-2 bg-white hover:bg-gray-100 text-gray-700 text-xs md:text-sm font-semibold rounded-xl border border-gray-200 transition-colors shadow-xs cursor-pointer"
           >
-            Close
+            {t('common.close', 'Close')}
           </button>
         </div>
 

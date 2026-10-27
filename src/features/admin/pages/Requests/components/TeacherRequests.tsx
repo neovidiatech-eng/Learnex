@@ -33,9 +33,12 @@ const getPriorityColor = (priority?: string) => {
     }
 };
 
+import { useTranslation } from "react-i18next";
+
 const columnHelper = createColumnHelper<RequestItem>();
 
 export default function TeacherRequests() {
+    const { t, i18n } = useTranslation();
     const [page, setPage] = useState<number>(1);
     const [limit] = useState<number>(10);
     const [search, setSearch] = useState<string>("");
@@ -85,26 +88,26 @@ export default function TeacherRequests() {
 
     const teacherCards: RequestCardProps[] = [
         {
-            title: "Total",
+            title: t("requests.total"),
             number: totalCount.toString(),
             icon: File,
             ishiddenArrow: true
         },
         {
-            title: "Pending Reviews",
+            title: t("requests.pending"),
             number: pendingCount.toString(),
             icon: Clock,
             upOrDown: true,
-            numberOfUpDown: "Needs action",
+            numberOfUpDown: t("requests.needsAction"),
         },
         {
-            title: "Approved",
+            title: t("requests.approved"),
             number: approvedCount.toString(),
             icon: CheckCircle,
             ishiddenArrow: true
         },
         {
-            title: "Rejected",
+            title: t("requests.rejected"),
             number: rejectedCount.toString(),
             icon: XCircle,
             ishiddenArrow: true
@@ -114,14 +117,14 @@ export default function TeacherRequests() {
     const columns: any[] = [
         columnHelper.accessor((row) => row.code || row.id, {
             id: 'code',
-            header: 'REQUEST ID',
+            header: t("requests.colRequestId"),
             cell: (info) => (
                 <span className="text-primary font-medium text-[13px]">{info.getValue()}</span>
             )
         }),
         columnHelper.accessor((row) => row.requester?.fullName || row.requester?.email || '-', {
             id: 'teacher',
-            header: 'TEACHER',
+            header: t("requests.colTeacher"),
             cell: (info) => {
                 const name = info.getValue() as string;
                 const photo = info.row.original.requester?.profilePhoto;
@@ -140,7 +143,7 @@ export default function TeacherRequests() {
             }
         }),
         columnHelper.accessor('type', {
-            header: 'TYPE',
+            header: t("requests.colType"),
             cell: (info) => (
                 <span className="text-[#4a6680] text-xs">
                     {info.getValue()?.replace(/_/g, ' ')}
@@ -148,7 +151,7 @@ export default function TeacherRequests() {
             )
         }),
         columnHelper.accessor('priority', {
-            header: 'PRIORITY',
+            header: t("requests.colPriority"),
             cell: (info) => (
                 <span className={`px-2 py-1 rounded-md text-xs font-medium ${getPriorityColor(info.getValue())}`}>
                     {info.getValue()}
@@ -156,7 +159,7 @@ export default function TeacherRequests() {
             )
         }),
         columnHelper.accessor('status', {
-            header: "STATUS",
+            header: t("requests.colStatus"),
             cell: (info) => (
                 <span className={`px-2 py-1 rounded-md text-xs font-medium ${getStatusColor(info.getValue())}`}>
                     {info.getValue()}
@@ -164,22 +167,26 @@ export default function TeacherRequests() {
             )
         }),
         columnHelper.accessor('createdAt', {
-            header: "CREATED",
-            cell: (info) => (
-                <span className="text-[#4a6680] text-xs">
-                    {info.getValue() ? new Date(info.getValue()).toLocaleDateString() : '-'}
-                </span>
-            )
+            header: t("requests.colDate"),
+            cell: (info) => {
+                const val = info.getValue();
+                const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-US";
+                return (
+                    <span className="text-[#4a6680] text-xs">
+                        {val ? new Date(val).toLocaleDateString(locale) : '-'}
+                    </span>
+                );
+            }
         }),
         columnHelper.display({
             id: 'actions',
-            header: 'ACTIONS',
+            header: t("requests.colActions"),
             cell: ({ row }) => (
                 <div className="flex items-center gap-3 text-[#b0c0d0]">
                     <button
                         className="hover:text-primary transition-colors hover:cursor-pointer"
                         aria-label="View"
-                        title="View Details"
+                        title={t("requests.viewDetails")}
                         onClick={() => {
                             setSelectedRequestId(row.original.id);
                             setSelectedRequest({
@@ -188,7 +195,7 @@ export default function TeacherRequests() {
                                 type: row.original.type?.replace(/_/g, ' '),
                                 priority: row.original.priority,
                                 status: row.original.status,
-                                created: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : '-',
+                                created: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-EG" : "en-US") : '-',
                                 description: row.original.details?.bio || row.original.details?.headline || ''
                             });
                             setIsViewOpen(true);
@@ -203,7 +210,7 @@ export default function TeacherRequests() {
                                 ? 'text-[#1aa06d] hover:text-[#147a53] hover:cursor-pointer'
                                 : 'text-gray-300 cursor-not-allowed opacity-40'
                         }`}
-                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Approve Request" : `Cannot approve (${row.original.status})`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? t("requests.approveRequest") : `Cannot approve (${row.original.status})`}
                         aria-label="Approve"
                         onClick={() => {
                             if (row.original.status?.toUpperCase() !== 'PENDING') return;
@@ -224,7 +231,7 @@ export default function TeacherRequests() {
                                 ? 'text-[#e53935] hover:text-[#b71c1c] hover:cursor-pointer'
                                 : 'text-gray-300 cursor-not-allowed opacity-40'
                         }`}
-                        title={row.original.status?.toUpperCase() === 'PENDING' ? "Reject Request" : `Cannot reject (${row.original.status})`}
+                        title={row.original.status?.toUpperCase() === 'PENDING' ? t("requests.rejectRequest") : `Cannot reject (${row.original.status})`}
                         aria-label="Reject"
                         onClick={() => {
                             if (row.original.status?.toUpperCase() !== 'PENDING') return;
@@ -256,13 +263,13 @@ export default function TeacherRequests() {
                 {/* Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className='w-4 h-4 text-[#8b9ab0] absolute left-3 top-1/2 -translate-y-1/2' />
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute start-3 top-1/2 -translate-y-1/2' />
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search requests..."
-                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] pl-9 pr-4 focus:border-primary/30 focus:bg-white transition-colors"
+                            placeholder={t("requests.searchTeacher")}
+                            className="w-full h-10 bg-[#f8fafc] border border-primary/10 rounded-lg outline-none text-[13px] text-[#1a1a2e] ps-9 pe-4 focus:border-primary/30 focus:bg-white transition-colors"
                         />
                     </div>
 
@@ -274,16 +281,16 @@ export default function TeacherRequests() {
                                     setSelectedType(e.target.value);
                                     setPage(1);
                                 }}
-                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
+                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] ps-4 pe-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
                             >
-                                <option value="">All Types</option>
+                                <option value="">{t("requests.allTypes")}</option>
                                 <option value="BECOME_INSTRUCTOR">Become Instructor</option>
                                 <option value="COURSE_APPROVAL">Course Approval</option>
                                 <option value="COURSE_UPDATE">Course Update</option>
                                 <option value="VERIFICATION">Verification</option>
                                 <option value="SUPPORT">Support</option>
                             </select>
-                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                         <div className="relative w-full sm:w-36">
                             <select
@@ -292,14 +299,14 @@ export default function TeacherRequests() {
                                     setSelectedPriority(e.target.value);
                                     setPage(1);
                                 }}
-                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] pl-4 pr-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
+                                className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] ps-4 pe-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
                             >
-                                <option value="">All Priority</option>
-                                <option value="HIGH">High</option>
-                                <option value="MEDIUM">Medium</option>
-                                <option value="LOW">Low</option>
+                                <option value="">{t("requests.allPriorities")}</option>
+                                <option value="HIGH">{t("requests.priorityHigh")}</option>
+                                <option value="MEDIUM">{t("requests.priorityMedium")}</option>
+                                <option value="LOW">{t("requests.priorityLow")}</option>
                             </select>
-                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                     </div>
                 </div>
@@ -307,8 +314,8 @@ export default function TeacherRequests() {
                 {/* Table */}
                 {isLoading ? (
                     <div className="flex items-center justify-center p-12 text-primary">
-                        <Loader2 className="w-6 h-6 animate-spin mr-2" />
-                        <span className="text-sm font-medium">Loading requests...</span>
+                        <Loader2 className="w-6 h-6 animate-spin me-2" />
+                        <span className="text-sm font-medium">{t("common.loading")}</span>
                     </div>
                 ) : (
                     <Table

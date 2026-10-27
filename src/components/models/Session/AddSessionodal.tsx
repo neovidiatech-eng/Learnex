@@ -2,6 +2,7 @@ import { X, CalendarPlus, Calendar } from 'lucide-react';
 import type { Dayjs } from 'dayjs';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslation } from 'react-i18next';
 
 import { sessionSchema, type SessionFormValues } from '../../../lib/schema/SessionSchema';
 
@@ -17,6 +18,7 @@ interface AddSessionModalProps {
 }
 
 export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddSessionModalProps) {
+  const { t } = useTranslation();
   const isEditing = !!sessionToEdit;
 
   const methods = useForm<SessionFormValues>({
@@ -69,7 +71,6 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
 
   const onSubmit = (data: SessionFormValues) => {
     console.log("Submitting session:", data);
-    // You can handle saving the data here
     onClose();
   };
 
@@ -93,7 +94,6 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
     };
     const validDays = selectedDays.map(d => dayMap[d]);
 
-    // Generate up to 50 sessions to prevent infinite loop if dates are far apart
     let count = 0;
     while ((current.isBefore(end) || current.isSame(end, 'day')) && count < 50) {
       if (validDays.includes(current.day())) {
@@ -126,8 +126,12 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
               <CalendarPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-[16px] font-bold text-slate-900">{isEditing ? "Edit Session" : "Create New Session"}</h2>
-              <p className="text-[13px] font-medium text-slate-500">{isEditing ? "Update your session details." : "Configure and schedule sessions."}</p>
+              <h2 className="text-[16px] font-bold text-slate-900">
+                {isEditing ? t('sessions.editTitle', 'Edit Session') : t('sessions.addTitle', 'Create New Session')}
+              </h2>
+              <p className="text-[13px] font-medium text-slate-500">
+                {isEditing ? t('sessions.editSubtitle', 'Update your session details.') : t('sessions.addSubtitle', 'Configure and schedule sessions.')}
+              </p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
@@ -136,11 +140,11 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 overflow-hidden min-h-0">
+        <div className="flex flex-col md:flex-row flex-1 overflow-hidden min-h-0">
           
           {/* Left: Form */}
           <FormProvider {...methods}>
-            <div className="w-[55%] p-6 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none space-y-6">
+            <div className="w-full md:w-[55%] p-6 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none space-y-6">
               
               <SessionBasicInfo 
                 sessionType={sessionType}
@@ -171,11 +175,11 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
           </FormProvider>
 
           {/* Right: Preview */}
-          <div className="w-[45%] bg-[#f8fafc] border-l border-slate-100 p-6 flex flex-col">
+          <div className="w-full md:w-[45%] bg-[#f8fafc] border-t md:border-t-0 md:border-s border-slate-100 p-6 flex flex-col">
             <div className="flex justify-between items-center mb-6">
               <div>
-                <h3 className="text-[13px] font-bold text-slate-900">Schedule Preview</h3>
-                <p className="text-[11px] font-medium text-slate-400 mt-0.5">{activeSessions.length} Sessions</p>
+                <h3 className="text-[13px] font-bold text-slate-900">{t('sessions.schedulePreview', 'Schedule Preview')}</h3>
+                <p className="text-[11px] font-medium text-slate-400 mt-0.5">{t('sessions.sessionsCount', { count: activeSessions.length, defaultValue: `${activeSessions.length} Sessions` })}</p>
               </div>
             </div>
             
@@ -186,7 +190,7 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
                 <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-slate-300 mb-4">
                   <Calendar className="w-6 h-6" />
                 </div>
-                <p className="text-[13px] font-semibold text-slate-400">No sessions generated yet</p>
+                <p className="text-[13px] font-semibold text-slate-400">{t('sessions.noSessionsYet', 'No sessions generated yet')}</p>
               </div>
             )}
             
@@ -200,13 +204,13 @@ export default function AddSessionModal({ isOpen, onClose, sessionToEdit }: AddS
             onClick={onClose}
             className="px-6 py-2.5 text-[13px] font-bold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 cursor-pointer"
           >
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </button>
           <button 
             onClick={handleSubmit(onSubmit)}
             className="px-6 py-2.5 text-[13px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm cursor-pointer"
           >
-            {isEditing ? "Update Session" : "Schedule Session"}
+            {isEditing ? t('sessions.updateSession', 'Update Session') : t('sessions.scheduleSession', 'Schedule Session')}
           </button>
         </div>
 

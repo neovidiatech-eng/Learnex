@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { CategoriesSchema, type CategoryForm } from "../../../lib/schema/CateogriesSchema";
 import type { CreateCategoriesPayload } from "../../../types/categories";
 import { useCreateCategories } from "../../../features/admin/hooks/useCategories";
+import { useTranslation } from "react-i18next";
 
 interface AddModalProps {
     isOpen: boolean;
@@ -13,6 +14,7 @@ interface AddModalProps {
 }
 
 function AddModal({ isOpen, onClose }: AddModalProps) {
+    const { t } = useTranslation();
     const [imagePreview, setImagePreview] = useState<string | null>(null);
 
     const { mutate: createCategory, isPending } = useCreateCategories();
@@ -89,8 +91,8 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                             <Globe className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] font-bold text-slate-900">Add New Category</h2>
-                            <p className="text-[12px] font-medium text-slate-500">Enter category details and upload an image.</p>
+                            <h2 className="text-[16px] font-bold text-slate-900">{t("modals.categories.addTitle", "Add New Category")}</h2>
+                            <p className="text-[12px] font-medium text-slate-500">{t("modals.categories.addDesc", "Enter category details and upload an image.")}</p>
                         </div>
                     </div>
                     <button
@@ -109,7 +111,7 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                         {/* Image Upload Box with Preview */}
                         <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <ImageIcon className="w-3.5 h-3.5" /> Category Image
+                                <ImageIcon className="w-3.5 h-3.5" /> {t("modals.categories.image", "Category Image")}
                             </label>
 
                             {imagePreview ? (
@@ -121,7 +123,7 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                                     />
                                     <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                                         <label className="px-3 py-1.5 bg-white text-[#163f5f] text-xs font-semibold rounded-lg shadow-sm hover:bg-slate-50 cursor-pointer transition-colors">
-                                            Change
+                                            {t("modals.categories.change", "Change")}
                                             <input
                                                 type="file"
                                                 accept="image/png, image/jpeg, image/webp"
@@ -151,9 +153,9 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                                         <UploadCloud className="w-5 h-5" />
                                     </div>
                                     <p className="text-xs font-semibold text-slate-700">
-                                        <span className="text-[#163f5f] group-hover:underline">Click to upload</span> or drag & drop
+                                        <span className="text-[#163f5f] group-hover:underline">{t("modals.categories.clickUploadOrDrag", "Click to upload")}</span> {t("modals.categories.orDragAndDrop", "or drag & drop")}
                                     </p>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP (Max 5MB)</p>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">{t("modals.categories.imageFormats", "PNG, JPG, WEBP (Max 5MB)")}</p>
                                 </label>
                             )}
                             {errors.image && (
@@ -165,12 +167,12 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Folder className="w-3.5 h-3.5" /> Category Name <span className="text-red-500">*</span>
+                                    <Folder className="w-3.5 h-3.5" /> {t("modals.categories.categoryName", "Category Name")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white ${errors.name ? 'border-red-500' : 'border-slate-200'}`}
-                                    placeholder="e.g. Web Development"
+                                    placeholder={t("modals.categories.categoryNamePlaceholder", "e.g. Web Development")}
                                     {...register("name")}
                                 />
                                 {errors.name && <span className="text-xs text-red-500 mt-1 block">{errors.name.message}</span>}
@@ -178,7 +180,7 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
 
                             <div>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <BookOpen className="w-3.5 h-3.5" /> Courses Number <span className="text-red-500">*</span>
+                                    <BookOpen className="w-3.5 h-3.5" /> {t("modals.categories.coursesNumber", "Courses Number")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="number"
@@ -193,11 +195,11 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                         {/* Description */}
                         <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <AlignLeft className="w-3.5 h-3.5" /> Description <span className="text-red-500">*</span>
+                                <AlignLeft className="w-3.5 h-3.5" /> {t("modals.categories.description", "Description")} <span className="text-red-500">*</span>
                             </label>
                             <textarea
                                 className={`w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-[#163f5f] focus:ring-1 focus:ring-[#163f5f] transition-all bg-white min-h-[90px] resize-none ${errors.description ? 'border-red-500' : 'border-slate-200'}`}
-                                placeholder="Enter category description..."
+                                placeholder={t("modals.categories.descriptionPlaceholder", "Enter category description...")}
                                 {...register("description")}
                             />
                             {errors.description && <span className="text-xs text-red-500 mt-1 block">{errors.description.message}</span>}
@@ -212,26 +214,25 @@ function AddModal({ isOpen, onClose }: AddModalProps) {
                             className="px-5 py-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl transition-colors border border-slate-200 cursor-pointer"
                             disabled={isPending}
                         >
-                            Cancel
+                            {t("common.cancel", "Cancel")}
                         </button>
                         {isPending ? (
-                            <div className="px-6 py-2 text-[13px] font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-all shadow-sm hover:shadow cursor-pointer flex items-center gap-2" >
-                            <Loader2 className="animate-spin" />
-                            <span>Saving...</span>
+                            <div className="px-6 py-2 text-[13px] font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-all shadow-sm hover:shadow cursor-pointer flex items-center gap-2">
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <span>{t("common.saving", "Saving...")}</span>
                             </div>
-                    ):(
-                    <button
-                        type="submit"
-                        className="px-6 py-2 text-[13px] font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
-                    >
-                        Save Category
-                    </button>
+                        ) : (
+                            <button
+                                type="submit"
+                                className="px-6 py-2 text-[13px] font-semibold text-white bg-[#163f5f] hover:bg-[#1a4d74] rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
+                            >
+                                {t("modals.categories.saveCategory", "Save Category")}
+                            </button>
                         )}
-
+                    </div>
+                </form>
             </div>
-        </form>
-            </div >
-        </div >
+        </div>
     );
 }
 
