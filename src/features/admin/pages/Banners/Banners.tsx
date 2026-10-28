@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Search, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import AddButton from '../../../../components/ui/AddButton';
 import { useGetInfiniteBanners, useDeleteBanner, useUpdateStatus } from '../../hooks/useBanners';
 import { BannerCard } from './BannersCard';
@@ -10,8 +11,13 @@ import OrderModal from '../../../../components/models/Banners/OrderModal';
 import type { Banners } from '../../../../types/banners';
 
 export default function BannersPage() {
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
+    const currentLang = i18n.language?.split('-')[0] || 'en';
+
     const limit = 5;
     const [searchTerm, setSearchTerm] = useState<string>('');
+    const [debouncedSearch, setDebouncedSearch] = useState<string>('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [bannerToEdit, setBannerToEdit] = useState<Banners | null>(null);
@@ -27,6 +33,13 @@ export default function BannersPage() {
 
     const observerRef = useRef<HTMLDivElement | null>(null);
 
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+        }, 400);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
     const {
         data,
         fetchNextPage,
@@ -35,7 +48,7 @@ export default function BannersPage() {
         isLoading,
     } = useGetInfiniteBanners({
         limit,
-        search: searchTerm,
+        search: debouncedSearch,
         locale: '',
         isActive: statusFilter === 'all' ? undefined : statusFilter === 'active',
     });
@@ -70,17 +83,17 @@ export default function BannersPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-[#163f5f] tracking-tight">
-                        Banners
+                        {t('banners.title', 'Banners')}
                     </h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
-                        Manage advertising, discount banners, and home hero sliders.
+                        {t('banners.subtitle', 'Manage advertising, discount banners, and home hero sliders.')}
                     </p>
                 </div>
                 <AddButton onClick={() => {
                     setBannerToEdit(null);
                     setIsAddModalOpen(true);
                 }}>
-                    Add New Banner
+                    {t('banners.addBanner', 'Add New Banner')}
                 </AddButton>
             </div>
 
@@ -88,13 +101,13 @@ export default function BannersPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-gray-200/70 shadow-xs">
                 {/* Search */}
                 <div className="relative flex-1 max-w-md">
-                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search className={`w-4 h-4 absolute top-1/2 -translate-y-1/2 text-slate-400 ${isRtl ? 'right-3' : 'left-3'}`} />
                     <input
                         type="text"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        placeholder="Search banners by title or target..."
-                        className="w-full pl-9 pr-4 py-2 bg-[#f4f7fa] border border-gray-200/80 rounded-xl text-xs text-[#163f5f] placeholder-[#8b9ab0] focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all"
+                        placeholder={t('banners.searchPlaceholder', 'Search banners by title or target...')}
+                        className={`w-full ${isRtl ? 'pr-9 pl-4' : 'pl-9 pr-4'} py-2 bg-[#f4f7fa] border border-gray-200/80 rounded-xl text-xs text-[#163f5f] placeholder-[#8b9ab0] focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all`}
                     />
                 </div>
 
@@ -110,7 +123,11 @@ export default function BannersPage() {
                                 : 'text-[#8b9ab0] hover:text-[#163f5f]'
                                 }`}
                         >
-                            {status}
+                            {status === 'all'
+                                ? t('common.all', 'All')
+                                : status === 'active'
+                                    ? t('common.active', 'Active')
+                                    : t('common.inactive', 'Inactive')}
                         </button>
                     ))}
                 </div>
@@ -121,7 +138,7 @@ export default function BannersPage() {
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-16 gap-3">
                         <Loader2 className="w-8 h-8 animate-spin text-[#ea580c]" />
-                        <span className="text-xs text-[#8b9ab0]">Loading banners...</span>
+                        <span className="text-xs text-[#8b9ab0]">{t('banners.loadingBanners', 'Loading banners...')}</span>
                     </div>
                 ) : banners.length > 0 ? (
                     <>
@@ -158,20 +175,20 @@ export default function BannersPage() {
                         {isFetchingNextPage && (
                             <div className="flex items-center justify-center py-4 gap-2 text-xs font-medium text-[#8b9ab0]">
                                 <Loader2 className="w-4 h-4 animate-spin text-[#ea580c]" />
-                                <span>Loading more banners...</span>
+                                <span>{t('banners.loadingMore', 'Loading more banners...')}</span>
                             </div>
                         )}
 
                         {/* End of list message */}
                         {!hasNextPage && banners.length > 5 && (
                             <p className="text-center text-xs text-[#8b9ab0] py-4">
-                                You have reached the end of all banners
+                                {t('banners.endOfList', 'You have reached the end of all banners')}
                             </p>
                         )}
                     </>
                 ) : (
                     <div className="text-center py-16 bg-white rounded-2xl border border-gray-200/60">
-                        <p className="text-sm font-medium text-gray-500">No banners found</p>
+                        <p className="text-sm font-medium text-gray-500">{t('banners.noBanners', 'No banners found')}</p>
                     </div>
                 )}
             </div>
@@ -198,7 +215,11 @@ export default function BannersPage() {
                     setIsDeleteModalOpen(false);
                     setBannerToDelete(null);
                 }}
-                name={bannerToDelete?.translations?.[0]?.title || 'Banner'}
+                name={
+                    bannerToDelete?.translations?.find((t) => t.locale === currentLang)?.title ||
+                    bannerToDelete?.translations?.[0]?.title ||
+                    t('banners.card.untitled', 'Banner')
+                }
                 onDelete={() => {
                     if (bannerToDelete?.id) {
                         deleteBannerMutation(bannerToDelete.id);
@@ -207,14 +228,14 @@ export default function BannersPage() {
                     setBannerToDelete(null);
                 }}
             />
-                <OrderModal
-                    isOpen={isOrderModalOpen}
-                    banner={bannerToOrder}
-                    onClose={() => {
-                        setIsOrderModalOpen(false);
-                        setBannerToOrder(null);
-                    }}
-                />
+            <OrderModal
+                isOpen={isOrderModalOpen}
+                banner={bannerToOrder}
+                onClose={() => {
+                    setIsOrderModalOpen(false);
+                    setBannerToOrder(null);
+                }}
+            />
         </div>
     );
 }

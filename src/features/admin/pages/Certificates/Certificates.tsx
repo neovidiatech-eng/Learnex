@@ -1,13 +1,16 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Table } from "../../../../components/ui/Table";
-import { Search, Eye, Download, Trash2, Calendar, BookOpen } from "lucide-react";
-import DeleteModal from "../../../../components/models/DeleteModal";
+import { Search, Eye, Calendar, BookOpen } from "lucide-react";
 import ViewCertificateModal, {
   type CertificateModalData,
 } from "../../../../components/models/ViewCertificateModal";
 import CertificatesStats from "./CertificatesStats";
 import { useTranslation } from "react-i18next";
+import {
+  useGetAllCertificates,
+  useGetCertificateById,
+} from "../../hooks/useCertificates";
 
 export interface CertificateItem {
   id: string;
@@ -19,69 +22,6 @@ export interface CertificateItem {
   credentialId: string;
   instructorName?: string;
 }
-
-const INITIAL_CERTIFICATES: CertificateItem[] = [
-  {
-    id: "1",
-    studentName: "Omar Al-Hassan",
-    studentEmail: "omar.hassan@example.com",
-    courseName: "Full-Stack Web Development Bootcamp",
-    courseCategory: "Software Engineering",
-    issueDate: "2026-03-15",
-    credentialId: "LX-CERT-2026-001",
-    instructorName: "Dr. Khaled Fawzy",
-  },
-  {
-    id: "2",
-    studentName: "Sarah Jenkins",
-    studentEmail: "sarah.j@example.com",
-    courseName: "UI/UX Design Masterclass & Figma",
-    courseCategory: "Design",
-    issueDate: "2026-03-22",
-    credentialId: "LX-CERT-2026-002",
-    instructorName: "Eng. Maya Salem",
-  },
-  {
-    id: "3",
-    studentName: "Mohamed Tariq",
-    studentEmail: "mohamed.tariq@example.com",
-    courseName: "Advanced React & TypeScript Architecture",
-    courseCategory: "Frontend",
-    issueDate: "2026-04-01",
-    credentialId: "LX-CERT-2026-003",
-    instructorName: "Eng. Ahmed Ali",
-  },
-  {
-    id: "4",
-    studentName: "Nouran Ezzat",
-    studentEmail: "nouran.ezzat@example.com",
-    courseName: "Python for Data Science & Machine Learning",
-    courseCategory: "Data Science",
-    issueDate: "2026-04-05",
-    credentialId: "LX-CERT-2026-004",
-    instructorName: "Dr. Samy Mahmoud",
-  },
-  {
-    id: "5",
-    studentName: "Ali Al-Ghamdi",
-    studentEmail: "ali.ghamdi@example.com",
-    courseName: "Cloud Computing & AWS Solutions Architect",
-    courseCategory: "DevOps",
-    issueDate: "2026-04-08",
-    credentialId: "LX-CERT-2026-005",
-    instructorName: "Eng. Tarek Nabil",
-  },
-  {
-    id: "6",
-    studentName: "Laila Youssef",
-    studentEmail: "laila.youssef@example.com",
-    courseName: "Mobile App Development with Flutter",
-    courseCategory: "Mobile",
-    issueDate: "2026-04-10",
-    credentialId: "LX-CERT-2026-006",
-    instructorName: "Eng. Kareem Adel",
-  },
-];
 
 const columnHelper = createColumnHelper<CertificateItem>();
 
@@ -98,45 +38,108 @@ const getInitials = (name: string) => {
 
 export default function Certificates() {
   const { t, i18n } = useTranslation();
-  const [certificates, setCertificates] = useState<CertificateItem[]>(INITIAL_CERTIFICATES);
+
+  const [page, setPage] = useState<number>(1);
+  const [limit] = useState<number>(10);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateModalData | null>(null);
+  const [selectedCertificateId, setSelectedCertificateId] = useState<string | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [certificateToDelete, setCertificateToDelete] = useState<CertificateItem | null>(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+ 
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // 1. Hook for all certificates list
+  const { data: certificatesData, isLoading } = useGetAllCertificates(page, limit, debouncedSearch);
+
+  // 2. Hook for single certificate by ID
+  const { data: singleCertificateData } = useGetCertificateById(
+    selectedCertificateId || undefined,
+    isViewModalOpen && Boolean(selectedCertificateId)
+  );
+
+
+  const rawItems: any[] = useMemo(() => {
+    if (!certificatesData) return [];
+    const res = certificatesData as any;
+    if (Array.isArray(res.data?.items)) return res.data.items;
+    if (Array.isArray(res.data?.certificates)) return res.data.certificates;
+    if (Array.isArray(res.data)) return res.data;
+    if (Array.isArray(res.items)) return res.items;
+    return [];
+  }, [certificatesData]);
+
+  const certificates: CertificateItem[] = useMemo(() => {
+    if (rawItems.length > 0) {
+      return rawItems.map((item) => ({
+        id: item.id,
+        studentName:
+          item.student?.user?.fullName ||
+          item.student?.fullName ||
+          item.studentName ||
+          "Student",
+        studentEmail:
+          item.student?.user?.email ||
+          item.student?.email ||
+          item.studentEmail ||
+          "",
+        courseName:
+          item.course?.title ||
+          item.course?.name ||
+          item.courseName ||
+          (item.courseId ? `Course #${item.courseId}` : "Course"),
+        courseCategory:
+          item.course?.category?.name ||
+          item.course?.category ||
+          item.courseCategory ||
+          "",
+        issueDate: item.achivedAt || item.issueDate || item.createdAt || "",
+        credentialId: item.credentialId || `LX-CERT-${item.id?.slice(0, 6) || "001"}`,
+        instructorName:
+          item.course?.instructor?.fullName ||
+          item.instructorName ||
+          "",
+      }));
+    }
+    if (!certificatesData && !isLoading) {
+      return ;
+    }
+    return [];
+  }, [rawItems, certificatesData, isLoading]);
 
   const filteredCertificates = useMemo(() => {
-    if (!searchTerm.trim()) return certificates;
-    const query = searchTerm.toLowerCase();
+    if (!debouncedSearch.trim()) return certificates;
+    const query = debouncedSearch.toLowerCase();
     return certificates.filter((c) =>
       c.studentName.toLowerCase().includes(query) ||
       c.courseName.toLowerCase().includes(query) ||
       (c.credentialId && c.credentialId.toLowerCase().includes(query)) ||
       (c.studentEmail && c.studentEmail.toLowerCase().includes(query))
     );
-  }, [certificates, searchTerm]);
+  }, [certificates, debouncedSearch]);
+
+  const paginationData = (certificatesData as any)?.data?.pagination;
+  const totalCount = paginationData?.totalItems ?? (rawItems.length > 0 ? rawItems.length : filteredCertificates.length);
+  const totalPages = paginationData?.totalPages ?? Math.ceil(totalCount / limit);
 
   // Handlers
   const handleView = (certificate: CertificateItem) => {
+    setSelectedCertificateId(certificate.id);
     setSelectedCertificate(certificate);
     setIsViewModalOpen(true);
   };
 
-  const handleDownload = (certificate: CertificateItem) => {
-    alert(`Downloading certificate for ${certificate.studentName} (${certificate.credentialId})`);
-  };
 
-  const handleDeleteClick = (certificate: CertificateItem) => {
-    setCertificateToDelete(certificate);
-    setIsDeleteModalOpen(true);
-  };
 
-  const handleConfirmDelete = () => {
-    if (!certificateToDelete) return;
-    setCertificates((prev) => prev.filter((item) => item.id !== certificateToDelete.id));
-    setCertificateToDelete(null);
-    setIsDeleteModalOpen(false);
-  };
 
   // Table Columns (4 Columns: Student, Course, Date, Actions)
   const columns: any = useMemo(
@@ -216,7 +219,7 @@ export default function Certificates() {
         id: "actions",
         header: t("certificates.colActions"),
         cell: (info) => (
-          <div className="flex items-center gap-2 text-[#8b9ab0]">
+          <div className="flex items-center text-[#8b9ab0]">
             <button
               onClick={() => handleView(info.row.original)}
               className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
@@ -224,22 +227,6 @@ export default function Certificates() {
               aria-label={t("certificates.viewCertificate")}
             >
               <Eye className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleDownload(info.row.original)}
-              className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
-              title={t("certificates.downloadPdf")}
-              aria-label={t("certificates.downloadPdf")}
-            >
-              <Download className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleDeleteClick(info.row.original)}
-              className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer"
-              title={t("certificates.deleteCertificate")}
-              aria-label={t("certificates.deleteCertificate")}
-            >
-              <Trash2 className="w-4 h-4" />
             </button>
           </div>
         ),
@@ -255,13 +242,13 @@ export default function Certificates() {
         <div>
           <h1 className="page-title">{t("certificates.title")}</h1>
           <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
-            {t("certificates.foundCount", { count: filteredCertificates.length })}
+            {t("certificates.foundCount", { count: totalCount })}
           </p>
         </div>
       </div>
 
       {/* KPI Stats Cards */}
-      <CertificatesStats />
+      <CertificatesStats totalCertificates={totalCount} />
 
       {/* Main Card with Table */}
       <div className="bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)]">
@@ -284,7 +271,12 @@ export default function Certificates() {
           data={filteredCertificates}
           columns={columns}
           pagination={true}
-          pageSize={8}
+          pageSize={limit}
+          manualPagination={Boolean(paginationData)}
+          currentPage={page}
+          pageCount={totalPages}
+          totalItems={totalCount}
+          onPageChange={(newPage) => setPage(newPage)}
           className="border-none shadow-none rounded-none"
         />
       </div>
@@ -295,19 +287,10 @@ export default function Certificates() {
         onClose={() => {
           setIsViewModalOpen(false);
           setSelectedCertificate(null);
+          setSelectedCertificateId(null);
         }}
-        certificate={selectedCertificate}
-      />
-
-      {/* Delete Confirmation Modal */}
-      <DeleteModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => {
-          setIsDeleteModalOpen(false);
-          setCertificateToDelete(null);
-        }}
-        name={certificateToDelete ? `${certificateToDelete.studentName} (${certificateToDelete.credentialId})` : ""}
-        onDelete={handleConfirmDelete}
+        certificate={singleCertificateData || selectedCertificate}
+        certificateId={selectedCertificateId}
       />
     </div>
   );
