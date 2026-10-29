@@ -11,17 +11,7 @@ import {
   useGetAllCertificates,
   useGetCertificateById,
 } from "../../hooks/useCertificates";
-
-export interface CertificateItem {
-  id: string;
-  studentName: string;
-  studentEmail?: string;
-  courseName: string;
-  courseCategory?: string;
-  issueDate: string;
-  credentialId: string;
-  instructorName?: string;
-}
+import { type CertificateItem } from "../../../../types/certificates";
 
 const columnHelper = createColumnHelper<CertificateItem>();
 
@@ -48,7 +38,7 @@ export default function Certificates() {
   const [selectedCertificateId, setSelectedCertificateId] = useState<string | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
- 
+
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -59,7 +49,7 @@ export default function Certificates() {
   }, [searchTerm]);
 
   // 1. Hook for all certificates list
-  const { data: certificatesData, isLoading } = useGetAllCertificates(page, limit, debouncedSearch);
+  const { data: certificatesData } = useGetAllCertificates(page, limit, debouncedSearch);
 
   // 2. Hook for single certificate by ID
   const { data: singleCertificateData } = useGetCertificateById(
@@ -71,10 +61,12 @@ export default function Certificates() {
   const rawItems: any[] = useMemo(() => {
     if (!certificatesData) return [];
     const res = certificatesData as any;
+    if (Array.isArray(res.data?.resultWithCourses)) return res.data.resultWithCourses;
     if (Array.isArray(res.data?.items)) return res.data.items;
     if (Array.isArray(res.data?.certificates)) return res.data.certificates;
     if (Array.isArray(res.data)) return res.data;
     if (Array.isArray(res.items)) return res.items;
+    if (Array.isArray(res.resultWithCourses)) return res.resultWithCourses;
     return [];
   }, [certificatesData]);
 
@@ -82,52 +74,34 @@ export default function Certificates() {
     if (rawItems.length > 0) {
       return rawItems.map((item) => ({
         id: item.id,
-        studentName:
-          item.student?.user?.fullName ||
-          item.student?.fullName ||
-          item.studentName ||
-          "Student",
-        studentEmail:
-          item.student?.user?.email ||
-          item.student?.email ||
-          item.studentEmail ||
-          "",
-        courseName:
-          item.course?.title ||
-          item.course?.name ||
-          item.courseName ||
-          (item.courseId ? `Course #${item.courseId}` : "Course"),
-        courseCategory:
-          item.course?.category?.name ||
-          item.course?.category ||
-          item.courseCategory ||
-          "",
-        issueDate: item.achivedAt || item.issueDate || item.createdAt || "",
-        credentialId: item.credentialId || `LX-CERT-${item.id?.slice(0, 6) || "001"}`,
+        studentName: item.student?.user?.fullName || "Student",
+        studentEmail: item.student?.user?.email || "",
+        courseName: item.course?.name || item.course?.title || "—",
+        courseType: item.courseType === "teacher_course" ? "Teacher Course" : "Course",
+        achievedAt: item.achivedAt || item.achievedAt || item.createdAt || "",
         instructorName:
+          item.course?.teacher?.user?.fullName ||
+          item.course?.teacher?.fullName ||
           item.course?.instructor?.fullName ||
-          item.instructorName ||
-          "",
+          "—",
+        grade: item.grade,
       }));
     }
-    if (!certificatesData && !isLoading) {
-      return ;
-    }
     return [];
-  }, [rawItems, certificatesData, isLoading]);
+  }, [rawItems]);
 
   const filteredCertificates = useMemo(() => {
     if (!debouncedSearch.trim()) return certificates;
     const query = debouncedSearch.toLowerCase();
     return certificates.filter((c) =>
-      c.studentName.toLowerCase().includes(query) ||
-      c.courseName.toLowerCase().includes(query) ||
-      (c.credentialId && c.credentialId.toLowerCase().includes(query)) ||
+      c.studentName?.toLowerCase().includes(query) ||
+      c.courseName?.toLowerCase().includes(query) ||
       (c.studentEmail && c.studentEmail.toLowerCase().includes(query))
     );
   }, [certificates, debouncedSearch]);
 
-  const paginationData = (certificatesData as any)?.data?.pagination;
+  const statsData = (certificatesData as any)?.data;
+  const paginationData = statsData?.pagination;
   const totalCount = paginationData?.totalItems ?? (rawItems.length > 0 ? rawItems.length : filteredCertificates.length);
   const totalPages = paginationData?.totalPages ?? Math.ceil(totalCount / limit);
 
@@ -180,29 +154,25 @@ export default function Certificates() {
               <span className="font-medium text-[#1a1a2e] text-[13px]">
                 {info.getValue()}
               </span>
-              {info.row.original.credentialId && (
-                <span className="text-[11px] font-mono text-[#8b9ab0]">
-                  {info.row.original.credentialId}
-                </span>
-              )}
+
             </div>
           </div>
         ),
       }),
 
       // 3. Date
-      columnHelper.accessor("issueDate", {
-        id: "issueDate",
+      columnHelper.accessor("achievedAt", {
+        id: "achievedAt",
         header: t("certificates.colIssueDate"),
         cell: (info) => {
           const dateVal = info.getValue();
           const locale = i18n.language.startsWith("ar") ? "ar-EG" : "en-US";
           const formattedDate = dateVal
             ? new Date(dateVal).toLocaleDateString(locale, {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
             : "-";
 
           return (
@@ -248,7 +218,11 @@ export default function Certificates() {
       </div>
 
       {/* KPI Stats Cards */}
-      <CertificatesStats totalCertificates={totalCount} />
+      <CertificatesStats
+        totalCertificates={totalCount}
+        totalCourses={statsData?.totalCourses !== undefined ? String(statsData.totalCourses) : undefined}
+        pendingRequests={statsData?.totalStudentsCertificates}
+      />
 
       {/* Main Card with Table */}
       <div className="bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)]">
@@ -290,7 +264,6 @@ export default function Certificates() {
           setSelectedCertificateId(null);
         }}
         certificate={singleCertificateData || selectedCertificate}
-        certificateId={selectedCertificateId}
       />
     </div>
   );

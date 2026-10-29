@@ -1,76 +1,57 @@
 import { X, Award, CheckCircle2, QrCode, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGetCertificateById } from "../../features/admin/hooks/useCertificates";
+import { type CertificateItem, type Certificates } from "../../types/certificates";
 
-export interface CertificateModalData {
-  id: string;
-  studentName: string;
-  studentEmail?: string;
-  courseName: string;
-  courseCategory?: string;
-  issueDate: string;
-  credentialId: string;
-  instructorName?: string;
-  grade?: string;
-}
+export type CertificateModalData = CertificateItem;
 
 interface ViewCertificateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  certificate?: CertificateModalData | null;
-  certificateId?: string | null;
+  certificate?: CertificateItem | Certificates | null;
 }
 
 export default function ViewCertificateModal({
   isOpen,
   onClose,
   certificate,
-  certificateId,
 }: ViewCertificateModalProps) {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir() === "rtl" || i18n.language?.startsWith("ar");
 
-  const certId = certificateId || certificate?.id;
   const { data: fetchedCertificate, isLoading } = useGetCertificateById(
-    certId || undefined,
-    isOpen && Boolean(certId)
+    certificate?.id,
+    isOpen && Boolean(certificate?.id)
   );
 
-  if (!isOpen || (!certificate && !certId)) return null;
+  if (!isOpen || !certificate) return null;
 
-  const activeCertificate: CertificateModalData | null = fetchedCertificate
-    ? {
-      id: fetchedCertificate.id || certId || "",
-      studentName:
-        fetchedCertificate.student?.user?.fullName
-      ,
-      studentEmail:
-        fetchedCertificate.student?.user?.email
-      ,
-      courseName:
-        fetchedCertificate.course?.title,
-      courseCategory:
-        fetchedCertificate.course?.category?.name,
-      issueDate:
-        fetchedCertificate.achivedAt,
-      credentialId:
-        fetchedCertificate.credentialId
-      , instructorName:
-        fetchedCertificate.course?.instructor?.fullName,
-      grade: fetchedCertificate.grade || certificate?.grade,
-    }
-    : (certificate ?? null);
+  const certSource = fetchedCertificate || certificate;
+
+  const activeCertificate: CertificateModalData | null = certSource
+    ? "studentName" in certSource
+      ? certSource
+      : {
+          id: certSource.id,
+          studentName: certSource.student?.user?.fullName || "Student",
+          studentEmail: certSource.student?.user?.email || "",
+          courseName: certSource.course?.name || certSource.course?.title || "—",
+          courseType: certSource.courseType === "teacher_course" ? "Teacher Course" : "Course",
+          achievedAt: certSource.achivedAt || "",
+          instructorName: certSource.course?.teacher?.user?.fullName || "—",
+          grade: undefined,
+        }
+    : null;
 
   if (!activeCertificate) return null;
 
-  const formattedDate = activeCertificate.issueDate
-    ? new Date(activeCertificate.issueDate).toLocaleDateString(isRtl ? "ar-EG" : "en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    })
+  const formattedDate = activeCertificate.achievedAt
+    ? new Date(activeCertificate.achievedAt).toLocaleDateString(isRtl ? "ar-EG" : "en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
     : "—";
-
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" dir={isRtl ? "rtl" : "ltr"}>
@@ -94,9 +75,6 @@ export default function ViewCertificateModal({
               <h3 className="text-base font-bold text-[#163f5f]">
                 {t("modals.viewCertificate.title", "Certificate Details")}
               </h3>
-              <p className="text-xs text-[#8b9ab0] font-mono">
-                {activeCertificate.credentialId}
-              </p>
             </div>
           </div>
           <button
@@ -189,7 +167,6 @@ export default function ViewCertificateModal({
           >
             {t("common.close", "Close")}
           </button>
-       
         </div>
       </div>
     </div>

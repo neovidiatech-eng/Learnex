@@ -1,4 +1,5 @@
 export type Type = "TEACHER" | "GENERAL";
+export type CommissionType = "FIXED" | "PERCENTAGE";
 
 export interface SettingsTranslation {
     id: string;
@@ -30,7 +31,7 @@ export interface SettingsResponse {
         pages: Settings[];
         pagination: Pagination;
     };
-}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+}
 
 export interface UpdatePagePayload {
     title: string;
@@ -94,6 +95,21 @@ export interface AppInfoResponse {
     appName?: string;
     aboutUs?: string;
     copyright?: string;
+}
+
+export interface CommissionPayload {
+    commissionType: CommissionType;
+    commissionValue: string;
+
+}
+
+export interface CommissionResponse {
+    message: string;
+    data: {
+        commissionType: CommissionType;
+        commissionValue: string;
+        updatedAt: string;
+    }
 }
 
 export type GetAppInfoPayload = AppInfoResponse;
