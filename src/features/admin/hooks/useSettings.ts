@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getSettings, updatePageContent, updateAppInfo, getAppInfo } from "../services/settingsService";
-import type { UpdatePagePayload, UpdateAppInfoPayload } from "../../../types/settings";
+import { getSettings, updatePageContent, updateAppInfo, getAppInfo, getCommission, updateCommission } from "../services/settingsService";
+import type { UpdatePagePayload, UpdateAppInfoPayload, CommissionPayload } from "../../../types/settings";
 
 export const useSettings = (
     page: number = 1,
@@ -44,3 +44,20 @@ export const useUpdateAppInfo = () => {
         },
     });
 };
+
+export const useGetCommission = () => {
+    return useQuery({
+        queryKey: ['commission'],
+        queryFn: () => getCommission(),
+    })
+}
+
+export const useUpdateCommission = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: CommissionPayload) => updateCommission(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['commission'] });
+        },
+    })
+}

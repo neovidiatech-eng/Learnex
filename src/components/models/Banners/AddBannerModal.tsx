@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { X, UploadCloud, Trash2, Loader2, Image as ImageIcon, Edit } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { AddBannerSchema, EditBannerSchema, type BannerFormData } from "../../../lib/schema/BannerSchema";
+import { useTranslation } from "react-i18next";
+import { getBannerSchema, type BannerFormData } from "../../../lib/schema/BannerSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateBanner, useUpdateBanner } from "../../../features/admin/hooks/useBanners";
 import type { Banners } from "../../../types/banners";
@@ -33,6 +34,9 @@ const getBannerImageUrl = (banner?: Banners | null) => {
 };
 
 export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBannerModalProps) {
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
+
     const isEditMode = Boolean(bannerToEdit);
     const { mutate: createBanner, isPending: isCreating } = useCreateBanner();
     const { mutate: updateBanner, isPending: isUpdating } = useUpdateBanner();
@@ -40,6 +44,8 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
     const [serverError, setServerError] = useState<string | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+    const schema = useMemo(() => getBannerSchema(isEditMode, t), [isEditMode, t]);
 
     const {
         register,
@@ -49,12 +55,13 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
         watch,
         formState: { errors }
     } = useForm<BannerFormData>({
-        resolver: zodResolver(isEditMode ? EditBannerSchema : AddBannerSchema),
+        resolver: zodResolver(schema),
         defaultValues: {
             image: undefined,
             isActive: false,
             actionType: "NONE",
             targetId: "",
+            order: 1,
             translations: {
                 en: {
                     title: "",
@@ -75,14 +82,15 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
     useEffect(() => {
         if (isOpen && bannerToEdit) {
-            const enTrans = bannerToEdit.translations?.find((t) => t.locale === "en");
-            const arTrans = bannerToEdit.translations?.find((t) => t.locale === "ar");
+            const enTrans = bannerToEdit.translations?.find((tr) => tr.locale === "en");
+            const arTrans = bannerToEdit.translations?.find((tr) => tr.locale === "ar");
 
             reset({
                 image: undefined,
                 isActive: bannerToEdit.isActive ?? true,
                 actionType: bannerToEdit.actionType || "NONE",
                 targetId: bannerToEdit.targetId || "",
+                order: bannerToEdit.order ?? 1,
                 translations: {
                     en: {
                         title: enTrans?.title || "",
@@ -101,9 +109,10 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
         } else if (isOpen && !bannerToEdit) {
             reset({
                 image: undefined,
-                isActive: true ,
+                isActive: false,
                 actionType: "NONE",
                 targetId: "",
+                order: 1,
                 translations: {
                     en: { title: "", subtitle: "", buttonText: "" },
                     ar: { title: "", subtitle: "", buttonText: "" }
@@ -154,6 +163,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
         formData.append("actionType", data.actionType);
         formData.append("isActive", String(data.isActive));
         formData.append("targetId", data.targetId || "");
+        formData.append("order", data.order.toString());
 
         const translations = [
             {
@@ -182,7 +192,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                         const msg =
                             err?.response?.data?.message ||
                             err?.response?.data?.error ||
-                            "Failed to update banner. Please check your data.";
+                            t("modals.banners.updateError", "Failed to update banner. Please check your data.");
                         setServerError(msg);
                     },
                 }
@@ -196,7 +206,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                     const msg =
                         err?.response?.data?.message ||
                         err?.response?.data?.error ||
-                        "Failed to create banner. Please check your data.";
+                        t("modals.banners.createError", "Failed to create banner. Please check your data.");
                     setServerError(msg);
                 },
             });
@@ -206,7 +216,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" dir={isRtl ? 'rtl' : 'ltr'}>
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -223,10 +233,10 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-[#163f5f]">
-                                {isEditMode ? "Edit Banner" : "Add New Banner"}
+                                {isEditMode ? t("modals.banners.editTitle", "Edit Banner") : t("modals.banners.addTitle", "Add New Banner")}
                             </h2>
                             <p className="text-xs text-gray-400">
-                                {isEditMode ? "Update banner details and settings" : "Create and publish an advertising banner"}
+                                {isEditMode ? t("modals.banners.editDesc", "Update banner details and settings") : t("modals.banners.addDesc", "Create and publish an advertising banner")}
                             </p>
                         </div>
                     </div>
@@ -252,7 +262,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                     {/* Image Upload Area with Preview */}
                     <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-semibold text-gray-700">
-                            Banner Image {!isEditMode && <span className="text-red-500">*</span>}
+                            {t("modals.banners.bannerImage", "Banner Image")} {!isEditMode && <span className="text-red-500">*</span>}
                         </label>
                         {imagePreview ? (
                             <div className="relative rounded-xl overflow-hidden border border-slate-200 h-44 w-full bg-slate-50 group">
@@ -263,7 +273,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                 />
                                 <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                                     <label className="px-3 py-1.5 bg-white text-[#163f5f] text-xs font-semibold rounded-lg shadow-sm hover:bg-slate-50 cursor-pointer transition-colors">
-                                        Change Image
+                                        {t("modals.banners.changeImage", "Change Image")}
                                         <input
                                             type="file"
                                             accept="image/*"
@@ -275,7 +285,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                         type="button"
                                         onClick={removeImage}
                                         className="p-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors cursor-pointer"
-                                        title="Remove image"
+                                        title={t("modals.banners.removeImage", "Remove image")}
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
@@ -293,9 +303,14 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                     <UploadCloud className="w-5 h-5" />
                                 </div>
                                 <p className="text-xs font-semibold text-slate-700">
-                                    <span className="text-[#163f5f] group-hover:underline">Click to upload banner image</span> or drag & drop
+                                    <span className="text-[#163f5f] group-hover:underline">
+                                        {t("modals.banners.clickToUpload", "Click to upload banner image")}
+                                    </span>{" "}
+                                    {t("modals.banners.orDragAndDrop", "or drag & drop")}
                                 </p>
-                                <p className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP recommended</p>
+                                <p className="text-[11px] text-slate-400 mt-0.5">
+                                    {t("modals.banners.imageFormats", "PNG, JPG, WEBP recommended")}
+                                </p>
                             </label>
                         )}
                         {errors.image && (
@@ -306,16 +321,18 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                     {/* Translations: English & Arabic Columns */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#f8fafc] rounded-2xl border border-slate-100">
                         {/* English Fields */}
-                        <div className="flex flex-col gap-3">
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">English Details</h3>
+                        <div className="flex flex-col gap-3" dir="ltr">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">
+                                {t("modals.banners.englishDetails", "English Details")}
+                            </h3>
 
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-gray-600">
-                                    Banner Title <span className="text-red-500">*</span>
+                                    {t("modals.banners.bannerTitle", "Banner Title")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="e.g. Autumn Sale"
+                                    placeholder={t("modals.banners.bannerTitlePlaceholderEn", "e.g. Autumn Sale")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.title
                                             ? 'border-red-400 focus:ring-red-400/20'
                                             : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
@@ -329,11 +346,11 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-gray-600">
-                                    Banner Subtitle <span className="text-red-500">*</span>
+                                    {t("modals.banners.bannerSubtitle", "Banner Subtitle")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="e.g. Up to 50% off"
+                                    placeholder={t("modals.banners.bannerSubtitlePlaceholderEn", "e.g. Up to 50% off")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.subtitle
                                             ? 'border-red-400 focus:ring-red-400/20'
                                             : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
@@ -347,11 +364,11 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-gray-600">
-                                    Button Text <span className="text-red-500">*</span>
+                                    {t("modals.banners.buttonText", "Button Text")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="e.g. Join Now"
+                                    placeholder={t("modals.banners.buttonTextPlaceholderEn", "e.g. Join Now")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.buttonText
                                             ? 'border-red-400 focus:ring-red-400/20'
                                             : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
@@ -366,15 +383,17 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
                         {/* Arabic Fields */}
                         <div className="flex flex-col gap-3" dir="rtl">
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">البيانات بالعربية</h3>
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">
+                                {t("modals.banners.arabicDetails", "البيانات بالعربية")}
+                            </h3>
 
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-gray-600">
-                                    عنوان البانر <span className="text-red-500">*</span>
+                                    {t("modals.banners.bannerTitle", "عنوان البانر")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="مثال: خصم الخريف"
+                                    placeholder={t("modals.banners.bannerTitlePlaceholderAr", "مثال: خصم الخريف")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.title
                                             ? 'border-red-400 focus:ring-red-400/20'
                                             : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
@@ -388,11 +407,11 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-gray-600">
-                                    وصف البانر <span className="text-red-500">*</span>
+                                    {t("modals.banners.bannerSubtitle", "وصف البانر")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="مثال: خصومات تصل إلى 50%"
+                                    placeholder={t("modals.banners.bannerSubtitlePlaceholderAr", "مثال: خصومات تصل إلى 50%")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.subtitle
                                             ? 'border-red-400 focus:ring-red-400/20'
                                             : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
@@ -406,11 +425,11 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
                             <div className="flex flex-col gap-1">
                                 <label className="text-xs font-medium text-gray-600">
-                                    نص زر البانر <span className="text-red-500">*</span>
+                                    {t("modals.banners.buttonText", "نص زر البانر")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="مثال: اشترك الآن"
+                                    placeholder={t("modals.banners.buttonTextPlaceholderAr", "مثال: اشترك الآن")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.buttonText
                                             ? 'border-red-400 focus:ring-red-400/20'
                                             : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
@@ -427,17 +446,19 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                     {/* Target and Action Type */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-xs font-semibold text-gray-700">Action Type</label>
+                            <label className="text-xs font-semibold text-gray-700">
+                                {t("banners.actionType", "Action Type")}
+                            </label>
                             <select
                                 className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all bg-white cursor-pointer"
                                 {...register('actionType')}
                             >
-                                <option value="NONE">NONE</option>
-                                <option value="COURSES">COURSES</option>
-                                <option value="DISCOUNT_ON_COURSES">DISCOUNT ON COURSES</option>
-                                <option value="CATEGORIES">CATEGORIES</option>
-                                <option value="INSTRUCTORS">INSTRUCTORS</option>
-                                <option value="EXTERNAL_URL">EXTERNAL URL</option>
+                                <option value="NONE">{t("banners.actionTypes.NONE", "NONE")}</option>
+                                <option value="COURSES">{t("banners.actionTypes.COURSES", "COURSES")}</option>
+                                <option value="DISCOUNT_ON_COURSES">{t("banners.actionTypes.DISCOUNT_ON_COURSES", "DISCOUNT ON COURSES")}</option>
+                                <option value="CATEGORIES">{t("banners.actionTypes.CATEGORIES", "CATEGORIES")}</option>
+                                <option value="INSTRUCTORS">{t("banners.actionTypes.INSTRUCTORS", "INSTRUCTORS")}</option>
+                                <option value="EXTERNAL_URL">{t("banners.actionTypes.EXTERNAL_URL", "EXTERNAL URL")}</option>
                             </select>
                             {errors.actionType && (
                                 <span className="text-xs text-red-500">{errors.actionType.message}</span>
@@ -446,11 +467,11 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
                         <div className="flex flex-col gap-1.5">
                             <label className="text-xs font-semibold text-gray-700">
-                                Banner Target {actionType !== "NONE" && <span className="text-red-500">*</span>}
+                                {t("banners.bannerTarget", "Banner Target")} {actionType !== "NONE" && <span className="text-red-500">*</span>}
                             </label>
                             <input
                                 type="text"
-                                placeholder={actionType === "NONE" ? "Optional for NONE" : "Target ID or URL"}
+                                placeholder={actionType === "NONE" ? t("modals.banners.targetPlaceholderOptional", "Optional for NONE") : t("modals.banners.targetPlaceholder", "Target ID or URL")}
                                 disabled={actionType === "NONE"}
                                 className={`w-full border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${actionType === "NONE"
                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
@@ -466,25 +487,44 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                         </div>
                     </div>
 
-                    {/* Active Status Checkbox */}
-                    <div className="flex items-center gap-2 pt-1">
-                        <ToggleButton
-                            checked={Boolean(isActive)}
-                            disabled={isPending}
-                            onChange={(checked) =>
-                                setValue("isActive", checked, { shouldValidate: true, shouldDirty: true })
-                            }
-                        />
-                        <label
-                            onClick={() => {
-                                if (!isPending) {
-                                    setValue("isActive", !isActive, { shouldValidate: true, shouldDirty: true });
+                    {/* Active Status Checkbox and Order */}
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center gap-2 pt-1">
+                            <ToggleButton
+                                checked={Boolean(isActive)}
+                                disabled={isPending}
+                                onChange={(checked) =>
+                                    setValue("isActive", checked, { shouldValidate: true, shouldDirty: true })
                                 }
-                            }}
-                            className="text-xs font-semibold text-gray-700 cursor-pointer select-none"
-                        >
-                            Banner Is Active
-                        </label>
+                            />
+                            <label
+                                onClick={() => {
+                                    if (!isPending) {
+                                        setValue("isActive", !isActive, { shouldValidate: true, shouldDirty: true });
+                                    }
+                                }}
+                                className="text-xs font-semibold text-gray-700 cursor-pointer select-none"
+                            >
+                                {t("modals.banners.bannerIsActive", "Banner Is Active")}
+                            </label>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="order" className="block text-xs font-semibold text-gray-700 mb-1">
+                                {t("banners.order", "Order")}
+                            </label>
+                            <input
+                                type="number"
+                                id="order"
+                                min={1}
+                                className={`w-full px-3 py-2 rounded-xl text-xs border transition-all ${errors.order
+                                        ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
+                                        : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'}`}
+                                {...register('order', { valueAsNumber: true })}
+                            />
+                            {errors.order && (
+                                <span className="text-xs text-red-500">{errors.order.message}</span>
+                            )}
+                        </div>
                     </div>
 
                     {/* Footer Buttons */}
@@ -495,7 +535,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                             onClick={handleClose}
                             className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50"
                         >
-                            Cancel
+                            {t("common.cancel", "Cancel")}
                         </button>
                         <button
                             type="submit"
@@ -505,10 +545,10 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                             {isPending ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>{isEditMode ? "Updating Banner..." : "Adding Banner..."}</span>
+                                    <span>{isEditMode ? t("modals.banners.updating", "Updating Banner...") : t("modals.banners.creating", "Adding Banner...")}</span>
                                 </>
                             ) : (
-                                <span>{isEditMode ? "Save Changes" : "Add Banner"}</span>
+                                <span>{isEditMode ? t("modals.banners.saveChanges", "Save Changes") : t("modals.banners.addBanner", "Add Banner")}</span>
                             )}
                         </button>
                     </div>

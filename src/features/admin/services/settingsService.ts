@@ -4,7 +4,9 @@ import type {
     UpdatePagePayload,
     UpdatePageResponse,
     UpdateAppInfoPayload,
-    AppInfoResponse
+    AppInfoResponse,
+    CommissionPayload,
+    CommissionResponse,
 } from "../../../types/settings";
 
 export const getSettings = async (
@@ -61,3 +63,14 @@ export const updateAppInfo = async (
     );
     return response.data;
 };
+
+
+export const getCommission = async () => {
+    const response = await api.get<CommissionResponse>('/api/v1/admin/settings/commission');
+    return response.data
+}
+
+export const updateCommission = async (data: CommissionPayload) => {
+    const response = await api.patch<CommissionResponse>('/api/v1/admin/settings/commission', data)
+    return response.data
+}
