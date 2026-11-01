@@ -8,6 +8,7 @@ import StudentModel from '../../../components/models/Student/AddModel'
 import ViewModel from '../../../components/models/Student/ViewModel'
 import EditModel from '../../../components/models/Student/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
+import Pagination from '../../../components/ui/Pagination'
 
 import { useDeleteStudent, useExportStudents, useStudentById, useStudents } from '../hooks/useStudents'
 import type { Student } from '../../../types/student'
@@ -63,33 +64,45 @@ export default function Students() {
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false) 
 
-  const [page, setPage] = useState<string>("1")
-  const [limit] = useState<string>("10")
+  const [page, setPage] = useState<number>(1)
+  const [limit] = useState<number>(10)
   const [searchTerm, setSearchTerm] = useState<string>("")
   const [debouncedSearch, setDebouncedSearch] = useState<string>("")
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("")
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm)
-    }, 3000)
+      setPage(1)
+    }, 400)
 
     return () => clearTimeout(timer)
   }, [searchTerm])
 
-  const {data:studentsData,isLoading , error ,isError}=useStudents(page,limit,debouncedSearch,status);
+  const { data: studentsData, isLoading, error, isError } = useStudents(page, limit, debouncedSearch, status)
 
-const {
-   data: studentDetails,
-  isLoading: isStudentLoading,
-} = useStudentById(selectedStudent?.id || "" , isViewModelOpen)
+  const {
+    data: studentDetails,
+    isLoading: isStudentLoading,
+  } = useStudentById(selectedStudent?.id || "", isViewModelOpen)
 
-const { mutate: exportStudents, isPending, isLoading: isExportingLoading } = useExportStudents() as any;
-const isExporting = isPending || isExportingLoading;
+  const { mutate: exportStudents, isPending, isLoading: isExportingLoading } = useExportStudents() as any
+  const isExporting = isPending || isExportingLoading
 
-const {mutate: deleteStudentMutation}=useDeleteStudent(selectedStudent?.id || "")
+  const { mutate: deleteStudentMutation } = useDeleteStudent(selectedStudent?.id || "")
 
- const students = studentsData?.data.students ?? []
+  const students = studentsData?.data?.students ?? []
+  const paginationData = studentsData?.data?.pagination
+  const pagination = useMemo(() => {
+    if (!paginationData) return null
+    return {
+      page: Number(paginationData.page) || page,
+      limit: Number(paginationData.limit) || limit,
+      totalItems: Number(paginationData.totalItems) || 0,
+      totalPages: Number(paginationData.totalPages) || 1,
+      hasNextPage: Boolean(paginationData.hasNextPage),
+    }
+  }, [paginationData, page, limit])
 
   const { t, i18n } = useTranslation()
   const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar')
@@ -238,7 +251,7 @@ const {mutate: deleteStudentMutation}=useDeleteStudent(selectedStudent?.id || ""
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="page-title">{t('students.title')}</h1>
-          <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{t('students.found', { count: students?.length })}</p>
+          <p className="text-[#8b9ab0] text-[14px] font-medium m-0">{t('students.found', { count: pagination?.totalItems ?? students?.length })}</p>
         </div>
         <AddButton onClick={() => setIsAddModelOpen(true)}>{t('students.addStudent')}</AddButton>
       </div>
@@ -265,7 +278,7 @@ const {mutate: deleteStudentMutation}=useDeleteStudent(selectedStudent?.id || ""
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
-                setPage("1")
+                setPage(1)
               }}
               className={`h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] ${isRtl ? 'pr-4 pl-9' : 'pl-4 pr-9'} outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors`}>
                   <option value="">{t('status.allStatus')}</option>
@@ -312,9 +325,17 @@ const {mutate: deleteStudentMutation}=useDeleteStudent(selectedStudent?.id || ""
         {isLoading ? (
           <TableSkeleton />
         ) : (
-          <Table data={students} columns={columns as any} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
+          <Table data={students} columns={columns as any} pagination={false} className="border-none shadow-none rounded-none" />
         )}
       </div>
+      {!isLoading && pagination && (
+        <Pagination
+          pagination={pagination}
+          page={page}
+          setPage={setPage}
+          itemName={t('students.title')}
+        />
+      )}
 
       <StudentModel isOpen={isAddModelOpen} onClose={() => setIsAddModelOpen(false)} />
       <DeleteModal isOpen={isDeleteModelOpen} onClose={() => setIsDeleteModelOpen(false)} name={selectedStudent?.user?.fullName || ''} onDelete={() => { deleteStudentMutation(); setIsDeleteModelOpen(false); }} />

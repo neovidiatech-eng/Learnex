@@ -1,7 +1,7 @@
 import api from "../../../lib/axios";
 import type { CreateTeacher, Teacher, TeacherListResponse } from "../../../types/teacher";
 
-export const getAllTeachers = async (page:string,limit:string,search?:string,status?:string): Promise<TeacherListResponse> => {
+export const getAllTeachers = async (page: number | string, limit: number | string, search?: string, status?: string): Promise<TeacherListResponse> => {
     const params: any = { page, limit };
     if (search) params.search = search;
     if (status) params.status = status;

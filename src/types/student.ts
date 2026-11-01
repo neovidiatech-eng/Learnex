@@ -52,10 +52,10 @@ export interface Student {
 }
 
 export interface Pagination {
-  page: number;
-  limit: number;
-  totalItems: number;
-  totalPages: number;
+  page: number|string;
+  limit: number|string;
+  totalItems: number|string;
+  totalPages: number|string;
   hasNextPage: boolean;
 }
 

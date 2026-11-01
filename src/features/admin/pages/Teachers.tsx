@@ -12,6 +12,7 @@ import { useDeleteTeacher, useExportTeachers, useTeacherById, useTeachers } from
 import type { Teacher } from '../../../types/teacher'
 import UploadCV from '../../../components/models/Teacher/UploadCV'
 import AssignCoursesModal from '../../../components/models/Teacher/AssignCoursesModal'
+import Pagination from '../../../components/ui/Pagination'
 
 const getStatusColor = (status: string) => {
   switch (status?.toUpperCase()) {
@@ -32,6 +33,7 @@ const ActionMenu = ({ onAssignCourses }: { onAssignCourses: () => void }) => {
   const { i18n } = useTranslation();
   const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
 
+
   return (
     <div className="relative">
       <button
@@ -45,7 +47,7 @@ const ActionMenu = ({ onAssignCourses }: { onAssignCourses: () => void }) => {
 
       {isOpen && (
         <div className={`absolute ${isRtl ? 'left-0' : 'right-0'} top-full mt-1 w-48 bg-white rounded-lg shadow-[0_4px_20px_rgba(22,63,95,0.08)] border border-primary/5 py-1.5 z-10 animate-in fade-in zoom-in-95 duration-100`}>
-          <button 
+          <button
             onMouseDown={(e) => {
               e.preventDefault();
               onAssignCourses();
@@ -75,8 +77,8 @@ export default function Teachers() {
   const [isUploadCVOpen, setIsUploadCVOpen] = useState(false)
   const [isAssignCoursesModalOpen, setIsAssignCoursesModalOpen] = useState(false)
 
-  const [page] = useState<string>("1")
-  const [limit] = useState<string>("10")
+  const [page, setPage] = useState<number>(1)
+  const [limit] = useState<number>(10)
   const [searchTerm, setSearchTerm] = useState<string>("")
   const [debouncedSearch, setDebouncedSearch] = useState<string>("")
   const [status, setStatus] = useState("")
@@ -86,7 +88,8 @@ export default function Teachers() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm)
-    }, 3000)
+      setPage(1)
+    }, 400)
 
     return () => clearTimeout(timer)
   }, [searchTerm])
@@ -98,6 +101,17 @@ export default function Teachers() {
   const { mutate: deleteTeacherMutation } = useDeleteTeacher(selectedTeacher?.id || "")
 
   const teachers = teachersData?.data.teachers ?? []
+  const paginationData = teachersData?.data?.pagination
+  const pagination = useMemo(() => {
+    if (!paginationData) return null
+    return {
+      page: Number(paginationData.page) || page,
+      limit: Number(paginationData.limit) || limit,
+      totalItems: Number(paginationData.totalItems) || 0,
+      totalPages: Number(paginationData.totalPages) || 1,
+      hasNextPage: Boolean(paginationData.hasNextPage),
+    }
+  }, [paginationData, page, limit])
 
   const columns: any = useMemo(() => [
     columnHelper.accessor((row) => row.user.fullName, {
@@ -166,8 +180,8 @@ export default function Teachers() {
       header: t('common.actions'),
       cell: (info) => (
         <div className="flex items-center gap-3 text-[#b0c0d0] relative">
-          <button 
-            className="hover:text-primary transition-colors cursor-pointer" 
+          <button
+            className="hover:text-primary transition-colors cursor-pointer"
             aria-label={t('common.view')}
             title={t('common.view')}
             onClick={() => {
@@ -177,8 +191,8 @@ export default function Teachers() {
           >
             <EyeIcon className='w-4 h-4' />
           </button>
-          <button 
-            className="hover:text-primary transition-colors cursor-pointer" 
+          <button
+            className="hover:text-primary transition-colors cursor-pointer"
             aria-label={t('common.edit')}
             title={t('common.edit')}
             onClick={() => {
@@ -188,8 +202,8 @@ export default function Teachers() {
           >
             <Edit className='w-4 h-4' />
           </button>
-          <button 
-            className="hover:text-red-500 transition-colors cursor-pointer" 
+          <button
+            className="hover:text-red-500 transition-colors cursor-pointer"
             aria-label={t('common.delete')}
             title={t('common.delete')}
             onClick={() => {
@@ -237,9 +251,12 @@ export default function Teachers() {
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative">
-              <select 
+              <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={(e) => {
+                setStatus(e.target.value)
+                setPage(1)
+              }}
                 className={`h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] ${isRtl ? 'pr-4 pl-9' : 'pl-4 pr-9'} outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors`}>
                 <option value="">{t('status.allStatus')}</option>
                 <option value="ACTIVE">{t('status.active')}</option>
@@ -253,7 +270,7 @@ export default function Teachers() {
               </svg>
             </div>
 
-            <button 
+            <button
               onClick={() => {
                 exportTeachers(undefined, {
                   onSuccess: (blob: any) => {
@@ -278,18 +295,28 @@ export default function Teachers() {
         </div>
 
         {/* Table */}
-        <Table data={teachers} columns={columns} pagination={true} pageSize={8} className="border-none shadow-none rounded-none" />
+        <Table data={teachers} columns={columns} pagination={false} className="border-none shadow-none rounded-none" />
       </div>
 
+      {!isTeacherLoading && pagination && (
+        <Pagination
+          pagination={pagination}
+          page={page}
+          setPage={setPage}
+          itemName={t('teachers.title')}
+        />
+      )}
+
+
       <TeacherModel isOpen={isModelOpen} onClose={() => setIsModelOpen(false)} />
-      <DeleteModal 
-        isOpen={isDeleteModelOpen} 
-        onClose={() => setIsDeleteModelOpen(false)} 
-        name={selectedTeacher?.user.fullName || ""} 
+      <DeleteModal
+        isOpen={isDeleteModelOpen}
+        onClose={() => setIsDeleteModelOpen(false)}
+        name={selectedTeacher?.user.fullName || ""}
         onDelete={() => {
           deleteTeacherMutation();
           setIsDeleteModelOpen(false);
-        }} 
+        }}
       />
       <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} teacher={teacherDetails || null} isLoading={isTeacherLoading} />
       <EditModel isOpen={isEditModelOpen} onClose={() => setIsEditModelOpen(false)} teacher={selectedTeacher} />
