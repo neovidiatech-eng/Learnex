@@ -35,11 +35,20 @@ export default function ViewCertificateModal({
           id: certSource.id,
           studentName: certSource.student?.user?.fullName || "Student",
           studentEmail: certSource.student?.user?.email || "",
-          courseName: certSource.course?.name || certSource.course?.title || "—",
+          courseName:
+            (certSource as any).course?.name ||
+            (certSource as any).course?.title ||
+            (certSource as any).course?.translations?.find?.((t: any) => t.locale === (i18n.language?.startsWith("ar") ? "ar" : "en"))?.title ||
+            (certSource as any).course?.translations?.[0]?.title ||
+            "—",
           courseType: certSource.courseType === "teacher_course" ? "Teacher Course" : "Course",
-          achievedAt: certSource.achivedAt || "",
-          instructorName: certSource.course?.teacher?.user?.fullName || "—",
-          grade: undefined,
+          achievedAt: certSource.achivedAt || (certSource as any).achievedAt || (certSource as any).createdAt || "",
+          instructorName:
+            (certSource as any).course?.teacher?.user?.fullName ||
+            (certSource as any).course?.teacher?.fullName ||
+            (certSource as any).course?.instructor?.fullName ||
+            "—",
+          grade: (certSource as any).grade,
         }
     : null;
 

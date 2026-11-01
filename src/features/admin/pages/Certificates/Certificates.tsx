@@ -72,11 +72,15 @@ export default function Certificates() {
 
   const certificates: CertificateItem[] = useMemo(() => {
     if (rawItems.length > 0) {
+      const currentLang = i18n.language?.startsWith("ar") ? "ar" : "en";
       return rawItems.map((item) => ({
         id: item.id,
         studentName: item.student?.user?.fullName || "Student",
         studentEmail: item.student?.user?.email || "",
-        courseName: item.course?.name || item.course?.title || "—",
+        courseName:item.course?.name || item.title ||
+          item.course?.translations?.find?.((t: any) => t.locale === currentLang)?.title ||
+          item.course?.translations?.[0]?.title ||
+          "—",
         courseType: item.courseType === "teacher_course" ? "Teacher Course" : "Course",
         achievedAt: item.achivedAt || item.achievedAt || item.createdAt || "",
         instructorName:
@@ -88,7 +92,7 @@ export default function Certificates() {
       }));
     }
     return [];
-  }, [rawItems]);
+  }, [rawItems, i18n.language]);
 
   const filteredCertificates = useMemo(() => {
     if (!debouncedSearch.trim()) return certificates;

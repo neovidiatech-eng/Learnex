@@ -100,7 +100,7 @@ export interface Course {
     tags: string[];
     hasCertificate: boolean;
     scheduledAt: string | null;
-    categoryId: string;
+    categoryId: string; 
     instructorId: string;
     createdAt: string;
     updatedAt: string;

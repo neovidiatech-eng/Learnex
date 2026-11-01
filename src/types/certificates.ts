@@ -1,4 +1,7 @@
+import type { Course } from "./course";
+
 export type CourseType = "teacher_course" | "course";
+
 
 export interface StudentUser {
     id: string;
@@ -34,16 +37,6 @@ export interface Teacher {
     user?: TeacherUser;
     id?: string;
     fullName?: string;
-}
-
-export interface Course {
-    id: string;
-    teacherId?: string;
-    categoryId?: string;
-    name?: string;
-    title?: string;
-    teacher?: Teacher;
-    instructorId?: string;
 }
 
 export interface Certificates {
