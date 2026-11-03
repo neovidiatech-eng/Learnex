@@ -163,7 +163,8 @@
     "noRecentActivity": "لا توجد نشاطات حديثة",
     "noRecentNotifications": "لا توجد إشعارات حديثة",
     "viewAll": "عرض الكل",
-    "failedToLoad": "تعذر تحميل بيانات لوحة التحكم"
+    "failedToLoad": "تعذر تحميل بيانات لوحة التحكم",
+    "totalEnrolledStudentsYear":"جمالي الطلاب المسجلين خلال العام"
   },
   "students": {
     "title": "الطلاب",
@@ -499,7 +500,31 @@
     "modalTitle": "تفاصيل المعاملة",
     "amount": "المبلغ",
     "transactionType": "نوع المعاملة",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "colTxnId": "رقم المعاملة",
+    "colStudent": "الطالب",
+    "colCourse": "الكورس",
+    "colMethod": "طريقة الدفع",
+    "colRef": "المرجع",
+    "studentInfo": "بيانات الطالب",
+    "courseInfo": "بيانات الكورس",
+    "financialBreakdown": "التفاصيل المالية",
+    "teacherEarnings": "أرباح المعلم",
+    "platformCommission": "عمولة المنصة",
+    "commissionValue": "نسبة العمولة",
+    "commissionType": "نوع العمولة",
+    "totalAmount": "المبلغ الإجمالي",
+    "referenceCode": "كود المرجع",
+    "paymentProvider": "مزود الدفع",
+    "confirmedAt": "تاريخ التأكيد",
+    "createdAt": "تاريخ الإنشاء",
+    "action": "الإجراء",
+    "teacherCourse": "كورس معلم",
+    "course": "كورس",
+    "teacher": "المعلم",
+    "email": "البريد الإلكتروني",
+    "studentId": "معرف الطالب",
+    "courseId": "معرف الكورس"
   },
   "activity": {
     "title": "سجل النشاطات",

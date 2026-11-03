@@ -15,19 +15,11 @@ import { useTranslation } from "react-i18next";
 import { useGetFinanceOverView } from "../hooks/useFinance";
 import type { Card } from "../../../types/finance";
 import { useExportExcel } from "../hooks/useFinance";
+import type { Transactions } from "../../../types/transaction";
+import { useGetTransactionById } from "../hooks/useTransaction";
+import ViewTransicationModal from "../../../components/models/ViewTransicationModal";
 
-interface Transactions {
-  id: string | number;
-  user: string;
-  course: string;
-  amount: string;
-  date: string;
-  method: string;
-  status: string;
-  statusLabel?: string;
-}
-
-const columnHelper = createColumnHelper<Transactions>();
+const columnHelper = createColumnHelper<any>();
 
 export default function Finance() {
   const { t, i18n } = useTranslation();
@@ -35,9 +27,13 @@ export default function Finance() {
   const currentLocale = i18n.language?.startsWith("ar") ? "ar" : "en";
   const { mutate: exportExcel, isPending: isExporting } = useExportExcel();
   const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedRow, setSelectedRow] = useState<Transactions | null>(null);
 
   const { data: finance } = useGetFinanceOverView(selectedYear, currentLocale);
   const payload = finance?.data;
+  const { data: transactionDetails, isLoading: transactionLoading } = useGetTransactionById(selectedId);
 
   useEffect(() => {
     if (payload?.year && payload.year !== selectedYear) {
@@ -131,45 +127,72 @@ export default function Finance() {
     }));
   }, [payload?.revenueTrend, isRtl]);
 
-  const transactionsList: Transactions[] = useMemo(() => {
+  const transactionsList = useMemo(() => {
     const raw = payload?.recentTransactions;
     if (!Array.isArray(raw)) return [];
-    return raw.map((item, idx) => ({
-      id: item.transactionNumber || (item.id ? `TXN-${String(item.id).slice(0, 8)}` : `TXN-${idx + 1}`),
-      user: item.student?.name || "Student",
-      course: item.course?.title || "—",
-      amount: typeof item.amount === "number" ? `$${item.amount.toLocaleString()}` : String(item.amount ?? "$0"),
-      date: item.date || "",
-      method: item.paymentMethod || "VISA",
-      status: item.status || "COMPLETED",
-      statusLabel: item.statusLabel,
-    }));
+    return raw;
   }, [payload?.recentTransactions]);
 
+  const handleViewTransaction = (transaction: any) => {
+    setSelectedRow(transaction as Transactions);
+    if (transaction?.id) {
+      setSelectedId(String(transaction.id));
+    }
+    setIsOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsOpen(false);
+    setSelectedId(null);
+    setSelectedRow(null);
+  };
+
+  const modalTransaction: Transactions | null = useMemo(() => {
+    const raw = transactionDetails?.data as any;
+    if (raw) {
+      const item = raw.transaction || (Array.isArray(raw.transactions) ? raw.transactions[0] : raw);
+      if (item && (item.id || item.transactionNumber)) {
+        return item as Transactions;
+      }
+    }
+    return selectedRow;
+  }, [transactionDetails, selectedRow]);
+
   const columns: any[] = useMemo(() => [
-    columnHelper.accessor("id", {
+    columnHelper.accessor((row: any) => row.transactionNumber || (row.id ? `TXN-${String(row.id).slice(0, 8)}` : "—"), {
+      id: "id",
       header: t("finance.colTxnId"),
       cell: (info) => (
         <span className="text-primary font-mono">{info.getValue()}</span>
       ),
     }),
-    columnHelper.accessor("user", {
+    columnHelper.accessor((row: any) => row.student?.name || "Student", {
+      id: "user",
       header: t("finance.colStudent"),
       cell: (info) => <span className="text-[#4b5563]">{info.getValue()}</span>,
     }),
-    columnHelper.accessor("course", {
+    columnHelper.accessor((row: any) => row.course?.title || "—", {
+      id: "course",
       header: t("finance.colCourse"),
       cell: (info) => <span className="text-[#4b5563] truncate max-w-62.5 block">{info.getValue()}</span>,
     }),
     columnHelper.accessor("amount", {
       header: t("finance.colAmount"),
-      cell: (info) => <span className="font-semibold text-primary">{info.getValue()}</span>,
+      cell: (info) => {
+        const val = info.getValue();
+        return (
+          <span className="font-semibold text-primary">
+            {typeof val === "number" ? `$${val.toLocaleString()}` : String(val ?? "$0")}
+          </span>
+        );
+      },
     }),
     columnHelper.accessor("date", {
       header: t("finance.colDate"),
-      cell: (info) => <span className="text-gray-400">{info.getValue()}</span>,
+      cell: (info) => <span className="text-gray-400">{info.getValue() || "—"}</span>,
     }),
-    columnHelper.accessor("method", {
+    columnHelper.accessor((row: any) => row.paymentMethod || "VISA", {
+      id: "method",
       header: t("finance.colMethod"),
       cell: (info) => <span className="text-[#4b5563]">{info.getValue()}</span>,
     }),
@@ -198,10 +221,16 @@ export default function Finance() {
     columnHelper.display({
       id: "actions",
       header: t("finance.colActions"),
-      cell: () => (
+      cell: (info) => (
         <div className="flex items-center justify-center gap-1 text-[#b0c0d0]">
-          <Receipt className="w-4 h-4 cursor-pointer hover:text-primary" />
-          {/* <RefreshCw className="w-4 h-4 cursor-pointer hover:text-primary" /> */}
+          <button
+            type="button"
+            onClick={() => handleViewTransaction(info.row.original)}
+            className="hover:text-primary transition-colors cursor-pointer p-1"
+            title={t("transactions.modalTitle", "Transaction Details")}
+          >
+            <Receipt className="w-4 h-4" />
+          </button>
         </div>
       ),
     }),
@@ -224,16 +253,17 @@ export default function Finance() {
             exportExcel(undefined, {
               onSuccess: (blob: any) => {
                 const url = window.URL.createObjectURL(blob);
-                const link = document.createElement("a")
+                const link = document.createElement("a");
                 link.href = url;
                 link.download = "Finance_Transactions.xlsx";
-                document.body.appendChild(link)
-                link.click()
-                link.remove()
-                window.URL.revokeObjectURL(url)
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
               }
-            })
-          }} className="bg-[#163f5f] hover:bg-[#1a4d74] h-9 px-4 rounded-xl text-white text-xs font-semibold flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start sm:self-auto shadow-sm"
+            });
+          }}
+          className="bg-[#163f5f] hover:bg-[#1a4d74] h-9 px-4 rounded-xl text-white text-xs font-semibold flex gap-2 items-center hover:cursor-pointer whitespace-nowrap self-start sm:self-auto shadow-sm"
         >
           <FileDown className="w-4 h-4" />
           <span>{isExporting ? t("common.exporting", "Exporting...") : t("finance.export", "Export")}</span>
@@ -314,6 +344,14 @@ export default function Finance() {
         </div>
         <Table data={transactionsList} columns={columns} pagination={true} />
       </div>
+
+      {/* View Modal */}
+      <ViewTransicationModal
+        isOpen={isOpen}
+        onClose={handleCloseModal}
+        transaction={modalTransaction}
+        isLoading={transactionLoading}
+      />
     </div>
   );
 }
