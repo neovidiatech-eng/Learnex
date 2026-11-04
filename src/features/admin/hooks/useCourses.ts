@@ -22,7 +22,7 @@ export const useCourses = (
     return useQuery({
         queryKey: ["courses", page, limit, params],
         queryFn: () => getCourses(page, limit, params),
-        staleTime: 5 * 60 * 1000,
+        staleTime: 0,
         refetchOnWindowFocus: false,
         enabled: options?.enabled !== undefined ? options.enabled : true,
     });
@@ -37,7 +37,7 @@ export const useTeacherCourses = (
     return useQuery({
         queryKey: ["teacher-courses", page, limit, params],
         queryFn: () => getTeacherCourses(page, limit, params),
-        staleTime: 5 * 60 * 1000,
+        staleTime: 0,
         refetchOnWindowFocus: false,
         enabled: options?.enabled !== undefined ? options.enabled : true,
     });
@@ -72,6 +72,7 @@ export const useUpdateCourse = () => {
         onSuccess: (_data, variables) => {
             queryClient.invalidateQueries({ queryKey: ["courses"] });
             queryClient.invalidateQueries({ queryKey: ["course", variables.id] });
+            queryClient.refetchQueries({ queryKey: ["courses"] });
         },
     });
 };

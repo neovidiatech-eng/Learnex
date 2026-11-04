@@ -137,6 +137,7 @@ export interface CourseDetailsResponse {
 
 
 export interface CourseTranslationPayload {
+    id?: string;
     locale: "ar" | "en" | "fr";
     title: string;
     description: string;
@@ -146,7 +147,7 @@ export interface CourseTranslationPayload {
 
 export interface CreateCoursePayload {
     categoryId: string;
-    instructorId: string;
+    instructorId?: string;
     level: CourseLevel;
     status: string;
     enrollmentType: EnrollmentType;

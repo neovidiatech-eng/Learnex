@@ -1,6 +1,7 @@
 import { BookOpen, Edit2, Eye, Trash, User, Users } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import DeleteModal from "../../../components/models/DeleteModal";
 import type { Course } from "../../../types/course";
 import { useDeleteCourse } from "../hooks/useCourses";
@@ -8,6 +9,7 @@ import { useDeleteCourse } from "../hooks/useCourses";
 export default function CourseCard({ course }: { course: Course }) {
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
 
   const deleteMutation = useDeleteCourse();
 
@@ -23,9 +25,22 @@ export default function CourseCard({ course }: { course: Course }) {
     });
   };
 
-  const title = course.translations?.[0]?.title || 'Untitled Course';
-  const categoryName = course.category?.translations?.[0]?.name || course.category?.slug || 'General';
+  const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
+  const matchingTrans =
+    course.translations?.find((t) => t.locale === currentLang) ||
+    course.translations?.find((t) => t.title) ||
+    course.translations?.[0];
+  const title = matchingTrans?.title || (course as any).title || "Untitled Course";
+
+  const matchingCatTrans =
+    course.category?.translations?.find((t) => t.locale === currentLang) ||
+    course.category?.translations?.[0];
+  const categoryName = matchingCatTrans?.name || course.category?.slug || "General";
   const instructorName = course.instructor?.fullName || 'Instructor';
+  const isTeacherCourse =
+    course.type?.toLowerCase() === "teacher" ||
+    course.type?.toLowerCase() === "teacher_course" ||
+    Boolean((course as any).teacherId && !(course as any).instructorId);
   const rawImage = course.thumbnail?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
   const image = rawImage
     ? (rawImage.startsWith("http") ? rawImage : `/${rawImage.startsWith("uploads/") ? rawImage : `uploads/courses/${rawImage}`}`)
@@ -66,10 +81,12 @@ export default function CourseCard({ course }: { course: Course }) {
           {title}
         </h3>
 
-        <div className="flex items-center gap-2 text-[#8b9ab0] mb-4">
-          <User className="w-3.5 h-3.5" />
-          <span className="text-[12px] font-medium truncate">{instructorName}</span>
-        </div>
+        {isTeacherCourse && (
+          <div className="flex items-center gap-2 text-[#8b9ab0] mb-4">
+            <User className="w-3.5 h-3.5" />
+            <span className="text-[12px] font-medium truncate">{instructorName}</span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between mt-auto">
           <div className="flex items-center gap-4 text-[#8b9ab0]">

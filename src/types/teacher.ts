@@ -64,5 +64,4 @@ export interface CreateTeacher {
   bio?: string;
   linkedinUrl?: string;
   country: string;
-  courseIds?: string[];
 }

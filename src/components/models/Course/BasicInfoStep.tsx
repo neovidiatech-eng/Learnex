@@ -1,12 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Loader2, ChevronDown } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
-import { useParams } from "react-router-dom";
 import { useGetCategories } from "../../../features/admin/hooks/useCategories";
-import { useTeachers } from "../../../features/admin/hooks/useTeachers";
-import { useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
 export default function BasicInfoStep() {
   const { t, i18n } = useTranslation();
@@ -16,24 +13,7 @@ export default function BasicInfoStep() {
   const whatYouWillLearn = watch("whatYouWillLearn") || [];
   const [learnInput, setLearnInput] = useState("");
 
-  const { id } = useParams();
-  const { data: courseData } = useGetCourseById(id);
-  const currentInstructor = courseData?.data?.course?.instructor;
-  const currentInstructorId = courseData?.data?.course?.instructorId || currentInstructor?.id;
-
   const { data: categories, isLoading: categoryLoading } = useGetCategories();
-  const { data: teachersData, isLoading: teachersLoading } = useTeachers("1", "50");
-  const teachers = teachersData?.data?.teachers || [];
-
-  useEffect(() => {
-    if (!currentInstructorId || teachers.length === 0) return;
-    const match = teachers.find(
-      (tr) => tr.id === currentInstructorId || tr.user?.id === currentInstructorId
-    );
-    if (match) {
-      setValue("instructor", match.id);
-    }
-  }, [currentInstructorId, teachers, setValue]);
 
   const handleAddTag = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && e.currentTarget.value) {
@@ -159,40 +139,6 @@ export default function BasicInfoStep() {
         ></textarea>
         {errors.description && <span className="text-xs text-red-500">{errors.description.message}</span>}
       </div>
-
-      {/* Instructor */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">
-          {t('courses.instructor', 'Instructor')} <span className="text-red-500">*</span>
-        </label>
-        <div className="relative">
-          <select
-            {...register("instructor")}
-            className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700 ${errors.instructor ? 'border-red-500' : 'border-gray-200'}`}
-          >
-            <option value="">{teachersLoading ? t('common.loading', 'Loading instructors...') : t('courses.selectInstructor', 'Select instructor')}</option>
-            {currentInstructor && currentInstructorId && !teachers.some((tr) => tr.id === currentInstructorId) && (
-              <option key={currentInstructorId} value={currentInstructorId}>
-                {currentInstructor.fullName}
-              </option>
-            )}
-            {teachers.map((teacher) => (
-              <option key={teacher.id} value={teacher.id}>
-                {teacher.user?.fullName || teacher.subject || teacher.id}
-              </option>
-            ))}
-          </select>
-          <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-4 text-gray-400">
-            {teachersLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
-            ) : (
-              <ChevronDown className="h-4 w-4" />
-            )}
-          </div>
-        </div>
-        {errors.instructor && <span className="text-xs text-red-500">{errors.instructor.message}</span>}
-      </div>
-
       {/* Tags */}
       <div className="flex flex-col gap-1">
         <label className="text-sm font-medium text-gray-700">{t('courses.tags', 'Tags')}</label>
