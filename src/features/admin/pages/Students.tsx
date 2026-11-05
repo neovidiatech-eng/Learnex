@@ -22,11 +22,20 @@ const getInitials = (name: string) => {
 }
 
 const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'Active': return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20 shadow-[0_2px_10px_rgba(26,160,109,0.1)]'
-    case 'Inactive': return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20'
-    case 'Pending': return 'bg-[#fff8e6] text-[#f2a71b] border border-[#f2a71b]/20 shadow-[0_2px_10px_rgba(242,167,27,0.1)]'
-    default: return 'bg-gray-100 text-gray-800 border border-gray-200'
+  switch (status?.toUpperCase()) {
+    case 'ACTIVE':
+      return 'bg-[#e2f5ed] text-[#1aa06d] border border-[#1aa06d]/20 shadow-[0_2px_10px_rgba(26,160,109,0.1)]';
+    case 'INACTIVE':
+      return 'bg-[#f4f7fa] text-[#8b9ab0] border border-[#8b9ab0]/20';
+    case 'PENDING':
+    case 'PENDING_VERIFICATION':
+    case 'PENDING_REVIEW':
+      return 'bg-[#fff8e6] text-[#f2a71b] border border-[#f2a71b]/20 shadow-[0_2px_10px_rgba(242,167,27,0.1)]';
+    case 'SUSPENDED':
+    case 'BLOCKED':
+      return 'bg-[#ffebee] text-[#e53935] border border-[#e53935]/20 shadow-[0_2px_10px_rgba(229,57,53,0.1)]';
+    default:
+      return 'bg-gray-100 text-gray-800 border border-gray-200';
   }
 }
 
@@ -145,15 +154,16 @@ export default function Students() {
       columnHelper.accessor('user.status', {
         header: t('students.colStatus'),
         cell: (info) => {
-          const status = info.getValue()
+          const status = info.getValue() || ''
+          const normalized = status.toUpperCase()
           const statusMap: Record<string, string> = {
-            ACTIVE: t('status.active'),
-            INACTIVE: t('status.inactive'),
-            PENDING: t('status.pending'),
-            PENDING_VERIFICATION: t('status.pendingVerification'),
-            PENDING_REVIEW: t('status.pendingReview'),
-            SUSPENDED: t('status.suspended'),
-            BLOCKED: t('status.blocked'),
+            ACTIVE: t('status.active', 'Active'),
+            INACTIVE: t('status.inactive', 'Inactive'),
+            PENDING: t('status.pending', 'Pending'),
+            PENDING_VERIFICATION: t('status.pendingVerification', 'Pending Verification'),
+            PENDING_REVIEW: t('status.pendingReview', 'Pending Review'),
+            SUSPENDED: t('status.suspended', 'Suspended'),
+            BLOCKED: t('status.blocked', 'Blocked'),
           }
 
           return (
@@ -161,7 +171,7 @@ export default function Students() {
               <span
                 className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(status)}`}
               >
-                {statusMap[status] || status}
+                {statusMap[normalized] || status}
               </span>
             </div>
           )
