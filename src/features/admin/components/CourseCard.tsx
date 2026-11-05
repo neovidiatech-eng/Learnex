@@ -6,7 +6,7 @@ import DeleteModal from "../../../components/models/DeleteModal";
 import type { Course, TeacherCourse } from "../../../types/course";
 import { useDeleteCourse } from "../hooks/useCourses";
 
-export default function CourseCard({ course, teacherCourse }: { course: Course ,teacherCourse?:TeacherCourse}) {
+export default function CourseCard({ course, teacherCourse }: { course: Course, teacherCourse?: TeacherCourse }) {
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
   const navigate = useNavigate();
   const { i18n } = useTranslation();
@@ -47,14 +47,15 @@ export default function CourseCard({ course, teacherCourse }: { course: Course ,
     : 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600';
   const price = course.salePrice || course.originalPrice || '0';
   const isPublished = course.status === 'PUBLISHED' || course.status === 'Published';
-  const statusLabel = isPublished ? 'Published' : 'Draft';
+  const isArchived = course.status === "ARCHIVED" || course.status === "Archived"
+  const statusLabel = isPublished ? 'Published' : isArchived ? "Archived" : 'Draft';
   const studentsCount = course.totalStudentsCount ?? course._count?.enrollments ?? 0;
   const lessonsCount = course.totalLessonsCount ?? course._count?.sections ?? 0;
   const rawTeacherImage = (teacherCourse?.wallPaper || (course as any).wallPaper)?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
   const teacherCourseImage = rawTeacherImage
     ? (rawTeacherImage.startsWith("http")
-        ? rawTeacherImage
-        : `/${rawTeacherImage.startsWith("uploads/") ? rawTeacherImage : `uploads/teacherCourse/${rawTeacherImage}`}`)
+      ? rawTeacherImage
+      : `/${rawTeacherImage.startsWith("uploads/") ? rawTeacherImage : `uploads/teacherCourse/${rawTeacherImage}`}`)
     : image;
 
   return (
@@ -78,7 +79,8 @@ export default function CourseCard({ course, teacherCourse }: { course: Course ,
         {/* Status Badge */}
         <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${isPublished
           ? 'bg-[#e2f5ed] text-[#1aa06d]'
-          : 'bg-[#f4f7fa] text-[#8b9ab0]'
+          : isArchived ? 'bg-red-400 text-[white]'
+            : 'bg-[#f4f7fa] text-[black]'
           }`}>
           {statusLabel}
         </div>

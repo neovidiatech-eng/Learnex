@@ -13,7 +13,7 @@ import ContentStep from "./ContentStep";
 import CurriculumStep from "./CurriculumStep";
 import PricingStep from "./PricingStep";
 import PublishStep from "./PublishStep";
-import type { CourseLevel, CourseTranslationPayload, CreateCoursePayload, EnrollmentType } from "../../../types/course";
+import type { CourseLevel, CourseStatus, CourseTranslationPayload, CreateCoursePayload, EnrollmentType } from "../../../types/course";
 import {
   useCreateSection,
   useUpdateSection,
@@ -50,6 +50,7 @@ export default function AddCourseModal() {
     shouldUnregister: false,
     defaultValues: {
       title: "",
+      status: "DRAFT",
       category: "",
       level: "",
       description: "",
@@ -58,7 +59,6 @@ export default function AddCourseModal() {
       hasCertificate: false,
       language: "english",
       enrollmentType: "PAID",
-      publishSettings: "immediate",
       sections: [{ title: "", lessons: [{ title: "", duration: 0, type: "video" }] }]
     },
   });
@@ -79,8 +79,11 @@ export default function AddCourseModal() {
         primaryTranslation?.whatYouWillLearn ?? (course as any)?.whatYouWillLearn
       );
 
+      const initialStatus = ((course.status as any)?.toUpperCase() || "DRAFT") as CourseStatus;
+
       reset({
         title: primaryTranslation?.title || "",
+        status: initialStatus,
         category: course.categoryId || "",
         level: course.level || "BEGINNER",
         description: primaryTranslation?.description || "",
@@ -93,7 +96,6 @@ export default function AddCourseModal() {
         originalPrice: Number(course.originalPrice) || 0,
         salePrice: course.salePrice ? Number(course.salePrice) : undefined,
         enrollmentType: (course.enrollmentType as any) || "PAID",
-        publishSettings: course.status === "PUBLISHED" ? "immediate" : "draft",
         thumbnail: course.thumbnail || undefined,
         previewVideo: course.previewVideoUrl || undefined,
         sections: course.sections?.length
@@ -306,11 +308,18 @@ export default function AddCourseModal() {
 
     const translationsToSend: CourseTranslationPayload[] = [translationPayloadEn, translationPayloadAr];
 
+    const rawStatus = (values.status || data.status)?.trim()?.toUpperCase();
+    const finalStatus: CourseStatus = (
+      rawStatus && ["DRAFT", "PUBLISHED", "ARCHIVED"].includes(rawStatus)
+        ? rawStatus
+        : "DRAFT"
+    ) as CourseStatus;
+
     const payload: CreateCoursePayload = {
       categoryId: values.category || data.category || courseData?.data?.course?.categoryId || (courseData?.data?.course?.category as any)?.id || "",
       instructorId: (values as any).instructor || (data as any).instructor || courseData?.data?.course?.instructorId || undefined,
       level: ((values.level || data.level)?.toUpperCase() || "BEGINNER") as CourseLevel,
-      status: (values.publishSettings || data.publishSettings) === "immediate" ? "PUBLISHED" : "DRAFT",
+      status: finalStatus,
       enrollmentType: ((values.enrollmentType || data.enrollmentType)?.toUpperCase() || "PAID") as EnrollmentType,
       language: "english",
       originalPrice: Number(values.originalPrice || data.originalPrice) || 0,

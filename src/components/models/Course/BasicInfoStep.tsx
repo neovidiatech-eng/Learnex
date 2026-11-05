@@ -53,20 +53,38 @@ export default function BasicInfoStep() {
     );
   };
 
+
   return (
     <div className="space-y-5">
       {/* Course Title */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">
-          {t('courses.title', 'Course Title')} <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="text"
-          {...register("title")}
-          placeholder={t('courses.titlePlaceholder', 'e.g. Complete Web Development 2024')}
-          className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.title ? 'border-red-500' : 'border-gray-200'}`}
-        />
-        {errors.title && <span className="text-xs text-red-500">{errors.title.message}</span>}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-gray-700">
+            {t('courses.title', 'Course Title')} <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            {...register("title")}
+            placeholder={t('courses.titlePlaceholder', 'e.g. Complete Web Development 2024')}
+            className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full text-sm placeholder:text-gray-400 ${errors.title ? 'border-red-500' : 'border-gray-200'}`}
+          />
+          {errors.title && <span className="text-xs text-red-500">{errors.title.message}</span>}
+        </div>
+        <div>
+          <label className="text-sm font-medium text-gray-700">
+            {t('courses.status', 'Course Status')}
+          </label>
+          <select
+            {...register("status")}
+            className="border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700"
+          >
+            <option value="">{t('courses.selectStatus', 'Select Status')}</option>
+            <option value="DRAFT">{t('courses.draft', 'DRAFT')}</option>
+            <option value="PUBLISHED">{t('courses.published', 'PUBLISHED')}</option>
+            <option value="ARCHIVED">{t('courses.archived', 'ARCHIVED')}</option>
+          </select>
+
+        </div>
       </div>
 
       {/* Category and Level */}
