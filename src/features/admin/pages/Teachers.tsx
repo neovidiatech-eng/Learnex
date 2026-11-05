@@ -95,13 +95,13 @@ export default function Teachers() {
       header: t('teachers.colEmail'),
       cell: (info) => <span className="text-[#4a6680] font-mono text-xs">{info.getValue() as string}</span>,
     }),
-    columnHelper.accessor((row) => row.user.courses?.reduce((acc, c) => acc + (c.totalStudentsCount || 0), 0) || 0, {
+    columnHelper.accessor((row) => row.totalStudentsCount, {
       id: 'students',
       header: t('courses.colStudents'),
       cell: (info) => <span className="text-[#4a6680] font-semibold">{info.getValue() as number}</span>,
     }),
 
-    columnHelper.accessor((row) => row.user.courses?.length || 0, {
+    columnHelper.accessor((row) => row.totalCoursesCount || 0, {
       id: 'courses',
       header: t('courses.title'),
       cell: (info) => <span className="text-[#4a6680] font-semibold">{info.getValue() as number}</span>,

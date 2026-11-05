@@ -851,7 +851,8 @@
       "updateTeacher": "تحديث بيانات المعلم",
       "updating": "جاري التحديث...",
       "linkedin": "رابط حساب لينكد إن",
-      "passwordChangePlaceholder": "أدخل كلمة المرور الجديدة في حال التغيير"
+      "passwordChangePlaceholder": "أدخل كلمة المرور الجديدة في حال التغيير",
+      "CV":"السيرة الذاتية"
     },
     "categories": {
       "addTitle": "إضافة تصنيف جديد",

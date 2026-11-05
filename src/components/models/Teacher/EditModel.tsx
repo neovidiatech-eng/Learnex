@@ -1,7 +1,7 @@
 import { X, Edit, User, Mail, Phone, MapPin, Calendar, Activity, AlignLeft } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { TeacherSchema, type TeacherFormValue } from "../../../lib/schema/TeacherSchema";
+import { EditTeacherSchema, type EditTeacherFormValue } from "../../../lib/schema/TeacherSchema";
 import { useUpdateTeacher } from '../../../features/admin/hooks/useTeachers';
 import type { Teacher } from '../../../types/teacher';
 import { message } from 'antd';
@@ -23,8 +23,8 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
         register, 
         handleSubmit,
         formState: { errors }
-    } = useForm<TeacherFormValue>({
-        resolver: zodResolver(TeacherSchema),
+    } = useForm<EditTeacherFormValue>({
+        resolver: zodResolver(EditTeacherSchema),
         values: {
             fullName: teacher?.user?.fullName || '',
             email: teacher?.user?.email || '',
@@ -39,8 +39,21 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
         }
     });
 
-    const onSubmit = (data: TeacherFormValue) => {
-        const payload = { ...data };
+    const onSubmit = (data: EditTeacherFormValue) => {
+        const payload: any = { ...data };
+
+        // If password is empty, don't send it so it doesn't overwrite with empty
+        if (!payload.password || !payload.password.trim()) {
+            delete payload.password;
+        }
+
+        // Delete any empty string fields so backend doesn't fail validation on them
+        Object.keys(payload).forEach((key) => {
+            if (typeof payload[key] === 'string' && payload[key].trim() === '') {
+                delete payload[key];
+            }
+        });
+
         updateTeacher(payload as any, {
             onSuccess: () => {
                 message.success(t("modals.teachers.updateSuccess", "Teacher updated successfully!"));
@@ -51,7 +64,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                 message.error(errorMsg);
             }
         });
-    }
+    };
 
     const getInitials = (name: string) => {
         return name
@@ -122,7 +135,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <User className="w-3.5 h-3.5" /> {t("modals.users.fullName", "Full Name")} <span className="text-red-500">*</span>
+                                    <User className="w-3.5 h-3.5" /> {t("modals.users.fullName", "Full Name")} 
                                 </label>
                                 <input
                                     type="text"
@@ -135,7 +148,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                         </div>
                         <div>
                             <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                <Mail className="w-3.5 h-3.5" /> {t("modals.users.email", "Email Address")} <span className="text-red-500">*</span>
+                                <Mail className="w-3.5 h-3.5" /> {t("modals.users.email", "Email Address")} 
                             </label>
                             <input
                                 type="text"
@@ -148,7 +161,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Phone className="w-3.5 h-3.5" /> {t("modals.teachers.phone", "Phone Number")} <span className="text-red-500">*</span>
+                                    <Phone className="w-3.5 h-3.5" /> {t("modals.teachers.phone", "Phone Number")} 
                                 </label>
                                 <input
                                     type="text"
@@ -160,7 +173,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                             </div>
                             <div className="w-full">
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <MapPin className="w-3.5 h-3.5" /> {t("modals.teachers.country", "Country")} <span className="text-red-500">*</span>
+                                    <MapPin className="w-3.5 h-3.5" /> {t("modals.teachers.country", "Country")} 
                                 </label>
                                 <input
                                     type="text"
@@ -186,7 +199,7 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                             </div>
                             <div className='flex flex-col w-full'>
                                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                                    <Activity className="w-3.5 h-3.5" /> {t("modals.users.status", "Status")} <span className="text-red-500">*</span>
+                                    <Activity className="w-3.5 h-3.5" /> {t("modals.users.status", "Status")} 
                                 </label>
                                 <select
                                     className="w-full rounded-xl border p-2.5 text-[13px] text-slate-800 font-medium outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white border-slate-200"

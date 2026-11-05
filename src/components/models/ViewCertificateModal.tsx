@@ -42,7 +42,7 @@ export default function ViewCertificateModal({
             (certSource as any).course?.translations?.[0]?.title ||
             "—",
           courseType: certSource.courseType === "teacher_course" ? "Teacher Course" : "Course",
-          achievedAt: certSource.achivedAt || (certSource as any).achievedAt || (certSource as any).createdAt || "",
+          achievedAt: certSource.achivedAt || (certSource as any).createdAt || "",
           instructorName:
             (certSource as any).course?.teacher?.user?.fullName ||
             (certSource as any).course?.teacher?.fullName ||

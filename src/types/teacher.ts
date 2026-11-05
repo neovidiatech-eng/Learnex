@@ -10,6 +10,7 @@ export interface CourseTranslation {
 
 export interface TeacherCourse {
   id: string;
+  name:string;
   totalStudentsCount: number;
   avgRating: string;
   translations: CourseTranslation[];
@@ -34,6 +35,9 @@ export interface Teacher {
   linkedinUrl: string | null;
   cvUrl: string | null;
   createdAt: string;
+  totalStudentsCount:number;
+  totalCoursesCount:number;
+  courses:TeacherCourse[]
   user: TeacherUser;
 }
 

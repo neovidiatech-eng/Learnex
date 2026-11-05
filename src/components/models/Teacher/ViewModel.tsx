@@ -1,6 +1,8 @@
-import { X, MapPin, BookOpen, Star, Phone, Globe, Mail, User } from 'lucide-react';
+import { useState } from 'react';
+import { X, MapPin, BookOpen, Star, Phone, Globe, Mail, User, FileText, Maximize2, ExternalLink } from 'lucide-react';
 import type { Teacher } from '../../../types/teacher';
 import { useTranslation } from 'react-i18next';
+import { baseURL } from '../../../const';
 
 interface ViewModelProps {
     isOpen: boolean;
@@ -11,6 +13,7 @@ interface ViewModelProps {
 
 export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewModelProps) {
     const { t } = useTranslation();
+    const [isCvZoomed, setIsCvZoomed] = useState(false);
 
     if (!isOpen || !teacher)
         return null;
@@ -31,6 +34,31 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
             .toUpperCase()
             .slice(0, 2);
     };
+
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return "—";
+        try {
+            const d = new Date(dateString);
+            return d.toLocaleString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+            });
+        } catch {
+            return dateString;
+        }
+    };
+
+    const cleanBase = baseURL.endsWith("/") ? baseURL.slice(0, -1) : baseURL;
+    const rawCv = teacher?.cvUrl?.trim() || "";
+    const cvUrl = rawCv
+        ? (rawCv.startsWith("http://") || rawCv.startsWith("https://")
+            ? rawCv
+            : `${cleanBase}/${rawCv.startsWith("uploads/") ? rawCv : `uploads/teachers/cv/${rawCv.replace(/^\/+/, "")}`}`)
+        : null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center ">
@@ -74,7 +102,7 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                             <div className="flex flex-col items-center sm:items-start flex-1 text-center sm:text-left rtl:sm:text-right">
                                 <h3 className="text-lg font-bold text-[#1a1a2e]">{teacher.user.fullName}</h3>
                                 <p className="text-sm text-gray-500 mb-3">{teacher.user.email}</p>
-                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3">
                                     <span className={`px-3 py-1 rounded-full text-xs font-semibold
                                         ${teacher.user.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
                                             teacher.user.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
@@ -83,7 +111,7 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                                         {t(`status.${teacher.user.status?.toLowerCase()}`, teacher.user.status)}
                                     </span>
                                     <span className="text-sm text-gray-500 font-medium">
-                                        {t("common.joined", "Joined")} {teacher.createdAt}
+                                        {t("common.joined", "Joined")} {formatDate(teacher.createdAt)}
                                     </span>
                                 </div>
                             </div>
@@ -107,7 +135,7 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                                 </div>
                                 <div>
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.courses", "Courses")}</p>
-                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{teacher.user.courses.length}</p>
+                                    <p className="text-[14px] font-bold text-[#1a1a2e]">{teacher.courses?.length ?? 0}</p>
                                 </div>
                             </div>
 
@@ -118,9 +146,61 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                                 <div>
                                     <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.experienceYears", "Experience Years")}</p>
                                     <div className="flex items-center gap-1 text-[14px] font-bold text-[#1a1a2e]">
-                                        {teacher.experienceYears}
+                                        {teacher.experienceYears} {t("common.years", "Years")}
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* CV Card (next to Experience Years in stats grid) */}
+                            <div
+                                onClick={() => cvUrl && setIsCvZoomed(true)}
+                                className={`bg-white border border-gray-100 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm transition-all ${
+                                    cvUrl ? "hover:border-primary/40 hover:shadow-md cursor-pointer group" : ""
+                                }`}
+                            >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    {cvUrl ? (
+                                        <div className="relative w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
+                                            <img
+                                                src={cvUrl}
+                                                alt={`${teacher.user.fullName} CV`}
+                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
+                                            />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <Maximize2 className="w-4 h-4 text-white" />
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="w-10 h-10 rounded-full bg-[#F4F7FA] flex items-center justify-center text-[#8b9ab0] shrink-0">
+                                            <FileText className="w-5 h-5" />
+                                        </div>
+                                    )}
+
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-semibold text-[#8b9ab0] uppercase tracking-wider mb-0.5">{t("modals.teachers.CV", "CV")}</p>
+                                        {cvUrl ? (
+                                            <div className="flex items-center gap-1.5 text-[13px] font-bold text-primary group-hover:underline">
+                                                <span>{t("modals.teachers.viewCV", "View CV")}</span>
+                                                <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                                            </div>
+                                        ) : (
+                                            <p className="text-[13px] font-medium text-slate-400">{t("modals.teachers.noCv", "None")}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {cvUrl && (
+                                    <a
+                                        href={cvUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="p-2 text-[#8b9ab0] hover:text-primary hover:bg-[#F4F7FA] rounded-xl transition-colors shrink-0"
+                                        title={t("common.openInNewTab", "Open in new tab")}
+                                    >
+                                        <ExternalLink className="w-4 h-4 rtl:rotate-180" />
+                                    </a>
+                                )}
                             </div>
                         </div>
 
@@ -144,7 +224,7 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                                     <div className="w-8 h-8 rounded-full bg-[#F4F7FA] flex items-center justify-center shrink-0">
                                         <Globe className="w-4 h-4 text-[#8b9ab0]" />
                                     </div>
-                                    <span className="text-[14px] font-medium text-[#1a1a2e]">{teacher.user.country}</span>
+                                    <span className="text-[14px] font-medium text-[#1a1a2e]">{teacher.linkedinUrl}</span>
                                 </div>
                             </div>
                         </div>
@@ -152,13 +232,13 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                         {/* Taught Courses */}
                         <div className="flex flex-col mt-6">
                             <h4 className="text-[13px] font-bold text-primary mb-3">{t("modals.teachers.taughtCourses", "Taught Courses")}</h4>
-                            {teacher.user?.courses?.length !== 0 ? (
+                            {teacher.courses?.length !== 0 ? (
                                 <div className="flex flex-col gap-3.5">
-                                    {teacher.user?.courses?.map((course, idx) => (
+                                    {teacher.courses?.map((course, idx) => (
                                         <div key={idx} className="flex items-center justify-between">
                                             <div className="flex items-center gap-3">
                                                 <BookOpen className="w-4.5 h-4.5 text-[#8b9ab0]" />
-                                                <span className="text-[14px] font-medium text-[#1a1a2e]">{course.translations[0]?.title || 'Untitled Course'}</span>
+                                                <span className="text-[14px] font-medium text-[#1a1a2e]">{course.name || 'Untitled Course'}</span>
                                             </div>
                                         </div>
                                     ))}
@@ -183,6 +263,57 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                     </div>
                 </div>
             </div>
+
+            {/* CV Lightbox Zoom Modal */}
+            {isCvZoomed && cvUrl && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+                    onClick={() => setIsCvZoomed(false)}
+                >
+                    <div
+                        className="relative max-w-4xl max-h-[92vh] w-full flex flex-col items-center justify-center"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Top bar */}
+                        <div className="w-full flex items-center justify-between pb-3 text-white">
+                            <div className="flex items-center gap-2 truncate">
+                                <FileText className="w-4 h-4 text-primary" />
+                                <span className="text-sm font-semibold truncate">
+                                    {teacher.user.fullName} — {t("modals.teachers.CV", "CV")}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                                <a
+                                    href={cvUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-3 py-1.5 text-xs font-medium text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors flex items-center gap-1.5"
+                                >
+                                    <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
+                                    <span>{t("common.openOriginal", "Open Original")}</span>
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsCvZoomed(false)}
+                                    className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                                    aria-label="Close enlarged view"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Image Preview Container */}
+                        <div className="relative bg-slate-900/60 rounded-2xl p-2 border border-white/10 shadow-2xl flex items-center justify-center max-h-[82vh] w-full overflow-hidden">
+                            <img
+                                src={cvUrl}
+                                alt={`${teacher.user.fullName} CV`}
+                                className="max-h-[80vh] w-auto max-w-full object-contain rounded-xl select-none"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
