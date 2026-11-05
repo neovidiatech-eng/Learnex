@@ -75,9 +75,10 @@ export default function ViewModel({ isOpen, onClose, student, isLoading }: ViewM
                                 <p className="text-sm text-gray-500 mb-3">{student.user?.email}</p>
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                                     <span className={`px-3 py-1 rounded-full text-xs font-semibold
-                                        ${student.user?.status === 'Active' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
-                                            student.user?.status === 'Inactive' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
-                                                'bg-[#fff8e6] text-[#f2a71b]'}`}
+                                        ${student.user?.status?.toUpperCase() === 'ACTIVE' ? 'bg-[#e2f5ed] text-[#1aa06d]' :
+                                            student.user?.status?.toUpperCase() === 'INACTIVE' ? 'bg-[#f4f7fa] text-[#8b9ab0]' :
+                                                student.user?.status?.toUpperCase() === 'SUSPENDED' || student.user?.status?.toUpperCase() === 'BLOCKED' ? 'bg-[#ffebee] text-[#e53935]' :
+                                                    'bg-[#fff8e6] text-[#f2a71b]'}`}
                                     >
                                         {t(`status.${student.user?.status?.toLowerCase()}`, student.user?.status || 'Unknown')}
                                     </span>

@@ -149,7 +149,7 @@ export interface CreateCoursePayload {
     categoryId: string;
     instructorId?: string;
     level: CourseLevel;
-    status: string;
+    status: CourseStatus;
     enrollmentType: EnrollmentType;
     language: string;
     originalPrice: number;

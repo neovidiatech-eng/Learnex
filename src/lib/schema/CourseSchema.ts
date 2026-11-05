@@ -3,6 +3,7 @@ import { z } from "zod";
 export const courseSchema = z.object({
   // Basic Info (Step 1)
   title: z.string().min(3, "Title must be at least 3 characters"),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional().or(z.literal("")),
   category: z.string().min(1, "Please select a category"),
   level: z.string().optional(),
   description: z.string().min(10, "Description must be at least 10 characters"),
@@ -42,7 +43,7 @@ export const courseSchema = z.object({
   enrollmentType: z.enum(["PAID", "FREE", "SUBSCRIPTION", "paid", "free", "subscription"]).optional(),
 
   // Publish (Step 4)
-  publishSettings: z.enum(["immediate", "schedule", "draft"]).optional(),
+  publishSettings: z.enum(["Immediate", "Schedule", "Draft"]).optional(),
 });
 
 export type CourseFormData = z.infer<typeof courseSchema>;

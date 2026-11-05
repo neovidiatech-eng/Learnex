@@ -1125,6 +1125,7 @@
       "stepPricing": "4. Pricing",
       "stepPublish": "5. Publish",
       "title": "Course Title",
+      "status":"Status",
       "titlePlaceholder": "e.g. Complete Web Development 2024",
       "subtitle": "Course Subtitle",
       "category": "Category",

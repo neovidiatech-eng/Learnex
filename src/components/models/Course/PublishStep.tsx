@@ -17,7 +17,7 @@ export default function PublishStep() {
   const categoryId = watch("category");
   const sections = watch("sections");
   const originalPrice = watch("originalPrice");
-  const publishSettings = watch("publishSettings");
+  const status = watch("status");
 
   const thumbnail = watch("thumbnail");
   const previewVideo = watch("previewVideo");
@@ -140,7 +140,15 @@ export default function PublishStep() {
         </div>
         <div className="flex justify-between items-center text-sm border-b border-gray-100 pb-3">
           <span className="text-gray-500">{t('common.status', 'Status')}</span>
-          <span className="font-medium text-gray-900 capitalize">{publishSettings || t('courseDetails.draft', 'Draft')}</span>
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+            (status || "DRAFT") === "PUBLISHED"
+              ? "bg-[#e2f5ed] text-[#1aa06d]"
+              : (status || "DRAFT") === "ARCHIVED"
+              ? "bg-[#fee2e2] text-[#dc2626]"
+              : "bg-[#f4f7fa] text-[#8b9ab0]"
+          }`}>
+            {status || t('courses.draft', 'DRAFT')}
+          </span>
         </div>
       </div>
     </div>
