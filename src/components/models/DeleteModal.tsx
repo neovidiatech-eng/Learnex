@@ -17,8 +17,18 @@ export default function DeleteModal({isOpen, onClose, name, onDelete}: DeleteMod
     useEffect(() => {
         if (!isOpen) {
             setInputValue('');
+            return;
         }
-    }, [isOpen]);
+
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onClose();
+            }
+        };
+
+        window.addEventListener('keydown', handleEscape);
+        return () => window.removeEventListener('keydown', handleEscape);
+    }, [isOpen, onClose]);
 
     if(!isOpen) return null;
 
@@ -28,6 +38,13 @@ export default function DeleteModal({isOpen, onClose, name, onDelete}: DeleteMod
         if(isValid){
             if (onDelete) onDelete();
             onClose();
+        }
+    }
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleDelete();
         }
     }
 
@@ -68,9 +85,11 @@ export default function DeleteModal({isOpen, onClose, name, onDelete}: DeleteMod
                     </label>
                     <input 
                         type="text" 
+                        autoFocus
                         placeholder={isArabic ? "delete أو حذف" : "delete"} 
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={handleKeyDown}
                         className="w-full border border-gray-200 rounded-2xl px-4 py-3 text-[15px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all placeholder:text-gray-300"
                     />
                 </div>

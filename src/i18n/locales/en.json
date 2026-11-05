@@ -851,7 +851,8 @@
       "updateTeacher": "Update Teacher",
       "updating": "Updating...",
       "linkedin": "LinkedIn URL",
-      "passwordChangePlaceholder": "Enter to change password"
+      "passwordChangePlaceholder": "Enter to change password",
+      "CV":"CV"
     },
     "categories": {
       "addTitle": "Add New Category",

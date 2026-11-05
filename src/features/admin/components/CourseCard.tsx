@@ -68,8 +68,8 @@ export default function CourseCard({ course }: { course: Course }) {
 
         {/* Status Badge */}
         <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide ${isPublished
-            ? 'bg-[#e2f5ed] text-[#1aa06d]'
-            : 'bg-[#f4f7fa] text-[#8b9ab0]'
+          ? 'bg-[#e2f5ed] text-[#1aa06d]'
+          : 'bg-[#f4f7fa] text-[#8b9ab0]'
           }`}>
           {statusLabel}
         </div>
@@ -115,14 +115,14 @@ export default function CourseCard({ course }: { course: Course }) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate(`/courses/edit/${course.id}`)}
-            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors"
+            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors cursor-pointer"
             aria-label="Edit course"
           >
             <Edit2 className="w-4 h-4" />
           </button>
           <button
             onClick={handleDeleteCourse}
-            className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors"
+            className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors cursor-pointer"
             aria-label="Delete course"
           >
             <Trash className="w-4 h-4" />

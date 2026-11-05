@@ -47,24 +47,23 @@ export const useUpdateTeacherStatus = (teacherId: string) => {
         }
     })
 }
-export const useCreateTeacher = () =>{
+export const useCreateTeacher = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn :(data:CreateTeacher) => createTeacher(data),
-        onSuccess: ()=>{
-        queryClient.invalidateQueries({ queryKey: ["teachers"] });
- 
+        mutationFn: (data: CreateTeacher) => createTeacher(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["teachers"] });
         }
     })
 }
 
-export const useUpdateTeacher = (teacherId:string) => {
+export const useUpdateTeacher = (teacherId: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (data: CreateTeacher) => updateTeacher(teacherId, data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["students"] });
-            queryClient.invalidateQueries({ queryKey: ["student", teacherId] });
+            queryClient.invalidateQueries({ queryKey: ["teachers"] });
+            queryClient.invalidateQueries({ queryKey: ["teacher", teacherId] });
         }
     })
 }

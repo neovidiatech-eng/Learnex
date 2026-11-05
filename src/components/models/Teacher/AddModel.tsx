@@ -22,6 +22,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
         register,
         control,
         handleSubmit,
+        reset,
         formState: { errors }
     } = useForm<TeacherFormValue>({
         resolver: zodResolver(TeacherSchema),
@@ -44,6 +45,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
         createTeacher(payload as any, {
             onSuccess: () => {
                 message.success(t("modals.teachers.addSuccess", "Teacher added successfully!"));
+                reset();
                 onClose();
             },
             onError: (error: any) => {
