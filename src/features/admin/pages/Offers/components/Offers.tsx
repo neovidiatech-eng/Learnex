@@ -200,7 +200,7 @@ export default function Offers() {
                 {/* Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className='w-4 h-4 text-[#8b9ab0] absolute start-3 top-1/2 -translate-y-1/2' />
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute inset-s-3 top-1/2 -translate-y-1/2' />
                         <input
                             type="text"
                             placeholder={t("offers.searchOffers")}

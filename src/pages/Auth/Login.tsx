@@ -8,6 +8,7 @@ import type { LoginInput } from "../../lib/schema/LoginSchema";
 import { useTranslation } from 'react-i18next';
 import { login } from '../../services/AuthService';
 import { extractToken } from '../../lib/axios';
+import { getFCMToken } from '../../utils/fcmToken';
 
 interface LoginProps {
   onLoginSuccess?: () => void
@@ -38,7 +39,14 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       setIsLoading(true);
       setLoginError(null);
 
-      const result = await login({ email: data.email, password: data.password });
+      const fcmToken = await getFCMToken();
+      const payload: LoginInput = {
+        email: data.email,
+        password: data.password,
+        ...(fcmToken ? { fcmToken } : {}),
+      };
+
+      const result = await login(payload);
       const accessToken = extractToken(result, ["access_token", "accessToken", "token", "jwt"]);
       const refreshToken = extractToken(result, ["refresh_token", "refreshToken"]);
 
@@ -58,6 +66,8 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
         onLoginSuccess?.();
         navigate('/dashboard');
+      } else {
+        setLoginError(result?.message || t('errors.unknown'));
       }
     } catch (error: any) {
       const msg =
