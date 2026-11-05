@@ -54,7 +54,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
           isRtl ? "الاستعداد الكامل للتطبيق العملي وسوق العمل" : "Prepare for real-world production and deployment",
         ]
     : parseWhatYouWillLearn(
-        adminCourse?.translations?.[0]?.whatYouWillLearn ?? (adminCourse as any)?.whatYouWillLearn
+        (adminCourse?.translations?.find((t) => t.locale === (isRtl ? "ar" : "en"))?.whatYouWillLearn || adminCourse?.translations?.[0]?.whatYouWillLearn) ?? (adminCourse as any)?.whatYouWillLearn
       );
 
   // Unified Curriculum Sections
@@ -73,7 +73,8 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
         quiz: s.quiz,
       }))
     : (adminCourse?.sections || []).map((s, idx) => {
-        const title = (s as any).title || s.translations?.[0]?.title || `${isRtl ? 'القسم' : 'Section'} ${idx + 1}`;
+        const matchingSecTrans = s.translations?.find((t: any) => t.locale === (isRtl ? "ar" : "en")) || s.translations?.[0];
+        const title = (s as any).title || matchingSecTrans?.title || `${isRtl ? 'القسم' : 'Section'} ${idx + 1}`;
         const lessons = s.lessons || [];
         return {
           id: s.id || String(idx),
@@ -81,7 +82,7 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
           itemsCountText: `${lessons.length} ${t('courseDetails.lessons')}`,
           items: lessons.map((l: any, i: number) => ({
             id: l.id || String(i),
-            title: l.title || l.translations?.[0]?.title || `${isRtl ? 'الدرس' : 'Lesson'} ${i + 1}`,
+            title: l.title || l.translations?.find((t: any) => t.locale === (isRtl ? "ar" : "en"))?.title || l.translations?.[0]?.title || `${isRtl ? 'الدرس' : 'Lesson'} ${i + 1}`,
             description: null,
             type: null,
             link: null,

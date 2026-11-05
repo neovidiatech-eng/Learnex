@@ -8,7 +8,6 @@ import type {
     TeacherCoursesResponse,
 } from "../../../types/course";
 
-
 const createCourseFormData = (data: CreateCoursePayload): FormData => {
     const formData = new FormData();
     if (data.categoryId) formData.append("categoryId", data.categoryId);
@@ -49,6 +48,7 @@ const createCourseFormData = (data: CreateCoursePayload): FormData => {
     }
 
     if (data.translations) {
+        console.log(">>> [Learnix] FormData translations JSON:", JSON.stringify(data.translations));
         formData.append("translations", JSON.stringify(data.translations));
     }
 
@@ -102,7 +102,7 @@ export const getCourseById = async (id: string): Promise<CourseDetailsResponse> 
 
 export const createCourse = async (data: CreateCoursePayload): Promise<any> => {
     const formData = createCourseFormData(data);
-    const response = await api.post('/api/v1/admin/courses', formData);
+    const response = await api.post("/api/v1/admin/courses", formData);
     return response.data;
 };
 

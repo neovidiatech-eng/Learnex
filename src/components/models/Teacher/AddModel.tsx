@@ -1,11 +1,9 @@
-import { X, User, Mail, Phone, BookOpen, Briefcase, Activity, AlignLeft, Globe } from 'lucide-react';
+import { X, User, Mail, Phone, Briefcase, Activity, AlignLeft, Globe } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { type TeacherFormValue, TeacherSchema } from '../../../lib/schema/TeacherSchema';
-import { useState } from 'react';
 import { useCreateTeacher } from '../../../features/admin/hooks/useTeachers';
-import { useCourses } from '../../../features/admin/hooks/useCourses';
-import { message, Select } from 'antd';
+import { message } from 'antd';
 import CountrySelect from '../../common/CounrtySelect';
 import { useTranslation } from 'react-i18next';
 
@@ -16,15 +14,9 @@ interface TeacherModelProps {
 
 export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
     const { t } = useTranslation();
-    const [page] = useState(1);
-    const [limit] = useState(10);
+   
     const { mutate: createTeacher, isPending } = useCreateTeacher();
-    const { data: courses } = useCourses(page, limit);
-
-    const enrolledCourses = courses?.data?.courses?.map((course) => ({
-        value: course.id,
-        label: course?.translations?.[0]?.title || 'Course'
-    })); 
+  
 
     const {
         register,
@@ -41,7 +33,6 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
             country: '',
             experienceYears: 0,
             subject: 'math',
-            courseIds: [],
             status: 'ACTIVE',
             bio: '',
             linkedinUrl: ''
@@ -159,7 +150,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                                 />
                                 {errors.phone && <span className="text-xs text-red-500 mt-1 block">{errors.phone.message}</span>}
                             </div>
-                            <div className='flex flex-col w-full'>
+                            {/* <div className='flex flex-col w-full'>
                                 <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'>
                                     <BookOpen className="w-3.5 h-3.5" /> {t("modals.teachers.assignCourses", "Assign Courses")} <span className="text-red-500">*</span>
                                 </label>
@@ -178,7 +169,7 @@ export default function TeacherModel({ isOpen, onClose }: TeacherModelProps) {
                                     )}
                                 />
                                 {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
-                            </div>
+                            </div> */}
                         </div>
                         <div className='flex flex-col sm:flex-row gap-5'>
                             <div className='flex flex-col w-full'>

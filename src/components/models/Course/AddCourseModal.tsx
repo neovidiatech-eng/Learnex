@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { ArrowLeft, ChevronRight, ChevronLeft, CheckCircle2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { ArrowLeft, ChevronRight, ChevronLeft, CheckCircle2, AlertCircle } from "lucide-react";
 import Stepper from "../../ui/Stepper";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
@@ -24,13 +24,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { parseWhatYouWillLearn } from "../../../utils/courseUtils";
 
 export default function AddCourseModal() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { id } = useParams();
   const isEditing = !!id;
   const [currentStep, setCurrentStep] = useState(0);
   const [isSavingCurriculum, setIsSavingCurriculum] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const initializedCourseIdRef = useRef<string | null>(null);
 
   const { mutate: createCourse, isPending: isCreating } = useCreateCourse();
   const { mutate: updateCourse, isPending: isUpdating } = useUpdateCourse();
@@ -45,12 +47,12 @@ export default function AddCourseModal() {
   const methods = useForm<CourseFormData>({
     resolver: zodResolver(courseSchema),
     mode: "onTouched",
+    shouldUnregister: false,
     defaultValues: {
       title: "",
       category: "",
       level: "",
       description: "",
-      instructor: "",
       tags: [],
       whatYouWillLearn: [],
       hasCertificate: false,
@@ -65,8 +67,13 @@ export default function AddCourseModal() {
 
   useEffect(() => {
     if (isEditing && courseData?.data?.course) {
+      if (initializedCourseIdRef.current === id) {
+        return;
+      }
+      initializedCourseIdRef.current = id || null;
+
       const course = courseData.data.course;
-      const primaryTranslation = course.translations?.[0];
+      const primaryTranslation = course.translations?.find((t) => t.locale === "en") || course.translations?.[0];
 
       const parsedLearn = parseWhatYouWillLearn(
         primaryTranslation?.whatYouWillLearn ?? (course as any)?.whatYouWillLearn
@@ -77,13 +84,12 @@ export default function AddCourseModal() {
         category: course.categoryId || "",
         level: course.level || "BEGINNER",
         description: primaryTranslation?.description || "",
-        instructor: course.instructorId || course.instructor?.id || "",
         tags: course.tags || [],
         whatYouWillLearn: parsedLearn,
         hasCertificate: Boolean(course.hasCertificate),
         duration: Number(course.durationHours) || 0,
         lessons: Number(course.totalLessonsCount) || 0,
-        language: course.language || "english",
+        language: "english",
         originalPrice: Number(course.originalPrice) || 0,
         salePrice: course.salePrice ? Number(course.salePrice) : undefined,
         enrollmentType: (course.enrollmentType as any) || "PAID",
@@ -107,19 +113,30 @@ export default function AddCourseModal() {
           : [{ title: "", lessons: [{ title: "", duration: 0, type: "video" }] }],
       });
     }
-  }, [isEditing, courseData, reset]);
+  }, [isEditing, courseData, id, reset]);
 
   const handleNext = async () => {
-    let fieldsToValidate: string[] = [];
-    if (currentStep === 0) fieldsToValidate = ["title", "category", "description", "instructor"];
+    let fieldsToValidate: (keyof CourseFormData)[] = [];
+    if (currentStep === 0) fieldsToValidate = ["title", "category", "description"];
     if (currentStep === 1) fieldsToValidate = ["duration", "lessons"];
     if (currentStep === 2) fieldsToValidate = ["sections"];
     if (currentStep === 3) fieldsToValidate = ["originalPrice"];
 
     const isStepValid = await trigger(fieldsToValidate as any);
-    if (isStepValid) {
-      setCurrentStep((prev) => Math.min(prev + 1, 4));
+    if (!isStepValid) {
+      console.warn("Validation failed for step", currentStep, methods.formState.errors);
+      const firstErrorKey = fieldsToValidate.find((field) => !!methods.formState.errors[field]);
+      if (firstErrorKey) {
+        const errorEl = document.querySelector(`[name="${firstErrorKey}"]`) as HTMLElement;
+        if (errorEl) {
+          errorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          errorEl.focus();
+        }
+      }
+      return;
     }
+
+    setCurrentStep((prev) => Math.min(prev + 1, 4));
   };
 
   const handleBack = () => {
@@ -250,43 +267,63 @@ export default function AddCourseModal() {
   };
 
   const onSubmit = (data: CourseFormData) => {
+    setSubmitError(null);
     if (currentStep < 4) return;
 
-    const thumbnailFile = data.thumbnail instanceof FileList ? data.thumbnail[0] : (data.thumbnail instanceof File ? data.thumbnail : undefined);
-    const videoFile = data.previewVideo instanceof FileList ? data.previewVideo[0] : (data.previewVideo instanceof File ? data.previewVideo : undefined);
+    const values = methods.getValues();
+    const finalTitle = values.title || data.title;
+    const finalDescription = values.description || data.description;
+    const finalWhatYouWillLearn = values.whatYouWillLearn || data.whatYouWillLearn || [];
 
-    const primaryTranslation = courseData?.data?.course?.translations?.[0];
-    const rawLocale = primaryTranslation?.locale || data.language;
-    let targetLocale: "ar" | "en" | "fr" = "en";
-    if (rawLocale === "ar" || rawLocale === "arabic") targetLocale = "ar";
-    else if (rawLocale === "fr" || rawLocale === "french") targetLocale = "fr";
+    const thumbnailFile = values.thumbnail instanceof FileList ? values.thumbnail[0] : (values.thumbnail instanceof File ? values.thumbnail : (data.thumbnail instanceof FileList ? data.thumbnail[0] : (data.thumbnail instanceof File ? data.thumbnail : undefined)));
+    const videoFile = values.previewVideo instanceof FileList ? values.previewVideo[0] : (values.previewVideo instanceof File ? values.previewVideo : (data.previewVideo instanceof FileList ? data.previewVideo[0] : (data.previewVideo instanceof File ? data.previewVideo : undefined)));
 
-    const translationPayload: CourseTranslationPayload = {
-      locale: targetLocale,
-      title: data.title,
-      description: data.description,
-      whatYouWillLearn: Array.isArray(data.whatYouWillLearn) ? data.whatYouWillLearn : [],
-      requirements: Array.isArray(primaryTranslation?.requirements) ? primaryTranslation.requirements : [],
+    const appLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
+    const formLang = (values.language || data.language) === "arabic" ? "ar" : ((values.language || data.language) === "french" ? "fr" : "en");
+    const targetLocale: "ar" | "en" | "fr" = formLang || appLang || "en";
+
+    const matchingTranslation =
+      courseData?.data?.course?.translations?.find((t) => t.locale === targetLocale) ||
+      courseData?.data?.course?.translations?.find((t) => t.locale === "en") ||
+      courseData?.data?.course?.translations?.[0];
+
+
+    const translationPayloadEn: CourseTranslationPayload = {
+      locale: "en",
+      title: finalTitle,
+      description: finalDescription,
+      whatYouWillLearn: Array.isArray(finalWhatYouWillLearn) ? finalWhatYouWillLearn : [],
+      requirements: Array.isArray(matchingTranslation?.requirements) ? matchingTranslation.requirements : [],
     };
 
+    const translationPayloadAr: CourseTranslationPayload = {
+      locale: "ar",
+      title: finalTitle,
+      description: finalDescription,
+      whatYouWillLearn: Array.isArray(finalWhatYouWillLearn) ? finalWhatYouWillLearn : [],
+      requirements: Array.isArray(matchingTranslation?.requirements) ? matchingTranslation.requirements : [],
+    };
+
+    const translationsToSend: CourseTranslationPayload[] = [translationPayloadEn, translationPayloadAr];
+
     const payload: CreateCoursePayload = {
-      categoryId: data.category || "",
-      instructorId: data.instructor || "",
-      level: (data.level?.toUpperCase() || "BEGINNER") as CourseLevel,
-      status: data.publishSettings === "immediate" ? "PUBLISHED" : "DRAFT",
-      enrollmentType: (data.enrollmentType?.toUpperCase() || "PAID") as EnrollmentType,
-      language: data.language || "english",
-      originalPrice: Number(data.originalPrice) || 0,
-      salePrice: data.salePrice ? Number(data.salePrice) : null,
+      categoryId: values.category || data.category || courseData?.data?.course?.categoryId || (courseData?.data?.course?.category as any)?.id || "",
+      instructorId: (values as any).instructor || (data as any).instructor || courseData?.data?.course?.instructorId || undefined,
+      level: ((values.level || data.level)?.toUpperCase() || "BEGINNER") as CourseLevel,
+      status: (values.publishSettings || data.publishSettings) === "immediate" ? "PUBLISHED" : "DRAFT",
+      enrollmentType: ((values.enrollmentType || data.enrollmentType)?.toUpperCase() || "PAID") as EnrollmentType,
+      language: "english",
+      originalPrice: Number(values.originalPrice || data.originalPrice) || 0,
+      salePrice: values.salePrice ? Number(values.salePrice) : (data.salePrice ? Number(data.salePrice) : null),
       currency: "USD",
-      durationHours: Number(data.duration || 0),
-      totalLessonsCount: Number(data.lessons || 0),
-      tags: data.tags || [],
-      hasCertificate: Boolean(data.hasCertificate),
+      durationHours: Number(values.duration || data.duration || 0),
+      totalLessonsCount: Number(values.lessons || data.lessons || 0),
+      tags: values.tags || data.tags || [],
+      hasCertificate: Boolean(values.hasCertificate ?? data.hasCertificate),
       scheduledAt: undefined,
       thumbnail: thumbnailFile,
       previewVideo: videoFile,
-      translations: [translationPayload],
+      translations: translationsToSend,
     };
 
     if (isEditing && id) {
@@ -296,11 +333,29 @@ export default function AddCourseModal() {
           onSuccess: async () => {
             const sections = data.sections || [];
             if (sections.length > 0) {
-              await saveCurriculum(id, sections, data.language);
+              try {
+                await saveCurriculum(id, sections, data.language);
+              } catch (currErr) {
+                console.error("Failed to save curriculum:", currErr);
+              }
             }
-            queryClient.invalidateQueries({ queryKey: ["course", id] });
-            queryClient.invalidateQueries({ queryKey: ["courses"] });
+            await queryClient.invalidateQueries({ queryKey: ["course", id] });
+            await queryClient.invalidateQueries({ queryKey: ["courses"] });
+            await queryClient.refetchQueries({ queryKey: ["courses"] });
             navigate("/courses");
+          },
+          onError: (err: any) => {
+            console.error("Failed to update course:", err);
+            const errData = err?.response?.data;
+            const validationDetails = errData?.validationError?.[0]?.details?.[0]?.message;
+            const errMsg =
+              validationDetails ||
+              errData?.error_message ||
+              errData?.message ||
+              err?.message ||
+              "Failed to update course";
+            setSubmitError(`خطأ في تحديث الكورس:\n${errMsg}`);
+alert(`خطأ في تحديث الكورس:\n${errMsg}`);
           },
         }
       );
@@ -312,7 +367,11 @@ export default function AddCourseModal() {
           const sections = data.sections || [];
 
           if (newCourseId && sections.length > 0) {
-            await saveCurriculum(newCourseId, sections, data.language);
+            try {
+              await saveCurriculum(newCourseId, sections, data.language);
+            } catch (currErr) {
+              console.error("Failed to save curriculum:", currErr);
+            }
           }
           queryClient.invalidateQueries({ queryKey: ["courses"] });
           if (newCourseId) {
@@ -320,12 +379,54 @@ export default function AddCourseModal() {
           }
           navigate("/courses");
         },
+        onError: (err: any) => {
+          console.error("Failed to create course:", err);
+          const errData = err?.response?.data;
+          const validationDetails = errData?.validationError?.[0]?.details?.[0]?.message;
+          const errMsg =
+            validationDetails ||
+            errData?.error_message ||
+            errData?.message ||
+            err?.message ||
+            "Failed to create course";
+          alert(`خطأ في إنشاء الكورس:\n${errMsg}`);
+        },
       });
     }
   };
 
   const onInvalid = (errors: any) => {
-    console.log("Form Validation Errors:", errors);
+    console.error("Form Validation Errors:", errors);
+    const errorKeys = Object.keys(errors);
+    if (errorKeys.length === 0) return;
+
+    const step0Fields = ["title", "category", "level", "description", "tags", "whatYouWillLearn", "instructor"];
+    const step1Fields = ["thumbnail", "previewVideo", "duration", "lessons", "language"];
+    const step2Fields = ["sections"];
+    const step3Fields = ["originalPrice", "salePrice", "enrollmentType"];
+
+    let targetStep = 0;
+    if (errorKeys.some((k) => step0Fields.includes(k))) {
+      targetStep = 0;
+    } else if (errorKeys.some((k) => step1Fields.includes(k))) {
+      targetStep = 1;
+    } else if (errorKeys.some((k) => step2Fields.includes(k))) {
+      targetStep = 2;
+    } else if (errorKeys.some((k) => step3Fields.includes(k))) {
+      targetStep = 3;
+    }
+
+    setCurrentStep(targetStep);
+
+    const messages = Object.entries(errors)
+      .map(([field, err]: [string, any]) => {
+        const msg = err?.message || (typeof err === "object" ? JSON.stringify(err) : "Invalid value");
+        return `• ${field}: ${msg}`;
+      })
+      .join("\n");
+
+    setSubmitError(`يرجى تصحيح الأخطاء التالية قبل الحفظ:\n${messages}`);
+    alert(`يرجى تصحيح الأخطاء التالية قبل الحفظ:\n${messages}`);
   };
 
   if (isEditing && isLoadingCourse) {
@@ -360,6 +461,7 @@ export default function AddCourseModal() {
 
         <FormProvider {...methods}>
           <form
+            noValidate
             onSubmit={(e) => {
               if (currentStep < 4) {
                 e.preventDefault();
@@ -368,11 +470,31 @@ export default function AddCourseModal() {
               handleSubmit(onSubmit, onInvalid)(e);
             }}
           >
-            {currentStep === 0 && <BasicInfoStep />}
-            {currentStep === 1 && <ContentStep />}
-            {currentStep === 2 && <CurriculumStep />}
-            {currentStep === 3 && <PricingStep />}
-            {currentStep === 4 && <PublishStep />}
+            <div style={{ display: currentStep === 0 ? "block" : "none" }}>
+              <BasicInfoStep />
+            </div>
+            <div style={{ display: currentStep === 1 ? "block" : "none" }}>
+              <ContentStep />
+            </div>
+            <div style={{ display: currentStep === 2 ? "block" : "none" }}>
+              <CurriculumStep />
+            </div>
+            <div style={{ display: currentStep === 3 ? "block" : "none" }}>
+              <PricingStep />
+            </div>
+            <div style={{ display: currentStep === 4 ? "block" : "none" }}>
+              <PublishStep />
+            </div>
+
+            {submitError && (
+              <div className="mb-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 shrink-0 text-red-500 mt-0.5" />
+                <div className="flex-1 whitespace-pre-line font-medium">{submitError}</div>
+                <button type="button" onClick={() => setSubmitError(null)} className="text-red-400 hover:text-red-600 font-bold px-1">
+                  ✕
+                </button>
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex justify-end items-center gap-3 mt-8 pt-6 border-t border-gray-100">
@@ -400,7 +522,11 @@ export default function AddCourseModal() {
               ) : (
                 <button
                   key="submit-btn"
-                  type="submit"
+                  type="button"
+                  onClick={() => {
+                    console.log(">>> [Learnix] Update/Publish button clicked!");
+                    handleSubmit(onSubmit, onInvalid)();
+                  }}
                   disabled={isPending}
                   className={`px-6 py-2.5 text-sm font-semibold text-white bg-[#10b981] rounded-lg hover:bg-[#059669] transition-colors flex items-center gap-2 shadow-sm shadow-[#10b981]/20 cursor-pointer ${
                     isPending ? "opacity-60 cursor-not-allowed" : ""

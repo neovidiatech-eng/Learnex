@@ -163,7 +163,8 @@
     "noRecentActivity": "No recent activity",
     "noRecentNotifications": "No recent notifications",
     "viewAll": "View all",
-    "failedToLoad": "Failed to load dashboard data"
+    "failedToLoad": "Failed to load dashboard data",
+    "totalEnrolledStudentsYear": "Total Enrolled Students Year"
   },
   "students": {
     "title": "Students",
@@ -499,7 +500,31 @@
     "modalTitle": "Transaction Details",
     "amount": "Amount",
     "transactionType": "Transaction Type",
-    "close": "Close"
+    "close": "Close",
+    "colTxnId": "Transaction #",
+    "colStudent": "Student",
+    "colCourse": "Course",
+    "colMethod": "Payment Method",
+    "colRef": "Reference",
+    "studentInfo": "Student Information",
+    "courseInfo": "Course Information",
+    "financialBreakdown": "Financial Breakdown",
+    "teacherEarnings": "Teacher Earnings",
+    "platformCommission": "Platform Commission",
+    "commissionValue": "Commission Rate",
+    "commissionType": "Commission Type",
+    "totalAmount": "Total Amount",
+    "referenceCode": "Reference Code",
+    "paymentProvider": "Payment Provider",
+    "confirmedAt": "Confirmed At",
+    "createdAt": "Created At",
+    "action": "Action",
+    "teacherCourse": "Teacher Course",
+    "course": "Course",
+    "teacher": "Teacher",
+    "email": "Email",
+    "studentId": "Student ID",
+    "courseId": "Course ID"
   },
   "activity": {
     "title": "Activity Logs",

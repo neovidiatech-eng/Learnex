@@ -6,7 +6,7 @@ export const courseSchema = z.object({
   category: z.string().min(1, "Please select a category"),
   level: z.string().optional(),
   description: z.string().min(10, "Description must be at least 10 characters"),
-  instructor: z.string().min(1, "Please select an instructor"),
+  instructor: z.string().optional(),
   tags: z.array(z.string()).optional(),
   whatYouWillLearn: z.array(z.string()).optional(),
   hasCertificate: z.boolean().optional(),
@@ -22,22 +22,22 @@ export const courseSchema = z.object({
   sections: z.array(
     z.object({
       id: z.string().optional(),
-      title: z.string().min(1, "Section title is required"),
+      title: z.string().optional(),
       lessons: z.array(
         z.object({
           id: z.string().optional(),
-          title: z.string().min(1, "Lesson title is required"),
+          title: z.string().optional(),
           duration: z.number().min(0).or(z.nan()).optional(),
-          type: z.enum(["video", "article", "quiz"]).optional(),
+          type: z.string().optional(),
           videoUrl: z.string().optional(),
           file: z.any().optional(),
         })
-      ).min(1, "At least one lesson is required"),
+      ).optional(),
     })
   ).optional(),
 
   // Pricing (Step 4)
-  originalPrice: z.number().min(0, "Price must be at least 0"),
+  originalPrice: z.number().min(0, "Price must be at least 0").or(z.nan()).optional(),
   salePrice: z.number().min(0).or(z.nan()).optional(),
   enrollmentType: z.enum(["PAID", "FREE", "SUBSCRIPTION", "paid", "free", "subscription"]).optional(),
 

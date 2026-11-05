@@ -1,12 +1,10 @@
-import { X, Edit, User, Mail, Phone, MapPin, Calendar, Activity, BookOpen, AlignLeft } from 'lucide-react';
+import { X, Edit, User, Mail, Phone, MapPin, Calendar, Activity, AlignLeft } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { TeacherSchema, type TeacherFormValue } from "../../../lib/schema/TeacherSchema";
-import { useCourses } from '../../../features/admin/hooks/useCourses';
-import { useState } from 'react';
 import { useUpdateTeacher } from '../../../features/admin/hooks/useTeachers';
 import type { Teacher } from '../../../types/teacher';
-import { message, Select } from 'antd';
+import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 interface EditModelProps {
@@ -17,19 +15,12 @@ interface EditModelProps {
 
 export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) {
     const { t } = useTranslation();
-    const [page] = useState(1);
-    const [limit] = useState(10);
-    const { data: courses } = useCourses(page, limit);
     const { mutate: updateTeacher, isPending } = useUpdateTeacher(teacher?.id as string);
 
-    const enrolledCourses = courses?.data?.courses?.map((course) => ({
-        value: course.id,
-        label: course.translations?.[0]?.title || 'Unknown Course'
-    })) || [];
+
 
     const {
         register, 
-        control,
         handleSubmit,
         formState: { errors }
     } = useForm<TeacherFormValue>({
@@ -42,7 +33,6 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
             country: teacher?.user?.country || '',
             subject: teacher?.subject || '',
             status: (teacher?.user?.status as any)?.toUpperCase() || 'ACTIVE',
-            courseIds: teacher?.user?.courses?.map((c) => c.id) || [],
             experienceYears: teacher?.experienceYears || 0,
             bio: teacher?.bio || '',
             linkedinUrl: teacher?.linkedinUrl || '',
@@ -209,26 +199,6 @@ export default function EditModel({ isOpen, onClose, teacher }: EditModelProps) 
                                     <option value="BLOCKED">{t("status.blocked", "Blocked")}</option>
                                 </select>
                             </div>
-                        </div>
-                        <div className='flex flex-col w-full'>
-                            <label className='flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5'>
-                                <BookOpen className="w-3.5 h-3.5" /> {t("modals.teachers.assignCourses", "Assign Courses")} <span className="text-red-500">*</span>
-                            </label>
-                            <Controller
-                                name="courseIds"
-                                control={control}
-                                render={({ field }) => (
-                                    <Select
-                                        {...field}
-                                        mode="multiple"
-                                        placeholder={t("modals.teachers.assignCoursesSelect", "Select courses")}
-                                        className="w-full custom-select"
-                                        options={enrolledCourses}
-                                        status={errors.courseIds ? 'error' : ''}
-                                    />
-                                )}
-                            />
-                            {errors.courseIds && <span className="text-xs text-red-500 mt-1 block">{errors.courseIds.message}</span>}
                         </div>
 
                         <div className="w-full">

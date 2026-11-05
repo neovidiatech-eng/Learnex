@@ -63,18 +63,28 @@ export default function Courses() {
     navigate('/courses/addcourse');
   };
 
-  // Filter Admin Courses
+    // Filter Admin Courses
   const filteredAdminCourses = useMemo(() => {
+    const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
+
     return adminCourses.filter((course) => {
-      const title = course.translations?.[0]?.title || '';
+      const matchingTrans =
+        course.translations?.find((t) => t.locale === currentLang) ||
+        course.translations?.find((t) => t.title) ||
+        course.translations?.[0];
+      const title = matchingTrans?.title || (course as any).title || '';
       const instructor = course.instructor?.fullName || '';
-      const categoryName = course.category?.translations?.[0]?.name || course.category?.slug || '';
+      const matchingCatTrans =
+        course.category?.translations?.find((t) => t.locale === currentLang) ||
+        course.category?.translations?.[0];
+      const categoryName = matchingCatTrans?.name || course.category?.slug || '';
       const status = course.status || '';
 
       const matchesSearch =
         searchTerm.trim() === '' ||
         title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        instructor.toLowerCase().includes(searchTerm.toLowerCase());
+        instructor.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        Boolean(course.translations?.some((t) => t.title?.toLowerCase().includes(searchTerm.toLowerCase())));
 
       const matchesCategory =
         selectedCategory === 'all' ||
@@ -86,17 +96,21 @@ export default function Courses() {
 
       return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [adminCourses, searchTerm, selectedCategory, selectedStatus]);
+  }, [adminCourses, searchTerm, selectedCategory, selectedStatus, i18n.language]);
 
-  // Extract unique categories from admin courses
+    // Extract unique categories from admin courses
   const categoriesList = useMemo(() => {
+    const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
     const set = new Set<string>();
     adminCourses.forEach((c) => {
-      const name = c.category?.translations?.[0]?.name || c.category?.slug;
+      const matchingCatTrans =
+        c.category?.translations?.find((t) => t.locale === currentLang) ||
+        c.category?.translations?.[0];
+      const name = matchingCatTrans?.name || c.category?.slug;
       if (name) set.add(name);
     });
     return Array.from(set);
-  }, [adminCourses]);
+  }, [adminCourses, i18n.language]);
 
   // Filter Teacher Courses
   const filteredTeacherCourses = useMemo(() => {

@@ -17,19 +17,30 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
 
     const teacherCourse = isTeacher ? (course as TeacherCourse) : null;
     const adminCourse = !isTeacher ? (course as Course) : null;
+    const isTeacherCourse = isTeacher || (course as any).type?.toLowerCase() === "teacher" || (course as any).type?.toLowerCase() === "teacher_course";
 
-    // Basic Info
+    // Basic Info with Locale resolution
+    const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
+    const matchingTrans =
+        adminCourse?.translations?.find((t) => t.locale === currentLang) ||
+        adminCourse?.translations?.find((t) => t.title) ||
+        adminCourse?.translations?.[0];
+
     const title = isTeacher
         ? (teacherCourse?.name || "Untitled Course")
-        : (adminCourse?.translations?.[0]?.title || "Course Details");
+        : (matchingTrans?.title || "Course Details");
 
     const description = isTeacher
         ? (teacherCourse?.description || "No description available.")
-        : (adminCourse?.translations?.[0]?.description || "No description available.");
+        : (matchingTrans?.description || "No description available.");
+
+    const matchingCatTrans =
+        adminCourse?.category?.translations?.find((t) => t.locale === currentLang) ||
+        adminCourse?.category?.translations?.[0];
 
     const categoryName = isTeacher
         ? (teacherCourse?.teacher?.subject || t("courseDetails.teacherCourse"))
-        : (adminCourse?.category?.translations?.[0]?.name || adminCourse?.category?.slug || "General");
+        : (matchingCatTrans?.name || adminCourse?.category?.slug || "General");
 
     // Status Badge
     const status = ((isTeacher ? teacherCourse?.status : adminCourse?.status) || "").toUpperCase();
@@ -221,12 +232,14 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
 
             {/* Bottom Meta Bar */}
             <div className="flex items-center gap-6 flex-wrap border-t border-primary/5 py-5 mx-5">
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">
-                        {instructorName.slice(0, 2).toUpperCase()}
+                {isTeacherCourse && (
+                    <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">
+                            {instructorName.slice(0, 2).toUpperCase()}
+                        </div>
+                        <span className="text-[14px] font-semibold text-[#1a1a2e]">{instructorName}</span>
                     </div>
-                    <span className="text-[14px] font-semibold text-[#1a1a2e]">{instructorName}</span>
-                </div>
+                )}
                 <div className="flex items-center gap-2 text-[#8b9ab0]">
                     <Users className="w-4 h-4" />
                     <span className="text-[13px] font-medium">{studentsCount.toLocaleString()} {t("courseDetails.tabStudents")}</span>

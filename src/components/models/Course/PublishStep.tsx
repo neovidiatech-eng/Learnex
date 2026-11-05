@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import type { CourseFormData } from "../../../lib/schema/CourseSchema";
 import { useParams } from "react-router-dom";
 import { useGetCategories } from "../../../features/admin/hooks/useCategories";
-import { useTeachers } from "../../../features/admin/hooks/useTeachers";
 import { useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
 import { toPreviewUrl } from "../../../utils/courseUtils";
@@ -16,7 +15,6 @@ export default function PublishStep() {
   const { watch } = useFormContext<CourseFormData>();
   const title = watch("title");
   const categoryId = watch("category");
-  const instructorId = watch("instructor");
   const sections = watch("sections");
   const originalPrice = watch("originalPrice");
   const publishSettings = watch("publishSettings");
@@ -74,7 +72,6 @@ export default function PublishStep() {
   }, [previewVideo, course?.previewVideoUrl]);
 
   const { data: categoriesData } = useGetCategories();
-  const { data: teachersData } = useTeachers("1", "50");
 
   const selectedCategory = categoriesData?.data?.categories?.find((c) => c.id === categoryId);
   const categoryName =
@@ -86,15 +83,7 @@ export default function PublishStep() {
       : null) ||
     (categoryId ? categoryId : "—");
 
-  const selectedTeacher = teachersData?.data?.teachers?.find(
-    (tr) => tr.id === instructorId || tr.user?.id === instructorId
-  );
-  const instructorName =
-    selectedTeacher?.user?.fullName ||
-    (courseData?.data?.course?.instructorId === instructorId
-      ? courseData?.data?.course?.instructor?.fullName
-      : null) ||
-    (instructorId ? instructorId : "—");
+
 
   return (
     <div className="space-y-5">
@@ -138,10 +127,6 @@ export default function PublishStep() {
         <div className="flex justify-between items-center text-sm border-b border-gray-100 pb-3">
           <span className="text-gray-500">{t('courses.category', 'Category')}</span>
           <span className="font-medium text-gray-900">{categoryName}</span>
-        </div>
-        <div className="flex justify-between items-center text-sm border-b border-gray-100 pb-3">
-          <span className="text-gray-500">{t('courses.instructor', 'Instructor')}</span>
-          <span className="font-medium text-gray-900">{instructorName}</span>
         </div>
         <div className="flex justify-between items-center text-sm border-b border-gray-100 pb-3">
           <span className="text-gray-500">{t('courseDetails.tabCurriculum', 'Curriculum')}</span>

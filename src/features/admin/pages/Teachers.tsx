@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon, Search, Trash, MoreHorizontal, BookOpen } from 'lucide-react'
+import { Download, Edit, EyeIcon, Search, Trash } from 'lucide-react'
 import { useEffect, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import AddButton from '../../../components/ui/AddButton'
@@ -11,7 +11,6 @@ import DeleteModal from '../../../components/models/DeleteModal'
 import { useDeleteTeacher, useExportTeachers, useTeacherById, useTeachers } from '../hooks/useTeachers'
 import type { Teacher } from '../../../types/teacher'
 import UploadCV from '../../../components/models/Teacher/UploadCV'
-import AssignCoursesModal from '../../../components/models/Teacher/AssignCoursesModal'
 import Pagination from '../../../components/ui/Pagination'
 
 const getStatusColor = (status: string) => {
@@ -28,42 +27,6 @@ const getStatusColor = (status: string) => {
 
 const columnHelper = createColumnHelper<Teacher>()
 
-const ActionMenu = ({ onAssignCourses }: { onAssignCourses: () => void }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const { i18n } = useTranslation();
-  const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
-
-
-  return (
-    <div className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        onBlur={() => setTimeout(() => setIsOpen(false), 200)}
-        className="hover:text-primary transition-colors p-1 cursor-pointer"
-        aria-label="More actions"
-      >
-        <MoreHorizontal className='w-4 h-4' />
-      </button>
-
-      {isOpen && (
-        <div className={`absolute ${isRtl ? 'left-0' : 'right-0'} top-full mt-1 w-48 bg-white rounded-lg shadow-[0_4px_20px_rgba(22,63,95,0.08)] border border-primary/5 py-1.5 z-10 animate-in fade-in zoom-in-95 duration-100`}>
-          <button
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onAssignCourses();
-              setIsOpen(false);
-            }}
-            className={`w-full px-4 py-2 text-start text-[13px] font-medium text-[#4a6680] hover:bg-[#f4f7fa] hover:text-primary flex items-center gap-2 transition-colors cursor-pointer`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            {isRtl ? 'تعيين دورات' : 'Assign Courses'}
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
-
 const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase()
 }
@@ -75,7 +38,6 @@ export default function Teachers() {
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false)
   const [isUploadCVOpen, setIsUploadCVOpen] = useState(false)
-  const [isAssignCoursesModalOpen, setIsAssignCoursesModalOpen] = useState(false)
 
   const [page, setPage] = useState<number>(1)
   const [limit] = useState<number>(10)
@@ -213,10 +175,6 @@ export default function Teachers() {
           >
             <Trash className='w-4 h-4' />
           </button>
-          <ActionMenu onAssignCourses={() => {
-            setIsAssignCoursesModalOpen(true);
-            setSelectedTeacher(info.row.original);
-          }} />
         </div>
       ),
     }),
@@ -321,7 +279,6 @@ export default function Teachers() {
       <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} teacher={teacherDetails || null} isLoading={isTeacherLoading} />
       <EditModel isOpen={isEditModelOpen} onClose={() => setIsEditModelOpen(false)} teacher={selectedTeacher} />
       <UploadCV isOpen={isUploadCVOpen} onClose={() => setIsUploadCVOpen(false)} teacher={selectedTeacher} />
-      <AssignCoursesModal isOpen={isAssignCoursesModalOpen} onClose={() => setIsAssignCoursesModalOpen(false)} teacher={selectedTeacher} />
     </div>
   )
 }
