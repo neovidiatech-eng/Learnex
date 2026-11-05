@@ -3,10 +3,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DeleteModal from "../../../components/models/DeleteModal";
-import type { Course } from "../../../types/course";
+import type { Course, TeacherCourse } from "../../../types/course";
 import { useDeleteCourse } from "../hooks/useCourses";
 
-export default function CourseCard({ course }: { course: Course }) {
+export default function CourseCard({ course, teacherCourse }: { course: Course ,teacherCourse?:TeacherCourse}) {
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
   const navigate = useNavigate();
   const { i18n } = useTranslation();
@@ -50,14 +50,23 @@ export default function CourseCard({ course }: { course: Course }) {
   const statusLabel = isPublished ? 'Published' : 'Draft';
   const studentsCount = course.totalStudentsCount ?? course._count?.enrollments ?? 0;
   const lessonsCount = course.totalLessonsCount ?? course._count?.sections ?? 0;
+  const rawTeacherImage = (teacherCourse?.wallPaper || (course as any).wallPaper)?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
+  const teacherCourseImage = rawTeacherImage
+    ? (rawTeacherImage.startsWith("http")
+        ? rawTeacherImage
+        : `/${rawTeacherImage.startsWith("uploads/") ? rawTeacherImage : `uploads/teacherCourse/${rawTeacherImage}`}`)
+    : image;
 
   return (
     <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group overflow-hidden">
       {/* Image Container */}
       <div className="relative h-40 w-full overflow-hidden bg-slate-100">
         <img
-          src={image}
+          src={isTeacherCourse ? teacherCourseImage : image}
           alt={title}
+          onError={(e) => {
+            e.currentTarget.src = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600';
+          }}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
 

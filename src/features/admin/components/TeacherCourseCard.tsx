@@ -13,12 +13,32 @@ export default function TeacherCourseCard({ course, onViewDetails }: TeacherCour
   const teacherName = course.teacher?.user?.fullName || "Instructor";
   const subject = course.teacher?.subject || "Teacher Course";
 
-  const rawImage = course.wallPaper?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
-  const image = rawImage
-    ? rawImage.startsWith("http")
-      ? rawImage
-      : `/${rawImage.startsWith("uploads/") ? rawImage : `uploads/teacherCourse/${rawImage}`}`
-    : "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600";
+  const getImageUrl = (wallpaper?: string | null) => {
+    if (!wallpaper || typeof wallpaper !== "string" || !wallpaper.trim()) {
+      return "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600";
+    }
+
+    let clean = wallpaper.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").trim();
+
+    if (clean.startsWith("http://") || clean.startsWith("https://")) {
+      return clean;
+    }
+
+    // Strip leading slashes and any container/docker "app/" prefix
+    clean = clean.replace(/^\/+/, "").replace(/^app\/+/, "");
+
+    if (clean.startsWith("uploads/")) {
+      return `/${clean}`;
+    }
+
+    if (clean.startsWith("teacherCourse/")) {
+      return `/uploads/${clean}`;
+    }
+
+    return `/uploads/teacherCourse/${clean}`;
+  };
+
+  const image = getImageUrl(course.wallPaper);
 
   const price = course.price || "0";
   const status = (course.status || "").toUpperCase();
