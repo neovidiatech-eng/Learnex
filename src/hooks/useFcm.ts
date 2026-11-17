@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { onMessage } from "firebase/messaging";
+import { onMessage, type MessagePayload } from "firebase/messaging";
 import { getFirebaseMessaging } from "../utils/firebase";
 
 export const useFCM = () => {
@@ -11,7 +11,7 @@ export const useFCM = () => {
 
       if (!messaging) return;
 
-      unsubscribe = onMessage(messaging, (payload) => {
+      unsubscribe = onMessage(messaging, (payload: MessagePayload) => {
         console.log("Foreground Notification:", payload);
 
         const title = payload.notification?.title || "LearnX";
