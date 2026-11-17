@@ -31,7 +31,7 @@ export default function EditModel({ isOpen, onClose, student }: EditModelProps) 
         label: course.translations?.[0]?.title || 'Unknown Course'
     })) || [];
 
-    const studentEnrollments = (student as any)?.courseEnrollments || (student?.user as any)?.courseEnrollments || [];
+    const studentEnrollments =  student?.user?.courseEnrollments || [];
     
     studentEnrollments.forEach((enrollment: any) => {
         const id = enrollment.courseId || enrollment.course?.id;

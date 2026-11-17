@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
 export interface StatCardProps {
@@ -10,6 +11,7 @@ export interface StatCardProps {
   iconColor?: string
   trend?: string
   trendType?: 'up' | 'down' | 'neutral'
+  to?: string
 }
 
 export default function StatCard({
@@ -21,9 +23,13 @@ export default function StatCard({
   iconColor = 'text-[#163f5f]',
   trend,
   trendType = 'up',
+  to,
 }: StatCardProps) {
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col gap-3 hover:shadow-md transition-shadow duration-200">
+  const cardClasses =
+    'bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col gap-3 hover:shadow-md transition-shadow duration-200'
+
+  const content = (
+    <>
       {/* Top row: label + icon */}
       <div className="flex items-start justify-between">
         <span className="text-[12px] font-semibold uppercase text-gray-500">
@@ -53,6 +59,16 @@ export default function StatCard({
           <span>{trend}</span>
         </div>
       )}
-    </div>
+    </>
   )
+
+  if (to) {
+    return (
+      <Link to={to} className={cardClasses}>
+        {content}
+      </Link>
+    )
+  }
+
+  return <div className={cardClasses}>{content}</div>
 }

@@ -1,11 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, AlertCircle, RefreshCw, BookOpen, GraduationCap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CourseCard from '../components/CourseCard';
 import TeacherCourseCard from '../components/TeacherCourseCard';
 import AddButton from '../../../components/ui/AddButton';
 import Pagination from '../../../components/ui/Pagination';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom'; // ← اتعدل
 import { useCourses, useTeacherCourses } from '../hooks/useCourses';
 
 export default function Courses() {
@@ -13,13 +13,40 @@ export default function Courses() {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'admin' | 'teacher'>('admin');
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(9);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>(
+    searchParams.get('status') ?? 'all'
+  );
+
+  // Reset page to 1 whenever any filter changes
+  useEffect(() => { setPage(1); }, [searchTerm, selectedCategory, selectedSubject, selectedStatus, activeTab]);
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (selectedStatus !== 'all') next.set('status', selectedStatus);
+    else next.delete('status');
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStatus]);
+
+  // Admin API params
+  const adminParams = useMemo(() => ({
+    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
+    ...(selectedStatus !== 'all' ? { status: selectedStatus } : {}),
+
+  }), [searchTerm, selectedStatus]);
+
+  // Teacher API params
+  const teacherParams = useMemo(() => ({
+    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
+    ...(selectedStatus !== 'all' ? { status: selectedStatus } : {}),
+  }), [searchTerm, selectedStatus]);
 
   // Queries
   const {
@@ -28,7 +55,7 @@ export default function Courses() {
     isError: isErrorAdmin,
     error: errorAdmin,
     refetch: refetchAdmin,
-  } = useCourses(page, limit, undefined, { enabled: activeTab === 'admin' });
+  } = useCourses(page, limit, adminParams, { enabled: activeTab === 'admin' });
 
   const {
     data: teacherCoursesResponse,
@@ -36,11 +63,10 @@ export default function Courses() {
     isError: isErrorTeacher,
     error: errorTeacher,
     refetch: refetchTeacher,
-  } = useTeacherCourses(page, limit, undefined, { enabled: activeTab === 'teacher' });
+  } = useTeacherCourses(page, limit, teacherParams, { enabled: activeTab === 'teacher' });
 
   const adminCourses = adminCoursesResponse?.data?.courses || [];
   const teacherCourses = teacherCoursesResponse?.data?.courses || [];
-
   const isLoading = activeTab === 'admin' ? isLoadingAdmin : isLoadingTeacher;
   const isError = activeTab === 'admin' ? isErrorAdmin : isErrorTeacher;
   const error = activeTab === 'admin' ? errorAdmin : errorTeacher;
@@ -52,55 +78,33 @@ export default function Courses() {
 
   const handleTabChange = (tab: 'admin' | 'teacher') => {
     setActiveTab(tab);
-    setPage(1);
     setSearchTerm('');
     setSelectedCategory('all');
     setSelectedSubject('all');
     setSelectedStatus('all');
+    // page will reset via useEffect watching activeTab
   };
 
   const handleAddCourse = () => {
     navigate('/courses/addcourse');
   };
 
-    // Filter Admin Courses
+  // Admin courses: API handles search + status; filter locally only by category name
   const filteredAdminCourses = useMemo(() => {
-    const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
-
+    if (selectedCategory === 'all') return adminCourses;
+    const currentLang = i18n.language?.startsWith('ar') ? 'ar' : (i18n.language?.startsWith('fr') ? 'fr' : 'en');
     return adminCourses.filter((course) => {
-      const matchingTrans =
-        course.translations?.find((t) => t.locale === currentLang) ||
-        course.translations?.find((t) => t.title) ||
-        course.translations?.[0];
-      const title = matchingTrans?.title || (course as any).title || '';
-      const instructor = course.instructor?.fullName || '';
       const matchingCatTrans =
         course.category?.translations?.find((t) => t.locale === currentLang) ||
         course.category?.translations?.[0];
       const categoryName = matchingCatTrans?.name || course.category?.slug || '';
-      const status = course.status || '';
-
-      const matchesSearch =
-        searchTerm.trim() === '' ||
-        title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        instructor.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        Boolean(course.translations?.some((t) => t.title?.toLowerCase().includes(searchTerm.toLowerCase())));
-
-      const matchesCategory =
-        selectedCategory === 'all' ||
-        categoryName.toLowerCase() === selectedCategory.toLowerCase();
-
-      const matchesStatus =
-        selectedStatus === 'all' ||
-        status.toLowerCase() === selectedStatus.toLowerCase();
-
-      return matchesSearch && matchesCategory && matchesStatus;
+      return categoryName.toLowerCase() === selectedCategory.toLowerCase();
     });
-  }, [adminCourses, searchTerm, selectedCategory, selectedStatus, i18n.language]);
+  }, [adminCourses, selectedCategory, i18n.language]);
 
-    // Extract unique categories from admin courses
+  // Extract unique categories from admin courses (for dropdown)
   const categoriesList = useMemo(() => {
-    const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
+    const currentLang = i18n.language?.startsWith('ar') ? 'ar' : (i18n.language?.startsWith('fr') ? 'fr' : 'en');
     const set = new Set<string>();
     adminCourses.forEach((c) => {
       const matchingCatTrans =
@@ -112,33 +116,16 @@ export default function Courses() {
     return Array.from(set);
   }, [adminCourses, i18n.language]);
 
-  // Filter Teacher Courses
+  // Teacher courses: API handles search + status; no extra local filter needed
   const filteredTeacherCourses = useMemo(() => {
+    if (selectedSubject === 'all') return teacherCourses;
     return teacherCourses.filter((course) => {
-      const name = course.name || '';
-      const teacherName = (course.teacher as any)?.fullName || course.teacher?.user?.fullName || '';
       const subject = course.teacher?.subject || '';
-      const status = course.status || '';
-
-      const matchesSearch =
-        searchTerm.trim() === '' ||
-        name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        teacherName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        subject.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesSubject =
-        selectedSubject === 'all' ||
-        subject.toLowerCase() === selectedSubject.toLowerCase();
-
-      const matchesStatus =
-        selectedStatus === 'all' ||
-        status.toLowerCase() === selectedStatus.toLowerCase();
-
-      return matchesSearch && matchesSubject && matchesStatus;
+      return subject.toLowerCase() === selectedSubject.toLowerCase();
     });
-  }, [teacherCourses, searchTerm, selectedSubject, selectedStatus]);
+  }, [teacherCourses, selectedSubject]);
 
-  // Extract unique subjects from teacher courses
+  // Extract unique subjects from teacher courses (for dropdown)
   const subjectsList = useMemo(() => {
     const set = new Set<string>();
     teacherCourses.forEach((c) => {
@@ -178,11 +165,10 @@ export default function Courses() {
           <button
             type="button"
             onClick={() => handleTabChange('admin')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'admin'
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'admin'
                 ? 'bg-white text-[#163f5f] shadow-xs'
                 : 'text-[#8b9ab0] hover:text-[#163f5f]'
-            }`}
+              }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>{isRtl ? 'دورات المنصة' : 'Admin Courses'}</span>
@@ -191,11 +177,10 @@ export default function Courses() {
           <button
             type="button"
             onClick={() => handleTabChange('teacher')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'teacher'
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'teacher'
                 ? 'bg-white text-[#163f5f] shadow-xs'
                 : 'text-[#8b9ab0] hover:text-[#163f5f]'
-            }`}
+              }`}
           >
             <GraduationCap className="w-3.5 h-3.5" />
             <span>{isRtl ? 'دورات المعلمين' : 'Teacher Courses'}</span>
@@ -358,7 +343,7 @@ export default function Courses() {
       {!isLoading && !isError && activeTab === 'admin' && filteredAdminCourses.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredAdminCourses.map((course) => (
-            <CourseCard key={course.id} course={course}  />
+            <CourseCard key={course.id} course={course} />
           ))}
         </div>
       )}

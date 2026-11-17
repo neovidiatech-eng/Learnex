@@ -22,6 +22,7 @@ export default function DashboardStats({ cards }: DashboardStatsProps) {
         ? `${cards.totalStudents.growthPercent >= 0 ? '+' : ''}${cards.totalStudents.growthPercent}%`
         : undefined,
       trendType: (cards?.totalStudents && cards.totalStudents.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+      to:"../students"
     },
     {
       label: t('dashboard.totalTeachers'),
@@ -32,6 +33,7 @@ export default function DashboardStats({ cards }: DashboardStatsProps) {
       iconColor: 'text-purple-500',
       trend: cards?.totalTeachers ? t('dashboard.thisMonth', { count: cards.totalTeachers.thisMonthCount }) : undefined,
       trendType: 'up' as const,
+      to:"../teachers"
     },
     {
       label: t('dashboard.activeCourses'),
@@ -42,6 +44,7 @@ export default function DashboardStats({ cards }: DashboardStatsProps) {
       iconColor: 'text-sky-500',
       trend: cards?.activeCourses ? t('dashboard.thisMonth', { count: cards.activeCourses.thisMonthCount }) : undefined,
       trendType: 'up' as const,
+      to: '../courses?status=PUBLISHED',
     },
     {
       label: t('dashboard.monthlyRevenue'),
@@ -56,6 +59,7 @@ export default function DashboardStats({ cards }: DashboardStatsProps) {
         ? t('dashboard.vsLast', { percent: `${cards.monthlyRevenue.growthPercent >= 0 ? '+' : ''}${cards.monthlyRevenue.growthPercent}` })
         : undefined,
       trendType: (cards?.monthlyRevenue && cards.monthlyRevenue.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+      to:"../finance"
     },
     {
       label: t('dashboard.activeSessions'),
@@ -68,6 +72,7 @@ export default function DashboardStats({ cards }: DashboardStatsProps) {
         ? `${cards.activeSessions.growthPercent >= 0 ? '+' : ''}${cards.activeSessions.growthPercent}%`
         : undefined,
       trendType: (cards?.activeSessions && cards.activeSessions.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+      to:"../sessions"
     },
   ]
 

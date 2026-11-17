@@ -21,6 +21,7 @@ export default function ReportStats({ cards }: ReportStatsProps) {
         ? `${cards.totalStudents.growthPercent >= 0 ? '+' : ''}${cards.totalStudents.growthPercent}% ${t("reports.thisMonth")}`
         : undefined,
       trendType: (cards?.totalStudents && cards.totalStudents.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+      to: "../students"
     },
     {
       label: t("reports.totalTeachers"),
@@ -31,6 +32,8 @@ export default function ReportStats({ cards }: ReportStatsProps) {
       iconColor: 'text-purple-500',
       trend: cards?.totalTeachers ? `+${cards.totalTeachers.thisMonthCount} ${t("reports.thisMonth")}` : undefined,
       trendType: 'up' as const,
+      to: "../teachers"
+
     },
     {
       label: t("reports.activeCourses"),
@@ -41,6 +44,8 @@ export default function ReportStats({ cards }: ReportStatsProps) {
       iconColor: 'text-sky-500',
       trend: cards?.activeCourses ? `+${cards.activeCourses.thisMonthCount} ${t("reports.thisMonth")}` : undefined,
       trendType: 'up' as const,
+      to: '../courses?status=PUBLISHED',
+
     },
     {
       label: t("reports.monthlyRevenue"),
@@ -55,6 +60,8 @@ export default function ReportStats({ cards }: ReportStatsProps) {
         ? `${cards.monthlyRevenue.growthPercent >= 0 ? '+' : ''}${cards.monthlyRevenue.growthPercent}% ${t("reports.vsLast")}`
         : undefined,
       trendType: (cards?.monthlyRevenue && cards.monthlyRevenue.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+      to: "../finance"
+
     },
     {
       label: t("reports.activeSessions"),
@@ -67,6 +74,8 @@ export default function ReportStats({ cards }: ReportStatsProps) {
         ? `${cards.activeSessions.growthPercent >= 0 ? '+' : ''}${cards.activeSessions.growthPercent}%`
         : undefined,
       trendType: (cards?.activeSessions && cards.activeSessions.growthPercent < 0 ? 'down' : 'up') as 'up' | 'down',
+      to: "../sessions"
+
     },
   ];
 
