@@ -48,8 +48,8 @@ export interface CreateNotificationTranslation {
 }
 
 export interface CreateNotificationPayload {
-  receiverId: string;
-  receiverType: string;
+  receiverId?: string;
+  receiverType: "USER" | "ADMIN" | "SYSTEM" | "ALL_STUDENTS" | "ALL_TEACHERS" | string;
   type: string;
   priority: "HIGH" | "MEDIUM" | "LOW" | string;
   link?: string;
