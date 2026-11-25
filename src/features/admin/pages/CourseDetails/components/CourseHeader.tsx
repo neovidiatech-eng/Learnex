@@ -14,7 +14,6 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
     const isRtl = i18n.dir() === "rtl" || i18n.language?.startsWith("ar");
     const navigate = useNavigate();
     const [currentSlide, setCurrentSlide] = useState(0);
-
     const teacherCourse = isTeacher ? (course as TeacherCourse) : null;
     const adminCourse = !isTeacher ? (course as Course) : null;
     const isTeacherCourse = isTeacher || (course as any).type?.toLowerCase() === "teacher" || (course as any).type?.toLowerCase() === "teacher_course";
@@ -151,7 +150,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                         <button
                             type="button"
                             onClick={() => setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1))}
-                            className="absolute start-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
+                            className="absolute inset-s-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
                             aria-label="Previous slide"
                         >
                             <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
@@ -159,7 +158,7 @@ export default function CourseHeader({ course, isTeacher = false }: CourseHeader
                         <button
                             type="button"
                             onClick={() => setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1))}
-                            className="absolute end-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
+                            className="absolute inset-e-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all opacity-80 hover:opacity-100 cursor-pointer shadow-md z-10"
                             aria-label="Next slide"
                         >
                             <ChevronRight className="w-5 h-5 rtl:rotate-180" />
