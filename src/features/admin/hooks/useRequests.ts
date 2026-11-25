@@ -62,6 +62,9 @@ export const useApproveRequest = () => {
             queryClient.invalidateQueries({ queryKey: ["requests"] });
             queryClient.invalidateQueries({ queryKey: ["requests-stats"] });
             queryClient.invalidateQueries({ queryKey: ["requests", requestId] });
+            queryClient.invalidateQueries({ queryKey: ["course"] });
+            queryClient.invalidateQueries({ queryKey: ["courses"] });
+            queryClient.invalidateQueries({ queryKey: ["teacher-courses"] });
         },
         onError: (error: any) => {
             message.error(error?.response?.data?.message || "Failed to approve request");
@@ -78,6 +81,9 @@ export const useRejectRequest = () => {
             queryClient.invalidateQueries({ queryKey: ["requests"] });
             queryClient.invalidateQueries({ queryKey: ["requests-stats"] });
             queryClient.invalidateQueries({ queryKey: ["requests", requestId] });
+            queryClient.invalidateQueries({ queryKey: ["course"] });
+            queryClient.invalidateQueries({ queryKey: ["courses"] });
+            queryClient.invalidateQueries({ queryKey: ["teacher-courses"] });
         },
         onError: (error: any) => {
             message.error(error?.response?.data?.message || "Failed to reject request");

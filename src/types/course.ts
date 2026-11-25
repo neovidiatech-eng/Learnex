@@ -79,6 +79,7 @@ export interface CourseCount {
     reviews: number;
 }
 
+
 export interface Course {
     id: string;
     thumbnail: string | null;
@@ -122,17 +123,41 @@ export interface Pagination {
 
 export interface CoursesResponse {
     message: string;
+    type:string;
     data: {
         courses: Course[];
         pagination: Pagination;
     };
 }
 
+export interface CourseRequest {
+    id: string;
+    code: string;
+    tab: string;
+    type: string;
+    priority: string;
+    status: string;
+    requesterId: string;
+    requesterRole: string;
+    referenceId: string;
+    referenceModel: string;
+    details?: {
+        price?: string;
+        courseName?: string;
+        totalHours?: number;
+    };
+    rejectionReason: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
 export interface CourseDetailsResponse {
     message: string;
     data: {
         course: Course;
+        request?: CourseRequest | null;
     };
+    requestId?: string;
 }
 
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ArrowLeftIcon } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import CourseHeader from "./components/CourseHeader";
@@ -7,6 +8,9 @@ import { useGetCourseById, useTeacherCourses } from "../../hooks/useCourses";
 import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
 import type { Course, TeacherCourse } from "../../../../types/course";
 import { useTranslation } from "react-i18next";
+import CourseActions from "./components/ApproveCourse";
+import { useApproveRequest, useRejectRequest } from "../../hooks/useRequests";
+import RejectModal from "../../../../components/models/Requests/RejectModal";
 
 export default function CourseDetails() {
     const { t } = useTranslation();
@@ -19,18 +23,58 @@ export default function CourseDetails() {
     // 2. Hook for teacher courses
     const { data: teacherData, isLoading: isLoadingTeacher } = useTeacherCourses(1, 100);
 
+    //3. Hook for approve or reject course
+    const approveMutation = useApproveRequest();
+    const rejectMutation = useRejectRequest();
+
+
     const adminCourse: Course | undefined = adminData?.data?.course;
+    const courseRequest = adminData?.data?.request;
     const teacherCourse: TeacherCourse | undefined = teacherData?.data?.courses?.find(
         (c) => c.id === id
     );
 
-    const isTeacher = !!teacherCourse;
+    const isTeacher = !!teacherCourse || (adminCourse as any)?.type === "TEACHER_COURSE";
     const course = teacherCourse || adminCourse;
     const isLoading = (!adminCourse && !teacherCourse) && (isLoadingAdmin || isLoadingTeacher);
 
+
+
+    const [isRejectOpen, setIsRejectOpen] = useState(false);
+
+    const requestId = courseRequest?.id;
+
+    const isPending =
+        (courseRequest?.status || course?.status || "").toUpperCase() === "PENDING";
+
+    const handleApprove = () => {
+        if (!requestId) return;
+
+        approveMutation.mutate(requestId);
+    };
+
+    const handleReject = () => {
+        if (!requestId) return;
+
+        setIsRejectOpen(true);
+    };
+
+    const handleConfirmReject = (reason: string) => {
+        if (!requestId) return;
+
+        rejectMutation.mutate(
+            { requestId, rejectionReason: reason },
+            {
+                onSuccess: () => {
+                    setIsRejectOpen(false);
+                },
+            }
+        );
+    };
+
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[400px] w-full">
+            <div className="flex items-center justify-center min-h-100 w-full">
                 <LoadingSpinner />
             </div>
         );
@@ -38,15 +82,15 @@ export default function CourseDetails() {
 
     if (!course) {
         return (
-            <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-12 flex flex-col items-center justify-center text-center max-w-xl mx-auto my-12">
-                <p className="text-base font-bold text-[#163f5f] mb-2">{t("courseDetails.courseNotFound")}</p>
+            <div className="bg-white rounded-2xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-12 flex flex-col items-center justify-center text-center max-w-xl mx-auto my-12">
+                <p className="text-base font-bold text-primary mb-2">{t("courseDetails.courseNotFound")}</p>
                 <p className="text-xs text-[#8b9ab0] mb-5">
                     {t("courseDetails.courseNotFoundDesc")}
                 </p>
                 <button
                     type="button"
                     onClick={() => navigate('/courses')}
-                    className="flex items-center gap-2 text-white bg-[#163f5f] hover:bg-[#1a4d74] text-[13px] font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                    className="flex items-center gap-2 text-white bg-primary hover:bg-[#1a4d74] text-[13px] font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
                 >
                     <ArrowLeftIcon className="w-4 h-4 rtl:rotate-180" />
                     {t("courseDetails.backToCourses")}
@@ -81,7 +125,7 @@ export default function CourseDetails() {
             <div>
                 <button
                     type="button"
-                    className="flex items-center gap-2 text-[#4a6680] hover:text-[#163f5f] text-[13px] font-medium transition-colors cursor-pointer"
+                    className="flex items-center gap-2 text-[#4a6680] hover:text-primary text-[13px] font-medium transition-colors cursor-pointer"
                     onClick={() => navigate('/courses')}
                 >
                     <ArrowLeftIcon className="w-4 h-4 rtl:rotate-180" />
@@ -102,7 +146,7 @@ export default function CourseDetails() {
                 {/* Right Column */}
                 <div className="grid gap-3 auto-rows-max">
                     {/* Action Card */}
-                    <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
+                    <div className="bg-white rounded-2xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-6">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-[#8b9ab0] block mb-2">
                             {t("courseDetails.tuitionPrice")}
                         </span>
@@ -149,6 +193,24 @@ export default function CourseDetails() {
 
                     {/* Stats Card */}
                     <StatsCard course={course} isTeacher={isTeacher} />
+                    {isTeacher && isPending && !!requestId && (
+                        <CourseActions
+                            onApprove={handleApprove}
+                            onReject={handleReject}
+                            isLoading={
+                                approveMutation.isPending ||
+                                rejectMutation.isPending
+                            }
+                        />
+                    )}
+
+                    <RejectModal
+                        isOpen={isRejectOpen}
+                        isLoading={rejectMutation.isPending}
+                        requestCode={courseRequest?.code}
+                        onClose={() => setIsRejectOpen(false)}
+                        onConfirm={handleConfirmReject}
+                    />
                 </div>
             </div>
         </div>
