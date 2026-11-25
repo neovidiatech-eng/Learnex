@@ -13,6 +13,7 @@ import {
   Eye,
   Loader2,
   AlertCircle,
+  File,
 } from "lucide-react";
 import { Table } from "../../../components/ui/Table";
 import { useState, useMemo, useEffect, useCallback } from "react";
@@ -379,7 +380,7 @@ export default function Reviews() {
                 aria-label={t("reviews.viewDetails")}
                 title={t("reviews.viewDetails")}
               >
-                <EyeIcon className="w-4 h-4" />
+                <File className="w-4 h-4" />
               </button>
               <button
                 onClick={() => handleToggleVisibility(review)}
