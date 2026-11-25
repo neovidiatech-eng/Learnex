@@ -59,7 +59,7 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
     : image;
 
   return (
-    <div className="flex flex-col bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group overflow-hidden">
+    <div className="flex flex-col bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] transition-all hover:shadow-[0_8px_30px_rgba(22,63,95,0.08)] group overflow-hidden">
       {/* Image Container */}
       <div className="relative h-40 w-full overflow-hidden bg-slate-100">
         <img
@@ -88,7 +88,7 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-bold text-sm text-[#163f5f] leading-tight mb-1 line-clamp-2" title={title}>
+        <h3 className="font-bold text-sm text-primary leading-tight mb-1 line-clamp-2" title={title}>
           {title}
         </h3>
 
@@ -115,10 +115,10 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
       </div>
 
       {/* Footer Actions */}
-      <div className="px-5 py-3.5 border-t border-[#163f5f]/5 flex items-center justify-between bg-[#f4f7fa]/30">
+      <div className="px-5 py-3.5 border-t border-primary/5 flex items-center justify-between bg-[#f4f7fa]/30">
         <button
           onClick={() => navigate(`/courses/${course.id}`)}
-          className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-[#163f5f] text-[13px] font-semibold transition-colors hover:cursor-pointer">
+          className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-primary text-[13px] font-semibold transition-colors hover:cursor-pointer">
           <Eye className="w-4 h-4" />
           Details
         </button>
@@ -126,7 +126,7 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate(`/courses/edit/${course.id}`)}
-            className="p-1.5 text-[#8b9ab0] hover:text-[#163f5f] hover:bg-[#f4f7fa] rounded-md transition-colors cursor-pointer"
+            className="p-1.5 text-[#8b9ab0] hover:text-primary hover:bg-[#f4f7fa] rounded-md transition-colors cursor-pointer"
             aria-label="Edit course"
           >
             <Edit2 className="w-4 h-4" />

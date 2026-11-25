@@ -180,8 +180,8 @@ export default function Courses() {
             onClick={() => handleTabChange('admin')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'admin'
-                ? 'bg-white text-[#163f5f] shadow-xs'
-                : 'text-[#8b9ab0] hover:text-[#163f5f]'
+                ? 'bg-white text-primary shadow-xs'
+                : 'text-[#8b9ab0] hover:text-primary'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -193,8 +193,8 @@ export default function Courses() {
             onClick={() => handleTabChange('teacher')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'teacher'
-                ? 'bg-white text-[#163f5f] shadow-xs'
-                : 'text-[#8b9ab0] hover:text-[#163f5f]'
+                ? 'bg-white text-primary shadow-xs'
+                : 'text-[#8b9ab0] hover:text-primary'
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ export default function Courses() {
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="bg-white rounded-xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden animate-pulse flex flex-col h-80"
+              className="bg-white rounded-xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden animate-pulse flex flex-col h-80"
             >
               <div className="h-40 bg-slate-200 w-full"></div>
               <div className="p-5 flex flex-col flex-1 gap-3">
@@ -346,7 +346,7 @@ export default function Courses() {
           </p>
           <button
             onClick={() => refetch()}
-            className="mt-2 flex items-center gap-2 bg-[#163f5f] text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#1a4a70] transition-colors cursor-pointer"
+            className="mt-2 flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#1a4a70] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             {isRtl ? 'إعادة المحاولة' : 'Retry'}
@@ -378,7 +378,7 @@ export default function Courses() {
 
       {/* Empty State */}
       {!isLoading && !isError && currentCount === 0 && (
-        <div className="bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-12 flex flex-col items-center justify-center text-center">
+        <div className="bg-white rounded-2xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] p-12 flex flex-col items-center justify-center text-center">
           <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mb-4 text-[#8b9ab0]">
             {activeTab === 'admin' ? (
               <BookOpen className="w-7 h-7" />
@@ -386,7 +386,7 @@ export default function Courses() {
               <GraduationCap className="w-7 h-7" />
             )}
           </div>
-          <h3 className="text-base font-bold text-[#163f5f] mb-1">
+          <h3 className="text-base font-bold text-primary mb-1">
             {isRtl ? 'لم يتم العثور على دورات' : 'No courses found'}
           </h3>
           <p className="text-sm text-[#8b9ab0] max-w-sm mb-4">
