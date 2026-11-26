@@ -23,8 +23,8 @@ const response = await api.get<BannersResponse>(`api/v1/admin/banners?${urlParam
 return response.data
 }
 
-export const getBannerById = async (id: string, locale: string = 'en'): Promise<Banners> => {
-    const response = await api.get(`api/v1/admin/banners/${id}?locale=${locale}`);
+export const getBannerById = async (id: string): Promise<Banners> => {
+    const response = await api.get(`api/v1/admin/banners/${id}`);
     return response.data?.data?.banner ?? response.data?.data?.banners ?? response.data?.data ?? response.data;
 };
 

@@ -14,7 +14,7 @@ export const getBannerSchema = (
             return true;
         }, t ? t("banners.validation.imageRequired", "Banner image is required") : "Banner image is required"),
         isActive: z.boolean(),
-        actionType: z.enum(["COURSES", "DISCOUNT_ON_COURSES", "CATEGORIES", "INSTRUCTORS", "EXTERNAL_URL", "NONE"]),
+        actionType: z.enum(["COURSES", "DISCOUNT_ON_COURSE", "CATEGORIES", "INSTRUCTORS", "EXTERNAL_URL", "NONE"]),
         targetId: z.string().optional(),
         order: z.number({
             message: t ? t("banners.validation.orderRequired", "Order is required") : "Order is required",

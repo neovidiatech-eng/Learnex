@@ -263,7 +263,7 @@ export default function TeacherRequests() {
                 {/* Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 border-b border-primary/10">
                     <div className="relative w-full sm:max-w-200">
-                        <Search className='w-4 h-4 text-[#8b9ab0] absolute start-3 top-1/2 -translate-y-1/2' />
+                        <Search className='w-4 h-4 text-[#8b9ab0] absolute inset-s-3 top-1/2 -translate-y-1/2' />
                         <input
                             type="text"
                             value={search}
@@ -284,13 +284,13 @@ export default function TeacherRequests() {
                                 className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] ps-4 pe-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
                             >
                                 <option value="">{t("requests.allTypes")}</option>
-                                <option value="BECOME_INSTRUCTOR">Become Instructor</option>
-                                <option value="COURSE_APPROVAL">Course Approval</option>
-                                <option value="COURSE_UPDATE">Course Update</option>
-                                <option value="VERIFICATION">Verification</option>
-                                <option value="SUPPORT">Support</option>
+                                <option value="BECOME_INSTRUCTOR">{t("requests.typeBecomeInstructor", "Become Instructor")}</option>
+                                <option value="COURSE_APPROVAL">{t("requests.typeCourseApproval", "Course Approval")}</option>
+                                <option value="COURSE_UPDATE">{t("requests.typeCourseUpdate", "Course Update")}</option>
+                                <option value="VERIFICATION">{t("requests.typeVerification", "Verification")}</option>
+                                <option value="SUPPORT">{t("requests.typeSupport", "Support")}</option>
                             </select>
-                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute inset-e-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                         <div className="relative w-full sm:w-36">
                             <select
@@ -306,7 +306,7 @@ export default function TeacherRequests() {
                                 <option value="MEDIUM">{t("requests.priorityMedium")}</option>
                                 <option value="LOW">{t("requests.priorityLow")}</option>
                             </select>
-                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute inset-e-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                     </div>
                 </div>

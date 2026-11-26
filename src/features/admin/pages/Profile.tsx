@@ -108,9 +108,9 @@ export default function Profile() {
             </div>
             
             <h2 className="mt-4 text-xl font-bold text-gray-800">{firstName} {lastName}</h2>
-            <p className="text-sm text-gray-500 mt-1">Super Administrator</p>
+            <p className="text-sm text-gray-500 mt-1">{t("profile.superAdministrator", "Super Administrator")}</p>
             <div className="mt-2 bg-[#e6f0f9] text-[#1e4663] px-3 py-1 rounded-full text-xs font-medium">
-              Super Admin
+              {t("profile.superAdmin", "Super Admin")}
             </div>
           </div>
 

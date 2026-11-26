@@ -16,7 +16,7 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
 
   const lessonType = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.type`) || "video";
   const lessonId = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.id`);
-  const lessonTitle = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.title`) || "this lesson";
+  const lessonTitle = watch(`sections.${sectionIndex}.lessons.${lessonIndex}.title`) || t('courses.thisLesson', 'this lesson');
   const lessonError = errors.sections?.[sectionIndex]?.lessons?.[lessonIndex];
 
   const handleDeleteClick = () => {
@@ -46,7 +46,7 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
         <div className="relative">
           <select {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.type`)} className="appearance-none bg-white border border-gray-200 rounded-md py-1.5 ps-3 pe-8 text-sm focus:outline-none focus:ring-1 focus:ring-[#163f5f] text-gray-700 font-medium cursor-pointer">
             <option value="video">{t('courseDetails.lecture', 'Video')}</option>
-            <option value="article">Article</option>
+            <option value="article">{t('courses.article', 'Article')}</option>
             <option value="quiz">{t('courseDetails.quiz', 'Quiz')}</option>
           </select>
           <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-2 text-gray-400">
@@ -68,10 +68,10 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
             <input 
               type="number" 
               {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.duration`, { valueAsNumber: true })}
-              placeholder="Min"
+              placeholder={t('courses.durationPlaceholder', 'Min')}
               className="bg-white border border-gray-200 rounded-md ps-3 pe-6 py-1.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-[#163f5f]"
             />
-            <span className="absolute end-2 top-1.5 text-xs text-gray-400 pointer-events-none">m</span>
+            <span className="absolute end-2 top-1.5 text-xs text-gray-400 pointer-events-none">{t('courses.minutesShort', 'm')}</span>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ function LessonItem({ sectionIndex, lessonIndex, removeLesson }: { sectionIndex:
         {lessonType === "video" ? (
           <input 
             {...register(`sections.${sectionIndex}.lessons.${lessonIndex}.videoUrl`)}
-            placeholder="Video URL (e.g. YouTube or Vimeo link)"
+            placeholder={t('courses.videoUrlPlaceholder', 'Video URL (e.g. YouTube or Vimeo link)')}
             className="bg-white border border-gray-200 rounded-md px-3 py-1.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-[#163f5f]"
           />
         ) : (
@@ -121,7 +121,7 @@ function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; re
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const sectionId = watch(`sections.${sectionIndex}.id`);
-  const sectionTitle = watch(`sections.${sectionIndex}.title`) || "this section";
+  const sectionTitle = watch(`sections.${sectionIndex}.title`) || t('courses.thisSection', 'this section');
 
   const { fields: lessonFields, append: appendLesson, remove: removeLesson } = useFieldArray({
     control,
@@ -158,7 +158,7 @@ function SectionItem({ sectionIndex, removeSection }: { sectionIndex: number; re
           <div className="flex-1 flex flex-col">
              <input 
                {...register(`sections.${sectionIndex}.title`)}
-               placeholder="e.g. Introduction to the Course"
+               placeholder={t('courses.sectionTitlePlaceholder', 'e.g. Introduction to the Course')}
                className={`bg-transparent font-semibold text-[#163f5f] focus:outline-none focus:ring-1 focus:ring-[#163f5f] rounded px-2 py-1 w-full max-w-md placeholder:text-gray-400 ${sectionErrors?.title ? 'border-red-500 ring-1 ring-red-500' : ''}`}
              />
              {sectionErrors?.title && <span className="text-xs text-red-500 px-2 mt-0.5">{sectionErrors.title.message}</span>}

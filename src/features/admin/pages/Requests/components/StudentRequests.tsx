@@ -289,11 +289,11 @@ export default function StudentRequests() {
                                 className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] ps-4 pe-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
                             >
                                 <option value="">{t("requests.allTypes")}</option>
-                                <option value="COURSE_ENROLLMENT">Course Enrollment</option>
-                                <option value="REFUND_REQUEST">Refund Request</option>
-                                <option value="CERTIFICATE_REQUEST">Certificate Request</option>
-                                <option value="SUPPORT_REQUEST">Support Request</option>
-                                <option value="SCHEDULE_CHANGE">Schedule Change</option>
+                                <option value="COURSE_ENROLLMENT">{t("requests.typeCourseEnrollment", "Course Enrollment")}</option>
+                                <option value="REFUND_REQUEST">{t("requests.typeRefundRequest", "Refund Request")}</option>
+                                <option value="CERTIFICATE_REQUEST">{t("requests.typeCertificateRequest", "Certificate Request")}</option>
+                                <option value="SUPPORT_REQUEST">{t("requests.typeSupportRequest", "Support Request")}</option>
+                                <option value="SCHEDULE_CHANGE">{t("requests.typeScheduleChange", "Schedule Change")}</option>
                             </select>
                             <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>

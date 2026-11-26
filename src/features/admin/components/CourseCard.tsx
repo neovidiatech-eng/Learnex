@@ -9,7 +9,7 @@ import { useDeleteCourse } from "../hooks/useCourses";
 export default function CourseCard({ course, teacherCourse }: { course: Course, teacherCourse?: TeacherCourse }) {
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false);
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const deleteMutation = useDeleteCourse();
 
@@ -30,13 +30,13 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
     course.translations?.find((t) => t.locale === currentLang) ||
     course.translations?.find((t) => t.title) ||
     course.translations?.[0];
-  const title = matchingTrans?.title || (course as any).title || "Untitled Course";
+  const title = matchingTrans?.title || (course as any).title || t('courses.untitledCourse', 'Untitled Course');
 
   const matchingCatTrans =
     course.category?.translations?.find((t) => t.locale === currentLang) ||
     course.category?.translations?.[0];
-  const categoryName = matchingCatTrans?.name || course.category?.slug || "General";
-  const instructorName = course.instructor?.fullName || 'Instructor';
+  const categoryName = matchingCatTrans?.name || course.category?.slug || t('courses.generalCategory', 'General');
+  const instructorName = course.instructor?.fullName || t('courses.instructorDefault', 'Instructor');
   const isTeacherCourse =
     course.type?.toLowerCase() === "teacher" ||
     course.type?.toLowerCase() === "teacher_course" ||
@@ -48,7 +48,11 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
   const price = course.salePrice || course.originalPrice || '0';
   const isPublished = course.status === 'PUBLISHED' || course.status === 'Published';
   const isArchived = course.status === "ARCHIVED" || course.status === "Archived"
-  const statusLabel = isPublished ? 'Published' : isArchived ? "Archived" : 'Draft';
+  const statusLabel = isPublished
+    ? t('courses.published', 'Published')
+    : isArchived
+      ? t('courses.archived', 'Archived')
+      : t('courses.draft', 'Draft');
   const studentsCount = course.totalStudentsCount ?? course._count?.enrollments ?? 0;
   const lessonsCount = course.totalLessonsCount ?? course._count?.sections ?? 0;
   const rawTeacherImage = (teacherCourse?.wallPaper || (course as any).wallPaper)?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
@@ -107,7 +111,7 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
             </div>
             <div className="flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-medium">{lessonsCount} lessons</span>
+              <span className="text-[10px] font-medium">{lessonsCount} {t('courses.lessons', 'lessons')}</span>
             </div>
           </div>
           <span className="text-[13px] font-bold text-[#1a73e8]">${price}</span>
@@ -120,21 +124,21 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
           onClick={() => navigate(`/courses/${course.id}`)}
           className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] bg-gray hover:text-primary text-[13px] font-semibold transition-colors hover:cursor-pointer">
           <Eye className="w-4 h-4" />
-          Details
+          {t('courses.details', 'Details')}
         </button>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate(`/courses/edit/${course.id}`)}
             className="p-1.5 text-[#8b9ab0] hover:text-primary hover:bg-[#f4f7fa] rounded-md transition-colors cursor-pointer"
-            aria-label="Edit course"
+            aria-label={t('courses.editCourse', 'Edit course')}
           >
             <Edit2 className="w-4 h-4" />
           </button>
           <button
             onClick={handleDeleteCourse}
             className="p-1.5 text-[#8b9ab0] hover:text-[#FF0000] hover:bg-[#FF0000]/10 rounded-md transition-colors cursor-pointer"
-            aria-label="Delete course"
+            aria-label={t('courses.deleteCourse', 'Delete course')}
           >
             <Trash className="w-4 h-4" />
           </button>

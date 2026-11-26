@@ -37,8 +37,8 @@ export default function PricingStep() {
         <label className="flex items-start gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
           <input type="radio" value="PAID" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-gray-900">{t('pricing.monthly', 'Paid')}</span>
-            <span className="text-xs text-gray-500">Students pay the listed price</span>
+            <span className="text-sm font-medium text-gray-900">{t('courses.paid', 'Paid')}</span>
+            <span className="text-xs text-gray-500">{t('courses.studentsPayPrice', 'Students pay the listed price')}</span>
           </div>
         </label>
 
@@ -54,7 +54,7 @@ export default function PricingStep() {
           <input type="radio" value="SUBSCRIPTION" {...register("enrollmentType")} className="mt-1 accent-[#163f5f]" />
           <div className="flex flex-col">
             <span className="text-sm font-medium text-gray-900">{t('plans.package', 'Subscription')}</span>
-            <span className="text-xs text-gray-500">Available with platform subscription</span>
+            <span className="text-xs text-gray-500">{t('courses.availableWithSubscription', 'Available with platform subscription')}</span>
           </div>
         </label>
       </div>

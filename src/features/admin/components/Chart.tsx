@@ -1,9 +1,12 @@
 import { XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import type { YearlyOverviewItem } from '../../../types/dashboard';
+import { useTranslation } from 'react-i18next';
 
 export interface StudentGrowthData {
   name: string;
-  students: number;
+  students?: number;
+  revenue?: number;
+  [key: string]: any;
 }
 
 const defaultData: StudentGrowthData[] = [
@@ -33,6 +36,7 @@ const filter = [
 
 interface ChartProps {
   title?: string;
+  subtitle?: string;
   yearlyOverview?: YearlyOverviewItem[];
   data?: any[];
   dataKey?: string;
@@ -41,13 +45,21 @@ interface ChartProps {
 }
 
 function Chart({
-  title = "Student Growth",
+  title,
+  subtitle,
   yearlyOverview,
   data,
   dataKey = "students",
   selectedYear = 2026,
   onYearChange,
 }: ChartProps) {
+  const { t } = useTranslation();
+
+  const chartTitle = title || t('dashboard.studentsEnrollment', 'Student Growth');
+  const chartSubtitle = subtitle || (dataKey === "revenue"
+    ? t('dashboard.yearlyOverview', 'Yearly Overview')
+    : t('dashboard.totalEnrolledStudentsYear', 'Total enrolled students over the year'));
+
   const chartData = yearlyOverview && yearlyOverview.length > 0
     ? yearlyOverview.map((item) => ({
         name: item.month,
@@ -57,10 +69,10 @@ function Chart({
 
   return (
     <div className='w-full h-full min-h-100 p-5 bg-white flex flex-col gap-5 rounded-lg shadow-lg'>
-      <div className='flex flex-row justify-between items-start ml-3 mr-3 shrink-0'>
+      <div className='flex flex-row justify-between items-start px-2 shrink-0'>
         <div className='flex flex-col gap-1'>
-          <h3 className='font-bold text-black ml-3'>{title}</h3>
-          <h4 className='text-gray-500 text-sm ml-3'>Total enrolled students over the year</h4>
+          <h3 className='font-bold text-black'>{chartTitle}</h3>
+          <h4 className='text-gray-500 text-sm'>{chartSubtitle}</h4>
         </div>
         <div>
           <select

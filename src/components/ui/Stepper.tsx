@@ -1,10 +1,13 @@
 import { Step, Stepper as FormStepper } from "react-form-stepper";
+import { useTranslation } from "react-i18next";
 
 interface StepperProps {
   activeStep: number;
 }
 
 export default function Stepper({ activeStep }: StepperProps) {
+  const { t } = useTranslation();
+
   return (
     <div>
       <FormStepper
@@ -30,11 +33,11 @@ export default function Stepper({ activeStep }: StepperProps) {
           style: 'solid'
         }}
       >
-        <Step label="Basic Info" />
-        <Step label="Content" />
-        <Step label="Curriculum" />
-        <Step label="Pricing" />
-        <Step label="Publish" />
+        <Step label={t('courses.stepBasicInfo', 'Basic Info')} />
+        <Step label={t('courses.stepContent', 'Content')} />
+        <Step label={t('courses.stepCurriculum', 'Curriculum')} />
+        <Step label={t('courses.stepPricing', 'Pricing')} />
+        <Step label={t('courses.stepPublish', 'Publish')} />
       </FormStepper>
     </div>
   )

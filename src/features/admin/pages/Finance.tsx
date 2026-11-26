@@ -302,7 +302,7 @@ export default function Finance() {
           <div className="flex items-center justify-between">
             <h2 className="text-primary font-bold text-xl">{t("finance.revenueBreakdown")}</h2>
             <span className="text-xs text-gray-400 font-medium">
-              {breakdownList.length} Courses
+              {breakdownList.length} {t("courses.title", "Courses")}
             </span>
           </div>
           <div className="flex flex-col gap-4 mt-2">

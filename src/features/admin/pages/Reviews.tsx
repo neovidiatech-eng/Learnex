@@ -2,7 +2,6 @@ import { createColumnHelper } from "@tanstack/react-table";
 import {
   Search,
   Star,
-  EyeIcon,
   Trash,
   BookOpen,
   GraduationCap,
@@ -376,7 +375,7 @@ export default function Reviews() {
             <div className="flex items-center gap-2 text-[#b0c0d0]">
               <button
                 onClick={() => handleViewClick(review)}
-                className="hover:text-[#163f5f] transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"
+                className="hover:text-primary transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"
                 aria-label={t("reviews.viewDetails")}
                 title={t("reviews.viewDetails")}
               >
@@ -384,7 +383,7 @@ export default function Reviews() {
               </button>
               <button
                 onClick={() => handleToggleVisibility(review)}
-                className="hover:text-[#163f5f] transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"
+                className="hover:text-primary transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-slate-50"
                 aria-label={review.isHidden ? t("reviews.makeVisible") : t("reviews.hideReview")}
                 title={review.isHidden ? t("reviews.makeVisible") : t("reviews.hideReview")}
               >
@@ -416,7 +415,7 @@ export default function Reviews() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#163f5f] tracking-tight">
+          <h1 className="text-2xl font-bold text-primary tracking-tight">
             {t("reviews.title")}
           </h1>
           <p className="text-[#8b9ab0] text-xs font-medium mt-0.5">
@@ -426,20 +425,20 @@ export default function Reviews() {
       </div>
 
       {/* Main Table Card */}
-      <div className="flex flex-col bg-white rounded-2xl border border-[#163f5f]/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
+      <div className="flex flex-col bg-white rounded-2xl border border-primary/10 shadow-[0_4px_20px_rgba(22,63,95,0.03)] overflow-hidden">
         {/* Filters & Tabs Toolbar */}
         <div className="p-4 border-b border-gray-100 flex flex-col gap-3.5">
           {/* Top Row: Search and Status / Rating Filters */}
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
             {/* Search Box */}
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#8b9ab0] absolute start-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#8b9ab0] absolute inset-s-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-9 pe-4 py-2 text-xs text-slate-800 placeholder:text-gray-400 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all"
+                className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-9 pe-4 py-2 text-xs text-slate-800 placeholder:text-gray-400 outline-none focus:bg-white focus:border-primary/30 transition-all"
               />
             </div>
 
@@ -453,7 +452,7 @@ export default function Reviews() {
                     setRatingFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
+                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-primary/30 transition-all appearance-none cursor-pointer"
                 >
                   <option value="">{t("reviews.allRatings")}</option>
                   <option value="5">{t("reviews.stars", { count: 5 })}</option>
@@ -462,10 +461,10 @@ export default function Reviews() {
                   <option value="2">{t("reviews.stars", { count: 2 })}</option>
                   <option value="1">{t("reviews.oneStar")}</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-yellow-400">
+                <div className="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-2.5 text-yellow-400">
                   <Star className="w-3.5 h-3.5" fill="currentColor" />
                 </div>
-                <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 inset-e-0 flex items-center pe-2 text-gray-400">
                   <ChevronDown className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -478,16 +477,16 @@ export default function Reviews() {
                     setHiddenFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-[#163f5f]/30 transition-all appearance-none cursor-pointer"
+                  className="w-full bg-[#f8fafc] border border-gray-200/80 rounded-xl ps-8 pe-7 py-2 text-xs font-semibold text-slate-700 outline-none focus:bg-white focus:border-primary/30 transition-all appearance-none cursor-pointer"
                 >
                   <option value="">{t("reviews.allStatuses")}</option>
                   <option value="false">{t("reviews.visibleOnly")}</option>
                   <option value="true">{t("reviews.hiddenOnly")}</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-2.5 text-gray-400">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                 </div>
-                <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 inset-e-0 flex items-center pe-2 text-gray-400">
                   <ChevronDown className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -507,8 +506,8 @@ export default function Reviews() {
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === "courses"
-                    ? "bg-white text-[#163f5f] shadow-xs"
-                    : "text-[#8b9ab0] hover:text-[#163f5f]"
+                    ? "bg-white text-primary shadow-xs"
+                    : "text-[#8b9ab0] hover:text-primary"
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -524,8 +523,8 @@ export default function Reviews() {
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === "teachers"
-                    ? "bg-white text-[#163f5f] shadow-xs"
-                    : "text-[#8b9ab0] hover:text-[#163f5f]"
+                    ? "bg-white text-primary shadow-xs"
+                    : "text-[#8b9ab0] hover:text-primary"
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
@@ -541,8 +540,8 @@ export default function Reviews() {
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === "sessions"
-                    ? "bg-white text-[#163f5f] shadow-xs"
-                    : "text-[#8b9ab0] hover:text-[#163f5f]"
+                    ? "bg-white text-primary shadow-xs"
+                    : "text-[#8b9ab0] hover:text-primary"
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -561,8 +560,8 @@ export default function Reviews() {
                   }}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     courseScope === "COURSE"
-                      ? "bg-white text-[#163f5f] shadow-xs"
-                      : "text-[#8b9ab0] hover:text-[#163f5f]"
+                      ? "bg-white text-primary shadow-xs"
+                      : "text-[#8b9ab0] hover:text-primary"
                   }`}
                 >
                   {t("reviews.platformCourses")}
@@ -575,8 +574,8 @@ export default function Reviews() {
                   }}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     courseScope === "TEACHER_COURSE"
-                      ? "bg-white text-[#163f5f] shadow-xs"
-                      : "text-[#8b9ab0] hover:text-[#163f5f]"
+                      ? "bg-white text-primary shadow-xs"
+                      : "text-[#8b9ab0] hover:text-primary"
                   }`}
                 >
                   {t("reviews.teachersCourses")}
@@ -589,7 +588,7 @@ export default function Reviews() {
         {/* Table View / Loading / Error State */}
         {isLoading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400">
-            <Loader2 className="w-8 h-8 animate-spin text-[#163f5f]" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
             <p className="text-xs font-semibold">{t("reviews.loadingReviews")}</p>
           </div>
         ) : isError ? (

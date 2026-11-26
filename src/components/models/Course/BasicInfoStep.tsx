@@ -60,7 +60,7 @@ export default function BasicInfoStep() {
       <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-gray-700">
-            {t('courses.title', 'Course Title')} <span className="text-red-500">*</span>
+            {t('courses.courseTitle', 'Course Title')} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -152,7 +152,7 @@ export default function BasicInfoStep() {
         <textarea
           rows={4}
           {...register("description")}
-          placeholder={t('courses.whatYouWillLearnPlaceholder', 'What will students learn in this course?')}
+          placeholder={t('courses.descriptionPlaceholder', 'Describe what students will learn in this course...')}
           className={`border rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full resize-none text-sm placeholder:text-gray-400 ${errors.description ? 'border-red-500' : 'border-gray-200'}`}
         ></textarea>
         {errors.description && <span className="text-xs text-red-500">{errors.description.message}</span>}

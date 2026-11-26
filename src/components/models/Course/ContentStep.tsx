@@ -121,7 +121,7 @@ export default function ContentStep() {
             <UploadCloud className="text-[#163f5f] mb-2" size={28} />
             <p className="text-sm text-[#163f5f] font-medium">{t('categories.clickUploadOrDrag', 'Click to upload')}</p>
             <p className="text-xs text-gray-400 mt-1">{t('categories.orDragAndDrop', 'or drag & drop')}</p>
-            <p className="text-xs text-gray-400">PNG, JPG, WEBP - 1280x720</p>
+            <p className="text-xs text-gray-400">{t('courses.fileUploadHintImage', 'PNG, JPG, WEBP - 1280x720')}</p>
             <button
               type="button"
               className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none"
@@ -174,7 +174,7 @@ export default function ContentStep() {
             <UploadCloud className="text-[#163f5f] mb-2" size={28} />
             <p className="text-sm text-[#163f5f] font-medium">{t('categories.clickUploadOrDrag', 'Click to upload')}</p>
             <p className="text-xs text-gray-400 mt-1">{t('categories.orDragAndDrop', 'or drag & drop')}</p>
-            <p className="text-xs text-gray-400">MP4, MOV up to 500MB</p>
+            <p className="text-xs text-gray-400">{t('courses.fileUploadHintVideo', 'MP4, MOV up to 500MB')}</p>
             <button
               type="button"
               className="mt-4 text-xs font-semibold text-[#163f5f] bg-[#f0f4f8] px-3 py-1.5 rounded-md hover:bg-[#e2e8f0] transition-colors pointer-events-none"
@@ -187,7 +187,7 @@ export default function ContentStep() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-700">{t('courseDetails.totalDuration', 'Duration (hours)')}</label>
+          <label className="text-sm font-medium text-gray-700">{t('courses.durationHours', 'Duration (hours)')}</label>
           <input
             type="number"
             {...register("duration", { valueAsNumber: true })}
@@ -197,7 +197,7 @@ export default function ContentStep() {
           {errors.duration && <span className="text-xs text-red-500">{errors.duration.message}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-700">{t('courseDetails.totalLessons', 'Number of Lessons')}</label>
+          <label className="text-sm font-medium text-gray-700">{t('courses.totalLessons', 'Number of Lessons')}</label>
           <input
             type="number"
             {...register("lessons", { valueAsNumber: true })}
@@ -215,9 +215,9 @@ export default function ContentStep() {
             {...register("language")}
             className="border border-gray-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#163f5f]/20 focus:border-[#163f5f] w-full appearance-none bg-white text-sm text-gray-700"
           >
-            <option value="english">English</option>
-            <option value="arabic">العربية</option>
-            <option value="spanish">Español</option>
+            <option value="english">{t('courses.langEnglish', 'English')}</option>
+            <option value="arabic">{t('courses.langArabic', 'Arabic')}</option>
+            <option value="spanish">{t('courses.langSpanish', 'Spanish')}</option>
           </select>
           <div className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-4 text-gray-400">
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>

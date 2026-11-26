@@ -92,8 +92,8 @@ export default function PublishStep() {
           <CheckCircle2 size={18} className="text-[#065f46]" />
         </div>
         <div>
-          <p className="text-sm font-medium text-[#065f46]">{t('courses.stepPublish', '5. Publish')}</p>
-          <p className="text-xs text-[#065f46] mt-1">{t('courses.submitReview', 'Submit for Review')}</p>
+          <p className="text-sm font-medium text-[#065f46]">{t('courses.stepPublishTitle', '5. Publish')}</p>
+          <p className="text-xs text-[#065f46] mt-1">{t('courses.submitReview', 'Review your course details before publishing')}</p>
         </div>
       </div>
 
@@ -121,7 +121,7 @@ export default function PublishStep() {
 
       <div className="space-y-4">
         <div className="flex justify-between items-center text-sm border-b border-gray-100 pb-3">
-          <span className="text-gray-500">{t('courses.title', 'Title')}</span>
+          <span className="text-gray-500">{t('courses.courseTitle', 'Title')}</span>
           <span className="font-medium text-gray-900">{title || "—"}</span>
         </div>
         <div className="flex justify-between items-center text-sm border-b border-gray-100 pb-3">
@@ -147,7 +147,11 @@ export default function PublishStep() {
               ? "bg-[#fee2e2] text-[#dc2626]"
               : "bg-[#f4f7fa] text-[#8b9ab0]"
           }`}>
-            {status || t('courses.draft', 'DRAFT')}
+            {(status || "DRAFT") === "PUBLISHED"
+              ? t('courses.published', 'Published')
+              : (status || "DRAFT") === "ARCHIVED"
+              ? t('courses.archived', 'Archived')
+              : t('courses.draft', 'Draft')}
           </span>
         </div>
       </div>
