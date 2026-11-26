@@ -1,5 +1,6 @@
 import { BookOpen, Clock, Eye, Star, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import type { TeacherCourse } from "../../../types/course";
 
 interface TeacherCourseCardProps {
@@ -8,10 +9,11 @@ interface TeacherCourseCardProps {
 }
 
 export default function TeacherCourseCard({ course, onViewDetails }: TeacherCourseCardProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const title = course.name || "Untitled Course";
-  const teacherName = course.teacher?.user?.fullName || "Instructor";
-  const subject = course.teacher?.subject || "Teacher Course";
+  const title = course.name || t('courses.untitledCourse', 'Untitled Course');
+  const teacherName = course.teacher?.user?.fullName || t('courses.instructorDefault', 'Instructor');
+  const subject = course.teacher?.subject || t('courses.teacherCourseDefault', 'Teacher Course');
 
   const getImageUrl = (wallpaper?: string | null) => {
     if (!wallpaper || typeof wallpaper !== "string" || !wallpaper.trim()) {
@@ -47,22 +49,22 @@ export default function TeacherCourseCard({ course, onViewDetails }: TeacherCour
     switch (status) {
       case "APPROVED":
         return {
-          label: "Approved",
+          label: t('courses.approved', 'Approved'),
           className: "bg-[#e2f5ed] text-[#1aa06d]",
         };
       case "PENDING":
         return {
-          label: "Pending",
+          label: t('courses.pending', 'Pending'),
           className: "bg-[#fef9c3] text-[#a16207]",
         };
       case "REJECTED":
         return {
-          label: "Rejected",
+          label: t('courses.rejected', 'Rejected'),
           className: "bg-[#fee2e2] text-[#dc2626]",
         };
       default:
         return {
-          label: course.status || "Unknown",
+          label: course.status || t('courses.unknownStatus', 'Unknown'),
           className: "bg-[#f4f7fa] text-[#8b9ab0]",
         };
     }
@@ -126,13 +128,13 @@ export default function TeacherCourseCard({ course, onViewDetails }: TeacherCour
 
         <div className="flex items-center justify-between mt-auto">
           <div className="flex items-center gap-4 text-[#8b9ab0]">
-            <div className="flex items-center gap-1.5" title="Total hours">
+            <div className="flex items-center gap-1.5" title={t('courses.durationHours', 'Total hours')}>
               <Clock className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-medium">{course.totalHours} hrs</span>
+              <span className="text-[10px] font-medium">{course.totalHours} {t('courses.hours', 'hrs')}</span>
             </div>
-            <div className="flex items-center gap-1.5" title="Total lessons">
+            <div className="flex items-center gap-1.5" title={t('courses.totalLessons', 'Total lessons')}>
               <BookOpen className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-medium">{totalLessons} lessons</span>
+              <span className="text-[10px] font-medium">{totalLessons} {t('courses.lessons', 'lessons')}</span>
             </div>
           </div>
           <span className="text-[13px] font-bold text-[#1a73e8]">${price}</span>
@@ -152,7 +154,7 @@ export default function TeacherCourseCard({ course, onViewDetails }: TeacherCour
           className="flex items-center m-auto gap-2 bg-gray-100 px-18 py-1 rounded-full text-[#4a6680] hover:text-[#163f5f] text-[13px] font-semibold transition-colors cursor-pointer hover:bg-gray-200"
         >
           <Eye className="w-4 h-4" />
-          Details
+          {t('courses.details', 'Details')}
         </button>
       </div>
     </div>

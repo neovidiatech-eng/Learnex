@@ -1,15 +1,17 @@
 import { RefreshCw, ExternalLink, Video } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export function ViewSessionRecurring() {
+  const { t } = useTranslation();
   return (
     <div className="w-[40%] border-l border-slate-100 flex flex-col bg-white">
       <div className="p-5 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2 text-slate-700">
           <RefreshCw className="w-4 h-4 text-indigo-500" />
-          <span className="text-[14px] font-bold">recurringSessions</span>
+          <span className="text-[14px] font-bold">{t('sessions.recurringSessions', 'Recurring Sessions')}</span>
         </div>
         <span className="px-2.5 py-1 bg-indigo-50 text-indigo-600 text-[11px] font-bold rounded-lg uppercase">
-          11 Sessions
+          11 {t('sessions.title', 'Sessions')}
         </span>
       </div>
       
@@ -29,7 +31,7 @@ export function ViewSessionRecurring() {
 
           <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm hover:border-indigo-100 transition-colors relative group">
             <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
-              <span className="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-md uppercase">Scheduled</span>
+              <span className="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-md uppercase">{t('sessions.scheduled', 'Scheduled')}</span>
               <a href="#" className="text-slate-300 hover:text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">
                 <ExternalLink className="w-4 h-4" />
               </a>
@@ -41,7 +43,7 @@ export function ViewSessionRecurring() {
               Learn about FlutterFlow widgets and how they are used to build interactive and beautiful mobile app interfaces.
             </p>
             <a href="#" className="text-[13px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1.5">
-              <Video className="w-4 h-4" /> Watch Video
+              <Video className="w-4 h-4" /> {t('sessions.watchVideo', 'Watch Video')}
             </a>
           </div>
         </div>
@@ -60,7 +62,7 @@ export function ViewSessionRecurring() {
 
           <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm hover:border-indigo-100 transition-colors relative group">
             <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
-              <span className="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-md uppercase">Scheduled</span>
+              <span className="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-md uppercase">{t('sessions.scheduled', 'Scheduled')}</span>
               <a href="#" className="text-slate-300 hover:text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">
                 <ExternalLink className="w-4 h-4" />
               </a>

@@ -362,9 +362,9 @@ export default function AddCourseModal() {
               errData?.error_message ||
               errData?.message ||
               err?.message ||
-              "Failed to update course";
-            setSubmitError(`خطأ في تحديث الكورس:\n${errMsg}`);
-alert(`خطأ في تحديث الكورس:\n${errMsg}`);
+              t('courses.updateError', 'Failed to update course');
+            setSubmitError(`${t('courses.updateError', 'Failed to update course:')}\n${errMsg}`);
+            alert(`${t('courses.updateError', 'Failed to update course:')}\n${errMsg}`);
           },
         }
       );
@@ -397,8 +397,9 @@ alert(`خطأ في تحديث الكورس:\n${errMsg}`);
             errData?.error_message ||
             errData?.message ||
             err?.message ||
-            "Failed to create course";
-          alert(`خطأ في إنشاء الكورس:\n${errMsg}`);
+            t('courses.createError', 'Failed to create course');
+          setSubmitError(`${t('courses.createError', 'Failed to create course:')}\n${errMsg}`);
+          alert(`${t('courses.createError', 'Failed to create course:')}\n${errMsg}`);
         },
       });
     }
@@ -434,8 +435,8 @@ alert(`خطأ في تحديث الكورس:\n${errMsg}`);
       })
       .join("\n");
 
-    setSubmitError(`يرجى تصحيح الأخطاء التالية قبل الحفظ:\n${messages}`);
-    alert(`يرجى تصحيح الأخطاء التالية قبل الحفظ:\n${messages}`);
+    setSubmitError(`${t('courses.validationErrors', 'Please fix the following errors before saving:')}\n${messages}`);
+    alert(`${t('courses.validationErrors', 'Please fix the following errors before saving:')}\n${messages}`);
   };
 
   if (isEditing && isLoadingCourse) {

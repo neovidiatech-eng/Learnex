@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { X, UploadCloud, Trash2, Loader2, Image as ImageIcon, Edit } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { getBannerSchema, type BannerFormData } from "../../../lib/schema/BannerSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateBanner, useUpdateBanner } from "../../../features/admin/hooks/useBanners";
 import type { Banners } from "../../../types/banners";
 import ToggleButton from "../../common/ToggleButton";
+import { useCourses, useGetCourseById } from "../../../features/admin/hooks/useCourses";
 
 interface AddBannerModalProps {
     isOpen: boolean;
@@ -40,6 +41,13 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
     const isEditMode = Boolean(bannerToEdit);
     const { mutate: createBanner, isPending: isCreating } = useCreateBanner();
     const { mutate: updateBanner, isPending: isUpdating } = useUpdateBanner();
+    const { data: courses } = useCourses(1, 100, undefined, { enabled: isOpen });
+    const isDiscountBanner =
+        (bannerToEdit?.actionType as string) === "DISCOUNT_ON_COURSES" ||
+        (bannerToEdit?.actionType as string) === "DISCOUNT_ON_COURSE";
+    const { data: targetCourseData } = useGetCourseById(
+        isOpen && isEditMode && isDiscountBanner ? bannerToEdit?.targetId : undefined
+    );
     const isPending = isCreating || isUpdating;
 
     const [serverError, setServerError] = useState<string | null>(null);
@@ -47,8 +55,29 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
     const schema = useMemo(() => getBannerSchema(isEditMode, t), [isEditMode, t]);
 
+    const currentLang = i18n.language?.startsWith("ar") ? "ar" : (i18n.language?.startsWith("fr") ? "fr" : "en");
+
+    const discountCourses = useMemo(() => {
+        const list = [...(courses?.data?.courses || [])];
+        const targetCourse = targetCourseData?.data?.course;
+        if (targetCourse && !list.some((c) => c.id === targetCourse.id)) {
+            list.unshift(targetCourse);
+        }
+        return list.map((x) => {
+            const matchingTrans =
+                x.translations?.find((tr) => tr.locale === currentLang) ||
+                x.translations?.find((tr) => tr.title) ||
+                x.translations?.[0];
+            return {
+                value: x.id,
+                label: matchingTrans?.title || (x as any).title || x.id,
+            };
+        });
+    }, [courses, targetCourseData, currentLang]);
+
     const {
         register,
+        control,
         handleSubmit,
         reset,
         setValue,
@@ -84,11 +113,15 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
         if (isOpen && bannerToEdit) {
             const enTrans = bannerToEdit.translations?.find((tr) => tr.locale === "en");
             const arTrans = bannerToEdit.translations?.find((tr) => tr.locale === "ar");
+            const normalizedActionType =
+                (bannerToEdit.actionType as string) === "DISCOUNT_ON_COURSES"
+                    ? "DISCOUNT_ON_COURSE"
+                    : bannerToEdit.actionType || "NONE";
 
             reset({
                 image: undefined,
                 isActive: bannerToEdit.isActive ?? true,
-                actionType: bannerToEdit.actionType || "NONE",
+                actionType: normalizedActionType as BannerFormData["actionType"],
                 targetId: bannerToEdit.targetId || "",
                 order: bannerToEdit.order ?? 1,
                 translations: {
@@ -122,6 +155,18 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
             setServerError(null);
         }
     }, [isOpen, bannerToEdit, reset]);
+
+    useEffect(() => {
+        if (
+            isOpen &&
+            bannerToEdit &&
+            isDiscountBanner &&
+            bannerToEdit.targetId &&
+            discountCourses.some((c) => c.value === bannerToEdit.targetId)
+        ) {
+            setValue("targetId", bannerToEdit.targetId, { shouldDirty: false });
+        }
+    }, [isOpen, bannerToEdit, isDiscountBanner, discountCourses, setValue]);
 
     const handleClose = () => {
         if (isPending) return;
@@ -228,11 +273,11 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                 {/* Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100 shrink-0">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#163f5f]/10 flex items-center justify-center text-[#163f5f]">
+                        <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                             {isEditMode ? <Edit className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-[#163f5f]">
+                            <h2 className="text-lg font-bold text-primary">
                                 {isEditMode ? t("modals.banners.editTitle", "Edit Banner") : t("modals.banners.addTitle", "Add New Banner")}
                             </h2>
                             <p className="text-xs text-gray-400">
@@ -258,7 +303,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                 )}
 
                 {/* Form Body */}
-                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 overflow-y-auto scrollbar-hide pr-1">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 overflow-y-auto scrollbar-hide pe-1">
                     {/* Image Upload Area with Preview */}
                     <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-semibold text-gray-700">
@@ -272,7 +317,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                     className="w-full h-full object-cover"
                                 />
                                 <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                                    <label className="px-3 py-1.5 bg-white text-[#163f5f] text-xs font-semibold rounded-lg shadow-sm hover:bg-slate-50 cursor-pointer transition-colors">
+                                    <label className="px-3 py-1.5 bg-white text-primary text-xs font-semibold rounded-lg shadow-sm hover:bg-slate-50 cursor-pointer transition-colors">
                                         {t("modals.banners.changeImage", "Change Image")}
                                         <input
                                             type="file"
@@ -292,18 +337,18 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                 </div>
                             </div>
                         ) : (
-                            <label className={`relative border-2 border-dashed rounded-xl p-5 flex flex-col items-center justify-center text-center transition-all cursor-pointer group bg-slate-50/60 hover:bg-slate-50 hover:border-[#163f5f]/40 ${errors.image ? 'border-red-400 bg-red-50/20' : 'border-slate-200'}`}>
+                            <label className={`relative border-2 border-dashed rounded-xl p-5 flex flex-col items-center justify-center text-center transition-all cursor-pointer group bg-slate-50/60 hover:bg-slate-50 hover:border-primary/40 ${errors.image ? 'border-red-400 bg-red-50/20' : 'border-slate-200'}`}>
                                 <input
                                     type="file"
                                     accept="image/*"
                                     onChange={handleImageChange}
                                     className="hidden"
                                 />
-                                <div className="w-10 h-10 rounded-xl bg-[#163f5f]/10 group-hover:bg-[#163f5f]/15 text-[#163f5f] flex items-center justify-center mb-2 transition-colors">
+                                <div className="w-10 h-10 rounded-xl bg-primary/10 group-hover:bg-primary/15 text-primary flex items-center justify-center mb-2 transition-colors">
                                     <UploadCloud className="w-5 h-5" />
                                 </div>
                                 <p className="text-xs font-semibold text-slate-700">
-                                    <span className="text-[#163f5f] group-hover:underline">
+                                    <span className="text-primary group-hover:underline">
                                         {t("modals.banners.clickToUpload", "Click to upload banner image")}
                                     </span>{" "}
                                     {t("modals.banners.orDragAndDrop", "or drag & drop")}
@@ -321,169 +366,197 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                     {/* Translations: English & Arabic Columns */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#f8fafc] rounded-2xl border border-slate-100">
                         {/* English Fields */}
-                        <div className="flex flex-col gap-3" dir="ltr">
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">
+                        <div className="flex flex-col gap-3">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-primary text-start">
                                 {t("modals.banners.englishDetails", "English Details")}
                             </h3>
 
                             <div className="flex flex-col gap-1">
-                                <label className="text-xs font-medium text-gray-600">
+                                <label className="text-xs font-medium text-gray-600 text-start">
                                     {t("modals.banners.bannerTitle", "Banner Title")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    dir="auto"
                                     placeholder={t("modals.banners.bannerTitlePlaceholderEn", "e.g. Autumn Sale")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.title
                                             ? 'border-red-400 focus:ring-red-400/20'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                            : 'border-gray-200 focus:ring-primary/15 focus:border-primary'
                                         }`}
                                     {...register('translations.en.title')}
                                 />
                                 {errors.translations?.en?.title && (
-                                    <span className="text-xs text-red-500">{errors.translations.en.title.message}</span>
+                                    <span className="text-xs text-red-500 text-start">{errors.translations.en.title.message}</span>
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-1">
-                                <label className="text-xs font-medium text-gray-600">
+                                <label className="text-xs font-medium text-gray-600 text-start">
                                     {t("modals.banners.bannerSubtitle", "Banner Subtitle")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    dir="auto"
                                     placeholder={t("modals.banners.bannerSubtitlePlaceholderEn", "e.g. Up to 50% off")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.subtitle
                                             ? 'border-red-400 focus:ring-red-400/20'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                            : 'border-gray-200 focus:ring-primary/15 focus:border-primary'
                                         }`}
                                     {...register('translations.en.subtitle')}
                                 />
                                 {errors.translations?.en?.subtitle && (
-                                    <span className="text-xs text-red-500">{errors.translations.en.subtitle.message}</span>
+                                    <span className="text-xs text-red-500 text-start">{errors.translations.en.subtitle.message}</span>
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-1">
-                                <label className="text-xs font-medium text-gray-600">
+                                <label className="text-xs font-medium text-gray-600 text-start">
                                     {t("modals.banners.buttonText", "Button Text")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    dir="auto"
                                     placeholder={t("modals.banners.buttonTextPlaceholderEn", "e.g. Join Now")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.en?.buttonText
                                             ? 'border-red-400 focus:ring-red-400/20'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                            : 'border-gray-200 focus:ring-primary/15 focus:border-primary'
                                         }`}
                                     {...register('translations.en.buttonText')}
                                 />
                                 {errors.translations?.en?.buttonText && (
-                                    <span className="text-xs text-red-500">{errors.translations.en.buttonText.message}</span>
+                                    <span className="text-xs text-red-500 text-start">{errors.translations.en.buttonText.message}</span>
                                 )}
                             </div>
                         </div>
 
                         {/* Arabic Fields */}
-                        <div className="flex flex-col gap-3" dir="rtl">
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[#163f5f]">
+                        <div className="flex flex-col gap-3">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-primary text-start">
                                 {t("modals.banners.arabicDetails", "البيانات بالعربية")}
                             </h3>
 
                             <div className="flex flex-col gap-1">
-                                <label className="text-xs font-medium text-gray-600">
+                                <label className="text-xs font-medium text-gray-600 text-start">
                                     {t("modals.banners.bannerTitle", "عنوان البانر")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    dir="rtl"
                                     placeholder={t("modals.banners.bannerTitlePlaceholderAr", "مثال: خصم الخريف")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.title
                                             ? 'border-red-400 focus:ring-red-400/20'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                            : 'border-gray-200 focus:ring-primary/15 focus:border-primary'
                                         }`}
                                     {...register('translations.ar.title')}
                                 />
                                 {errors.translations?.ar?.title && (
-                                    <span className="text-xs text-red-500">{errors.translations.ar.title.message}</span>
+                                    <span className="text-xs text-red-500 text-start">{errors.translations.ar.title.message}</span>
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-1">
-                                <label className="text-xs font-medium text-gray-600">
+                                <label className="text-xs font-medium text-gray-600 text-start">
                                     {t("modals.banners.bannerSubtitle", "وصف البانر")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    dir="rtl"
                                     placeholder={t("modals.banners.bannerSubtitlePlaceholderAr", "مثال: خصومات تصل إلى 50%")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.subtitle
                                             ? 'border-red-400 focus:ring-red-400/20'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                            : 'border-gray-200 focus:ring-primary/15 focus:border-primary'
                                         }`}
                                     {...register('translations.ar.subtitle')}
                                 />
                                 {errors.translations?.ar?.subtitle && (
-                                    <span className="text-xs text-red-500">{errors.translations.ar.subtitle.message}</span>
+                                    <span className="text-xs text-red-500 text-start">{errors.translations.ar.subtitle.message}</span>
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-1">
-                                <label className="text-xs font-medium text-gray-600">
+                                <label className="text-xs font-medium text-gray-600 text-start">
                                     {t("modals.banners.buttonText", "نص زر البانر")} <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     type="text"
+                                    dir="rtl"
                                     placeholder={t("modals.banners.buttonTextPlaceholderAr", "مثال: اشترك الآن")}
                                     className={`w-full bg-white border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${errors.translations?.ar?.buttonText
                                             ? 'border-red-400 focus:ring-red-400/20'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'
+                                            : 'border-gray-200 focus:ring-primary/15 focus:border-primary'
                                         }`}
                                     {...register('translations.ar.buttonText')}
                                 />
                                 {errors.translations?.ar?.buttonText && (
-                                    <span className="text-xs text-red-500">{errors.translations.ar.buttonText.message}</span>
+                                    <span className="text-xs text-red-500 text-start">{errors.translations.ar.buttonText.message}</span>
                                 )}
                             </div>
                         </div>
                     </div>
 
                     {/* Target and Action Type */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" dir={isRtl ? 'rtl' : 'ltr'}>
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-xs font-semibold text-gray-700">
+                            <label className="text-xs font-semibold text-gray-700 text-start">
                                 {t("banners.actionType", "Action Type")}
                             </label>
                             <select
-                                className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all bg-white cursor-pointer"
+                                className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-start focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary transition-all bg-white cursor-pointer"
                                 {...register('actionType')}
                             >
                                 <option value="NONE">{t("banners.actionTypes.NONE", "NONE")}</option>
                                 <option value="COURSES">{t("banners.actionTypes.COURSES", "COURSES")}</option>
-                                <option value="DISCOUNT_ON_COURSES">{t("banners.actionTypes.DISCOUNT_ON_COURSES", "DISCOUNT ON COURSES")}</option>
+                                <option value="DISCOUNT_ON_COURSE">{t("banners.actionTypes.DISCOUNT_ON_COURSES", "DISCOUNT ON COURSES")}</option>
                                 <option value="CATEGORIES">{t("banners.actionTypes.CATEGORIES", "CATEGORIES")}</option>
                                 <option value="INSTRUCTORS">{t("banners.actionTypes.INSTRUCTORS", "INSTRUCTORS")}</option>
                                 <option value="EXTERNAL_URL">{t("banners.actionTypes.EXTERNAL_URL", "EXTERNAL URL")}</option>
                             </select>
                             {errors.actionType && (
-                                <span className="text-xs text-red-500">{errors.actionType.message}</span>
+                                <span className="text-xs text-red-500 text-start">{errors.actionType.message}</span>
                             )}
                         </div>
 
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-xs font-semibold text-gray-700">
-                                {t("banners.bannerTarget", "Banner Target")} {actionType !== "NONE" && <span className="text-red-500">*</span>}
-                            </label>
-                            <input
-                                type="text"
-                                placeholder={actionType === "NONE" ? t("modals.banners.targetPlaceholderOptional", "Optional for NONE") : t("modals.banners.targetPlaceholder", "Target ID or URL")}
-                                disabled={actionType === "NONE"}
-                                className={`w-full border rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 transition-all ${actionType === "NONE"
-                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
-                                        : errors.targetId
-                                            ? 'border-red-400 focus:ring-red-400/20 bg-white'
-                                            : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f] bg-white'
-                                    }`}
-                                {...register('targetId')}
-                            />
-                            {errors.targetId && (
-                                <span className="text-xs text-red-500">{errors.targetId.message}</span>
-                            )}
+                            {actionType === "DISCOUNT_ON_COURSE" ? (
+                                <>
+                                    <label className="text-xs font-semibold text-gray-700 text-start">
+                                        {t("banners.bannerTarget", "Banner Target")}
+                                        <span className="text-red-500"> *</span>
+                                    </label>
+
+                                    <Controller
+                                        name="targetId"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <select
+                                                value={field.value || ""}
+                                                onChange={(e) => field.onChange(e.target.value)}
+                                                onBlur={field.onBlur}
+                                                className={`w-full border rounded-xl px-3.5 py-2 text-sm text-start focus:outline-none focus:ring-2 transition-all bg-white cursor-pointer ${
+                                                    errors.targetId
+                                                        ? "border-red-400 focus:ring-red-400/20"
+                                                        : "border-gray-200 focus:ring-primary/15 focus:border-primary"
+                                                }`}
+                                            >
+                                                <option value="">
+                                                    {t("modals.banners.selectCourse", "Select a course")}
+                                                </option>
+                                                {discountCourses.map((course) => (
+                                                    <option key={course.value} value={course.value}>
+                                                        {course.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        )}
+                                    />
+
+                                    {errors.targetId && (
+                                        <span className="text-xs text-red-500 text-start">
+                                            {errors.targetId.message}
+                                        </span>
+                                    )}
+                                </>
+                            ): null}
                         </div>
                     </div>
 
@@ -518,7 +591,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                 min={1}
                                 className={`w-full px-3 py-2 rounded-xl text-xs border transition-all ${errors.order
                                         ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
-                                        : 'border-gray-200 focus:ring-[#163f5f]/15 focus:border-[#163f5f]'}`}
+                                        : 'border-gray-200 focus:ring-primary/15 focus:border-primary'}`}
                                 {...register('order', { valueAsNumber: true })}
                             />
                             {errors.order && (
@@ -540,7 +613,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="inline-flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-semibold bg-[#163f5f] hover:bg-[#11314a] text-white transition-all shadow-sm cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-[#11314a] text-white transition-all shadow-sm cursor-pointer disabled:opacity-50"
                         >
                             {isPending ? (
                                 <>

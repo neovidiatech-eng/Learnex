@@ -100,13 +100,15 @@ export default function ViewReviewModal({
   const initials = getInitials(studentName);
 
   const course = (review as any).course;
-  const courseTitle =
-    course?.translations?.find((tr: any) => tr.locale === (isRtl ? 'ar' : 'en'))?.title ||
-    course?.translations?.[0]?.title ||
-    course?.title ||
-    (typeof course === "string" ? course : t('reviews.course', 'Course'));
+  const courseTitle = course
+    ? course?.name ||
+      course?.translations?.find((tr: any) => tr.locale === (isRtl ? 'ar' : 'en'))?.title ||
+      course?.translations?.[0]?.title ||
+      course?.title ||
+      (typeof course === "string" ? course : t('reviews.course', 'Course'))
+    : null;
 
-  const teacher = (review as any).teacher;
+  const teacher = (review as any).teacher || (review as any).course?.teacher;
   const teacherName =
     teacher?.user?.fullName ||
     teacher?.fullName ||
@@ -175,10 +177,12 @@ export default function ViewReviewModal({
 
           {/* Details Grid */}
           <div className="grid grid-cols-2 gap-y-5 gap-x-4">
-            <div>
-              <p className="text-[12px] font-medium text-[#8b9ab0] mb-1">{t('reviews.course', 'Course')}</p>
-              <p className="text-[13px] font-semibold text-[#163f5f] break-words">{courseTitle}</p>
-            </div>
+            {courseTitle && (
+              <div>
+                <p className="text-[12px] font-medium text-[#8b9ab0] mb-1">{t('reviews.course', 'Course')}</p>
+                <p className="text-[13px] font-semibold text-[#163f5f] break-words">{courseTitle}</p>
+              </div>
+            )}
             {teacherName && (
               <div>
                 <p className="text-[12px] font-medium text-[#8b9ab0] mb-1">{t('reviews.teacher', 'Teacher')}</p>

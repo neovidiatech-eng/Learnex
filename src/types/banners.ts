@@ -1,4 +1,4 @@
-export type ActionType = "COURSES" | "DISCOUNT_ON_COURSES"|"CATEGORIES"|"INSTRUCTORS"|"EXTERNAL_URL"|"NONE";
+export type ActionType = "COURSES" | "DISCOUNT_ON_COURSE"|"CATEGORIES"|"INSTRUCTORS"|"EXTERNAL_URL"|"NONE";
 
 
 export interface BannerTranslation {

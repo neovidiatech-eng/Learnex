@@ -185,7 +185,7 @@ export default function Courses() {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{isRtl ? 'دورات المنصة' : 'Admin Courses'}</span>
+            <span>{t('courses.platformCourses', 'Platform Courses')}</span>
           </button>
 
           <button
@@ -198,7 +198,7 @@ export default function Courses() {
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5" />
-            <span>{isRtl ? 'دورات المعلمين' : 'Teacher Courses'}</span>
+            <span>{t('courses.teachersCourses', 'Teacher Courses')}</span>
           </button>
         </div>
       </div>
@@ -211,8 +211,8 @@ export default function Courses() {
             type="text"
             placeholder={
               activeTab === 'admin'
-                ? (isRtl ? 'البحث عن دورة بالعنوان أو المدرب...' : 'Search admin courses by title or instructor...')
-                : (isRtl ? 'البحث عن دورة بالعنوان أو المعلم أو المادة...' : 'Search teacher courses by title, teacher, or subject...')
+                ? t('courses.searchAdminPlaceholder', 'Search platform courses by title or instructor...')
+                : t('courses.searchTeacherPlaceholder', 'Search teacher courses by title, teacher, or subject...')
             }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -255,7 +255,7 @@ export default function Courses() {
                 onChange={(e) => setSelectedSubject(e.target.value)}
                 className={`h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] ${isRtl ? 'pr-4 pl-9' : 'pl-4 pr-9'} outline-none focus:border-primary/30 appearance-none cursor-pointer shadow-[0_2px_10px_rgba(22,63,95,0.02)]`}
               >
-                <option value="all">{isRtl ? 'جميع المواد' : 'All Subjects'}</option>
+                <option value="all">{t('courses.allSubjects', 'All Subjects')}</option>
                 {subjectsList.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
@@ -286,14 +286,14 @@ export default function Courses() {
               <option value="all">{t('common.allStatus')}</option>
               {activeTab === 'admin' ? (
                 <>
-                  <option value="PUBLISHED">{isRtl ? 'منشور' : 'Published'}</option>
-                  <option value="DRAFT">{isRtl ? 'مسودة' : 'Draft'}</option>
+                  <option value="PUBLISHED">{t('courses.published', 'Published')}</option>
+                  <option value="DRAFT">{t('courses.draft', 'Draft')}</option>
                 </>
               ) : (
                 <>
-                  <option value="APPROVED">{isRtl ? 'موافق عليه' : 'Approved'}</option>
-                  <option value="PENDING">{isRtl ? 'قيد الانتظار' : 'Pending'}</option>
-                  <option value="REJECTED">{isRtl ? 'مرفوض' : 'Rejected'}</option>
+                  <option value="APPROVED">{t('courses.approved', 'Approved')}</option>
+                  <option value="PENDING">{t('courses.pending', 'Pending')}</option>
+                  <option value="REJECTED">{t('courses.rejected', 'Rejected')}</option>
                 </>
               )}
             </select>
@@ -349,7 +349,7 @@ export default function Courses() {
             className="mt-2 flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#1a4a70] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            {isRtl ? 'إعادة المحاولة' : 'Retry'}
+            {t('courses.retry', 'Retry')}
           </button>
         </div>
       )}
@@ -387,12 +387,12 @@ export default function Courses() {
             )}
           </div>
           <h3 className="text-base font-bold text-primary mb-1">
-            {isRtl ? 'لم يتم العثور على دورات' : 'No courses found'}
+            {t('courses.noCoursesFound', 'No courses found')}
           </h3>
           <p className="text-sm text-[#8b9ab0] max-w-sm mb-4">
             {hasFilterActive
-              ? (isRtl ? 'لا توجد دورات تطابق معايير التصفية الحالية.' : 'No courses matched your current filter criteria.')
-              : (isRtl ? 'لا توجد دورات متوفرة حالياً في هذا القسم.' : 'There are currently no courses available in this section.')}
+              ? t('courses.noCoursesMatchFilter', 'No courses matched your current filter criteria.')
+              : t('courses.noCoursesAvailable', 'There are currently no courses available in this section.')}
           </p>
           {hasFilterActive ? (
             <button
@@ -404,7 +404,7 @@ export default function Courses() {
               }}
               className="text-xs font-semibold text-active hover:underline cursor-pointer"
             >
-              {isRtl ? 'إعادة تعيين التصفية' : 'Clear filters'}
+              {t('courses.clearFilters', 'Clear filters')}
             </button>
           ) : activeTab === 'admin' ? (
             <AddButton onClick={handleAddCourse}>{t('courses.addCourse')}</AddButton>

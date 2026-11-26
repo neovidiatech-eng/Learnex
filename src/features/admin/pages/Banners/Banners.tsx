@@ -82,7 +82,7 @@ export default function BannersPage() {
             {/* Header: Title, Subtitle & Add Button */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#163f5f] tracking-tight">
+                    <h1 className="text-2xl font-bold text-primary tracking-tight">
                         {t('banners.title', 'Banners')}
                     </h1>
                     <p className="text-[#8b9ab0] text-[14px] font-medium m-0">
@@ -107,7 +107,7 @@ export default function BannersPage() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder={t('banners.searchPlaceholder', 'Search banners by title or target...')}
-                        className={`w-full ${isRtl ? 'pr-9 pl-4' : 'pl-9 pr-4'} py-2 bg-[#f4f7fa] border border-gray-200/80 rounded-xl text-xs text-[#163f5f] placeholder-[#8b9ab0] focus:outline-none focus:ring-2 focus:ring-[#163f5f]/15 focus:border-[#163f5f] transition-all`}
+                        className={`w-full ${isRtl ? 'pr-9 pl-4' : 'pl-9 pr-4'} py-2 bg-[#f4f7fa] border border-gray-200/80 rounded-xl text-xs text-primary placeholder-[#8b9ab0] focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary transition-all`}
                     />
                 </div>
 
@@ -119,8 +119,8 @@ export default function BannersPage() {
                             type="button"
                             onClick={() => setStatusFilter(status)}
                             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${statusFilter === status
-                                ? 'bg-white text-[#163f5f] shadow-xs'
-                                : 'text-[#8b9ab0] hover:text-[#163f5f]'
+                                ? 'bg-white text-primary shadow-xs'
+                                : 'text-[#8b9ab0] hover:text-primary'
                                 }`}
                         >
                             {status === 'all'

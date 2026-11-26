@@ -18,6 +18,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import type { TeacherCourse } from "../../../types/course";
+import { useTranslation } from "react-i18next";
 
 interface TeacherCourseModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export default function TeacherCourseModal({
   onClose,
   course,
 }: TeacherCourseModalProps) {
+  const { t } = useTranslation();
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
   if (!isOpen || !course) return null;
@@ -56,13 +58,13 @@ export default function TeacherCourseModal({
   const getStatusBadge = () => {
     switch (status) {
       case "APPROVED":
-        return { label: "Approved", className: "bg-[#e2f5ed] text-[#1aa06d]" };
+        return { label: t("common.approved", "Approved"), className: "bg-[#e2f5ed] text-[#1aa06d]" };
       case "PENDING":
-        return { label: "Pending", className: "bg-[#fef9c3] text-[#a16207]" };
+        return { label: t("common.pending", "Pending"), className: "bg-[#fef9c3] text-[#a16207]" };
       case "REJECTED":
-        return { label: "Rejected", className: "bg-[#fee2e2] text-[#dc2626]" };
+        return { label: t("common.rejected", "Rejected"), className: "bg-[#fee2e2] text-[#dc2626]" };
       default:
-        return { label: course.status || "Unknown", className: "bg-[#f4f7fa] text-[#8b9ab0]" };
+        return { label: course.status || t("common.unknown", "Unknown"), className: "bg-[#f4f7fa] text-[#8b9ab0]" };
     }
   };
   const statusBadge = getStatusBadge();
@@ -101,6 +103,7 @@ export default function TeacherCourseModal({
             type="button"
             onClick={onClose}
             className="absolute top-4 right-4 z-10 p-2 bg-black/40 hover:bg-black/70 text-white rounded-full transition-colors cursor-pointer"
+            aria-label={t("common.close", "Close")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -108,7 +111,7 @@ export default function TeacherCourseModal({
           <div className="absolute bottom-4 left-6 right-6">
             <div className="flex items-center gap-2 mb-2">
               <span className="px-2.5 py-0.5 bg-white/20 backdrop-blur-md rounded-md text-white text-[11px] font-semibold">
-                {course.teacher?.subject || "Teacher Course"}
+                {course.teacher?.subject || t("courses.teacherCourse", "Teacher Course")}
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${statusBadge.className}`}
@@ -129,7 +132,7 @@ export default function TeacherCourseModal({
             <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-bold text-red-800">Rejection Reason</h4>
+                <h4 className="text-sm font-bold text-red-800">{t("courseDetails.rejectionReason", "Rejection Reason")}</h4>
                 <p className="text-xs text-red-600 mt-1">{course.rejectionReason}</p>
               </div>
             </div>
@@ -138,28 +141,28 @@ export default function TeacherCourseModal({
           {/* Quick Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-[#f4f7fa] rounded-xl p-3 flex flex-col">
-              <span className="text-[11px] text-[#8b9ab0] font-medium">Price</span>
+              <span className="text-[11px] text-[#8b9ab0] font-medium">{t("common.price", "Price")}</span>
               <span className="text-base font-bold text-[#163f5f] mt-1">${course.price}</span>
             </div>
             <div className="bg-[#f4f7fa] rounded-xl p-3 flex flex-col">
               <span className="text-[11px] text-[#8b9ab0] font-medium flex items-center gap-1">
                 <Clock className="w-3 h-3 text-[#8b9ab0]" />
-                Total Duration
+                {t("courseDetails.totalDuration", "Total Duration")}
               </span>
               <span className="text-base font-bold text-[#163f5f] mt-1">
-                {course.totalHours} Hours
-              </span>
-            </div>
-            <div className="bg-[#f4f7fa] rounded-xl p-3 flex flex-col">
-              <span className="text-[11px] text-[#8b9ab0] font-medium">Sections</span>
-              <span className="text-base font-bold text-[#163f5f] mt-1">
-                {course.sections?.length || 0} Sections
+                {course.totalHours} {t("courseDetails.hours", "Hours")}
               </span>
             </div>
             <div className="bg-[#f4f7fa] rounded-xl p-3 flex flex-col">
-              <span className="text-[11px] text-[#8b9ab0] font-medium">Lessons & Quizzes</span>
+              <span className="text-[11px] text-[#8b9ab0] font-medium">{t("courseDetails.sections", "Sections")}</span>
               <span className="text-base font-bold text-[#163f5f] mt-1">
-                {totalLessons} lessons / {totalQuizzes} quizzes
+                {course.sections?.length || 0} {t("courseDetails.sections", "Sections")}
+              </span>
+            </div>
+            <div className="bg-[#f4f7fa] rounded-xl p-3 flex flex-col">
+              <span className="text-[11px] text-[#8b9ab0] font-medium">{t("courseDetails.lessonsAndQuizzes", "Lessons & Quizzes")}</span>
+              <span className="text-base font-bold text-[#163f5f] mt-1">
+                {totalLessons} {t("courseDetails.lessons", "lessons")} / {totalQuizzes} {t("courseDetails.quizzes", "quizzes")}
               </span>
             </div>
           </div>
@@ -167,7 +170,7 @@ export default function TeacherCourseModal({
           {/* Description */}
           {course.description && (
             <div>
-              <h3 className="text-sm font-bold text-[#163f5f] mb-2">Description</h3>
+              <h3 className="text-sm font-bold text-[#163f5f] mb-2">{t("courseDetails.description", "Description")}</h3>
               <p className="text-[13px] text-gray-600 leading-relaxed whitespace-pre-line bg-gray-50/70 p-4 rounded-xl border border-gray-100">
                 {course.description}
               </p>
@@ -178,7 +181,7 @@ export default function TeacherCourseModal({
           <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#8b9ab0] mb-3 flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4 text-primary" />
-              Instructor Details
+              {t("courseDetails.instructorDetails", "Instructor Details")}
             </h3>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -197,10 +200,10 @@ export default function TeacherCourseModal({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-[#163f5f]">
-                    {course.teacher?.user?.fullName || "Instructor"}
+                    {course.teacher?.user?.fullName || t("courses.instructor", "Instructor")}
                   </h4>
                   <p className="text-xs text-[#8b9ab0]">
-                    {course.teacher?.headline || course.teacher?.subject || "Teacher"}
+                    {course.teacher?.headline || course.teacher?.subject || t("teachers.teacher", "Teacher")}
                   </p>
                 </div>
               </div>
@@ -212,7 +215,7 @@ export default function TeacherCourseModal({
                     {course.teacher.avgRating}
                   </span>
                   <span className="text-[11px] text-[#8b9ab0]">
-                    ({course.teacher.reviewsCount || 0} reviews)
+                    ({course.teacher.reviewsCount || 0} {t("reviews.title", "reviews")})
                   </span>
                 </div>
               )}
@@ -234,7 +237,7 @@ export default function TeacherCourseModal({
               {course.teacher?.experienceYears !== undefined && (
                 <div className="flex items-center gap-2">
                   <Briefcase className="w-3.5 h-3.5 text-[#8b9ab0]" />
-                  <span>{course.teacher.experienceYears} Years of experience</span>
+                  <span>{course.teacher.experienceYears} {t("teachers.yearsOfExperience", "Years of experience")}</span>
                 </div>
               )}
             </div>
@@ -250,12 +253,12 @@ export default function TeacherCourseModal({
           <div>
             <h3 className="text-sm font-bold text-[#163f5f] mb-3 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-primary" />
-              Curriculum ({course.sections?.length || 0} Sections)
+              {t("courseDetails.curriculum", "Curriculum")} ({course.sections?.length || 0} {t("courseDetails.sections", "Sections")})
             </h3>
 
             {(!course.sections || course.sections.length === 0) ? (
               <div className="text-center py-8 text-[#8b9ab0] text-xs bg-gray-50 rounded-xl">
-                No sections or lessons available for this course yet.
+                {t("courseDetails.noSections", "No sections or lessons available for this course yet.")}
               </div>
             ) : (
               <div className="flex flex-col gap-3">
@@ -284,7 +287,7 @@ export default function TeacherCourseModal({
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="text-[11px] text-[#8b9ab0] font-medium">
-                            {itemCount} lessons {section.quiz ? "+ 1 quiz" : ""}
+                            {itemCount} {t("courseDetails.lessons", "lessons")} {section.quiz ? `+ 1 ${t("courseDetails.quiz", "quiz")}` : ""}
                           </span>
                           {expanded ? (
                             <ChevronUp className="w-4 h-4 text-[#8b9ab0]" />
@@ -338,7 +341,7 @@ export default function TeacherCourseModal({
                                       rel="noopener noreferrer"
                                       className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline shrink-0 bg-primary/5 hover:bg-primary/10 px-2 py-1 rounded-md transition-colors"
                                     >
-                                      <span>View</span>
+                                      <span>{t("common.view", "View")}</span>
                                       <ExternalLink className="w-3 h-3" />
                                     </a>
                                   )}
@@ -347,7 +350,7 @@ export default function TeacherCourseModal({
                             })
                           ) : (
                             <p className="text-[11px] text-[#8b9ab0] py-1 italic">
-                              No materials in this section.
+                              {t("courseDetails.noMaterials", "No materials in this section.")}
                             </p>
                           )}
 
@@ -369,10 +372,10 @@ export default function TeacherCourseModal({
                               </div>
                               <div className="flex items-center gap-3 text-[11px] text-purple-800 font-medium shrink-0">
                                 {section.quiz.duration && (
-                                  <span>{section.quiz.duration} mins</span>
+                                  <span>{section.quiz.duration} {t("courseDetails.mins", "mins")}</span>
                                 )}
                                 {section.quiz.passingScore && (
-                                  <span>Pass: {section.quiz.passingScore}%</span>
+                                  <span>{t("courseDetails.pass", "Pass")}: {section.quiz.passingScore}%</span>
                                 )}
                               </div>
                             </div>
@@ -394,7 +397,7 @@ export default function TeacherCourseModal({
             onClick={onClose}
             className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
           >
-            Close
+            {t("common.close", "Close")}
           </button>
         </div>
       </div>
