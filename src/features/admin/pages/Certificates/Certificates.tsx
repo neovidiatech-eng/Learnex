@@ -1,15 +1,18 @@
 import { useState, useMemo, useEffect } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Table } from "../../../../components/ui/Table";
-import { Search, Eye, Calendar, BookOpen } from "lucide-react";
+import { Search, Eye, Calendar, BookOpen, Check, X } from "lucide-react";
 import ViewCertificateModal, {
   type CertificateModalData,
 } from "../../../../components/models/ViewCertificateModal";
+import RejectModal from "../../../../components/models/Requests/RejectModal";
 import CertificatesStats from "./CertificatesStats";
 import { useTranslation } from "react-i18next";
 import {
   useGetAllCertificates,
   useGetCertificateById,
+  useVerifyCertificate,
+  useRejectCertificate,
 } from "../../hooks/useCertificates";
 import { type CertificateItem } from "../../../../types/certificates";
 
@@ -37,6 +40,10 @@ export default function Certificates() {
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateModalData | null>(null);
   const [selectedCertificateId, setSelectedCertificateId] = useState<string | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [rejectTargetId, setRejectTargetId] = useState<string | null>(null);
+
+  const verifyMutation = useVerifyCertificate();
+  const rejectMutation = useRejectCertificate();
 
 
 
@@ -89,7 +96,8 @@ export default function Certificates() {
           item.course?.instructor?.fullName ||
           "—",
         grade: item.grade,
-      }));
+        status: item.status,
+      } as CertificateItem & { status?: string }));
     }
     return [];
   }, [rawItems, i18n.language]);
@@ -192,18 +200,44 @@ export default function Certificates() {
       columnHelper.display({
         id: "actions",
         header: t("certificates.colActions"),
-        cell: (info) => (
-          <div className="flex items-center text-[#8b9ab0]">
-            <button
-              onClick={() => handleView(info.row.original)}
-              className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
-              title={t("certificates.viewCertificate")}
-              aria-label={t("certificates.viewCertificate")}
-            >
-              <Eye className="w-4 h-4" />
-            </button>
-          </div>
-        ),
+        cell: (info) => {
+          const rowItem = info.row.original as CertificateItem & { status?: string };
+          const isPending = rowItem.status?.toUpperCase() === "PENDING";
+          return (
+            <div className="flex items-center gap-1.5 text-[#8b9ab0]">
+              <button
+                onClick={() => handleView(info.row.original)}
+                className="p-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                title={t("certificates.viewCertificate")}
+                aria-label={t("certificates.viewCertificate")}
+              >
+                <Eye className="w-4 h-4" />
+              </button>
+              {isPending && (
+                <>
+                  <button
+                    onClick={() => verifyMutation.mutate(rowItem.id)}
+                    disabled={verifyMutation.isPending}
+                    className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer disabled:opacity-50"
+                    title={t("requests.approve", "Approve")}
+                    aria-label="Approve"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setRejectTargetId(rowItem.id)}
+                    disabled={rejectMutation.isPending}
+                    className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-50"
+                    title={t("requests.reject", "Reject")}
+                    aria-label="Reject"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
+          );
+        },
       }),
     ],
     [t, i18n.language]
@@ -224,8 +258,16 @@ export default function Certificates() {
       {/* KPI Stats Cards */}
       <CertificatesStats
         totalCertificates={totalCount}
-        totalCourses={statsData?.totalCourses !== undefined ? String(statsData.totalCourses) : undefined}
-        pendingRequests={statsData?.totalStudentsCertificates}
+        totalCourses={
+          statsData?.totalCourses !== undefined
+            ? String(statsData.totalCourses)
+            : String(new Set(certificates.map((c) => c.courseName).filter((n) => n && n !== "—")).size)
+        }
+        pendingRequests={
+          statsData?.totalStudentsCertificates !== undefined
+            ? statsData.totalStudentsCertificates
+            : new Set(certificates.map((c) => c.studentEmail || c.studentName).filter(Boolean)).size
+        }
       />
 
       {/* Main Card with Table */}
@@ -268,6 +310,19 @@ export default function Certificates() {
           setSelectedCertificateId(null);
         }}
         certificate={singleCertificateData || selectedCertificate}
+      />
+
+      <RejectModal
+        isOpen={Boolean(rejectTargetId)}
+        isLoading={rejectMutation.isPending}
+        onClose={() => setRejectTargetId(null)}
+        onConfirm={(reason) => {
+          if (!rejectTargetId) return;
+          rejectMutation.mutate(
+            { certificateId: rejectTargetId, rejectionReason: reason },
+            { onSuccess: () => setRejectTargetId(null) }
+          );
+        }}
       />
     </div>
   );

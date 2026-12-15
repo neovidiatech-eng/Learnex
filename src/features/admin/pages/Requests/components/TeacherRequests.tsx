@@ -122,10 +122,11 @@ export default function TeacherRequests() {
                 <span className="text-primary font-medium text-[13px]">{info.getValue()}</span>
             )
         }),
-        columnHelper.accessor((row) => row.requester?.fullName || row.requester?.email || '-', {
+        columnHelper.accessor((row) => row.requester ? (row.requester.fullName || row.requester.email || '-') : (i18n.language.startsWith("ar") ? "حساب محذوف" : "Deleted Account"), {
             id: 'teacher',
             header: t("requests.colTeacher"),
             cell: (info) => {
+                const isDeleted = !info.row.original.requester;
                 const name = info.getValue() as string;
                 const photo = info.row.original.requester?.profilePhoto;
                 return (
@@ -133,14 +134,29 @@ export default function TeacherRequests() {
                         {photo ? (
                             <img src={photo} alt={name} className="w-8 h-8 rounded-full object-cover" />
                         ) : (
-                            <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold">
-                                {getInitials(name)}
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold ${isDeleted ? 'bg-slate-200 text-slate-500' : 'bg-primary text-white'}`}>
+                                {isDeleted ? '?' : getInitials(name)}
                             </div>
                         )}
-                        <span className="text-xs font-medium text-[#1a1a2e]">{name}</span>
+                        <span className={`text-xs font-medium ${isDeleted ? 'text-slate-400 italic' : 'text-[#1a1a2e]'}`}>{name}</span>
                     </div>
                 );
             }
+        }),
+        columnHelper.accessor((row) => {
+            const d = (row.details as any) || {};
+            if (row.type === 'VERIFICATION') return d.certificateName || d.title || d.issuingOrganization || '-';
+            if (row.type === 'COURSE_APPROVAL') return d.courseName || d.title || d.name || '-';
+            if (row.type === 'PROFILE_UPDATE') return d.pendingFullName || row.requester?.fullName || (i18n.language.startsWith("ar") ? "تحديث الملف الشخصي" : "Profile Update");
+            return row.requester?.fullName || d.headline || d.subject || '-';
+        }, {
+            id: 'subject',
+            header: i18n.language.startsWith("ar") ? "الموضوع / الشهادة" : "SUBJECT / TARGET",
+            cell: (info) => (
+                <span className="text-[#1a1a2e] text-xs font-medium line-clamp-1 max-w-44">
+                    {info.getValue() as string}
+                </span>
+            )
         }),
         columnHelper.accessor('type', {
             header: t("requests.colType"),
@@ -181,72 +197,71 @@ export default function TeacherRequests() {
         columnHelper.display({
             id: 'actions',
             header: t("requests.colActions"),
-            cell: ({ row }) => (
-                <div className="flex items-center gap-3 text-[#b0c0d0]">
-                    <button
-                        className="hover:text-primary transition-colors hover:cursor-pointer"
-                        aria-label="View"
-                        title={t("requests.viewDetails")}
-                        onClick={() => {
-                            setSelectedRequestId(row.original.id);
-                            setSelectedRequest({
-                                id: row.original.code || row.original.id,
-                                teacher: row.original.requester?.fullName,
-                                type: row.original.type?.replace(/_/g, ' '),
-                                priority: row.original.priority,
-                                status: row.original.status,
-                                created: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-EG" : "en-US") : '-',
-                                description: row.original.details?.bio || row.original.details?.headline || ''
-                            });
-                            setIsViewOpen(true);
-                        }}
-                    >
-                        <EyeIcon className='w-4 h-4' />
-                    </button>
-                    <button
-                        disabled={row.original.status?.toUpperCase() !== 'PENDING'}
-                        className={`transition-colors ${
-                            row.original.status?.toUpperCase() === 'PENDING'
-                                ? 'text-[#1aa06d] hover:text-[#147a53] hover:cursor-pointer'
-                                : 'text-gray-300 cursor-not-allowed opacity-40'
-                        }`}
-                        title={row.original.status?.toUpperCase() === 'PENDING' ? t("requests.approveRequest") : `Cannot approve (${row.original.status})`}
-                        aria-label="Approve"
-                        onClick={() => {
-                            if (row.original.status?.toUpperCase() !== 'PENDING') return;
-                            setTargetRequest({
-                                id: row.original.id,
-                                code: row.original.code || row.original.id,
-                                requesterName: row.original.requester?.fullName || ''
-                            });
-                            setIsApproveOpen(true);
-                        }}
-                    >
-                        <Check className='w-4 h-4' />
-                    </button>
-                    <button
-                        disabled={row.original.status?.toUpperCase() !== 'PENDING'}
-                        className={`transition-colors ${
-                            row.original.status?.toUpperCase() === 'PENDING'
-                                ? 'text-[#e53935] hover:text-[#b71c1c] hover:cursor-pointer'
-                                : 'text-gray-300 cursor-not-allowed opacity-40'
-                        }`}
-                        title={row.original.status?.toUpperCase() === 'PENDING' ? t("requests.rejectRequest") : `Cannot reject (${row.original.status})`}
-                        aria-label="Reject"
-                        onClick={() => {
-                            if (row.original.status?.toUpperCase() !== 'PENDING') return;
-                            setTargetRequest({
-                                id: row.original.id,
-                                code: row.original.code || row.original.id,
-                                requesterName: row.original.requester?.fullName || ''
-                            });
-                            setIsRejectOpen(true);
-                        }}
-                    >
-                        <X className='w-4 h-4' />
-                    </button>
-                </div>
-            )
+            cell: ({ row }) => {
+                const isPending = row.original.status?.toUpperCase() === 'PENDING';
+                return (
+                    <div className="flex items-center gap-3 text-[#b0c0d0]">
+                        <button
+                            className="hover:text-primary transition-colors hover:cursor-pointer"
+                            aria-label="View"
+                            title={t("requests.viewDetails")}
+                            onClick={() => {
+                                setSelectedRequestId(row.original.id);
+                                setSelectedRequest({
+                                    id: row.original.code || row.original.id,
+                                    teacher: row.original.requester?.fullName || (i18n.language.startsWith("ar") ? "حساب محذوف" : "Deleted Account"),
+                                    type: row.original.type?.replace(/_/g, ' '),
+                                    priority: row.original.priority,
+                                    status: row.original.status,
+                                    created: row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString(i18n.language.startsWith("ar") ? "ar-EG" : "en-US") : '-',
+                                    description: row.original.details?.bio || row.original.details?.headline || ''
+                                });
+                                setIsViewOpen(true);
+                            }}
+                        >
+                            <EyeIcon className='w-4 h-4' />
+                        </button>
+                        {isPending ? (
+                            <>
+                                <button
+                                    className="text-[#1aa06d] hover:text-[#147a53] hover:cursor-pointer transition-colors"
+                                    title={t("requests.approveRequest")}
+                                    aria-label="Approve"
+                                    onClick={() => {
+                                        setTargetRequest({
+                                            id: row.original.id,
+                                            code: row.original.code || row.original.id,
+                                            requesterName: row.original.requester?.fullName || ''
+                                        });
+                                        setIsApproveOpen(true);
+                                    }}
+                                >
+                                    <Check className='w-4 h-4' />
+                                </button>
+                                <button
+                                    className="text-[#e53935] hover:text-[#b71c1c] hover:cursor-pointer transition-colors"
+                                    title={t("requests.rejectRequest")}
+                                    aria-label="Reject"
+                                    onClick={() => {
+                                        setTargetRequest({
+                                            id: row.original.id,
+                                            code: row.original.code || row.original.id,
+                                            requesterName: row.original.requester?.fullName || ''
+                                        });
+                                        setIsRejectOpen(true);
+                                    }}
+                                >
+                                    <X className='w-4 h-4' />
+                                </button>
+                            </>
+                        ) : (
+                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${getStatusColor(row.original.status)}`}>
+                                {row.original.status}
+                            </span>
+                        )}
+                    </div>
+                );
+            }
         })
     ];
 
@@ -284,11 +299,10 @@ export default function TeacherRequests() {
                                 className="w-full h-10 appearance-none bg-white border border-primary/10 rounded-lg outline-none text-[13px] text-[#4a6680] ps-4 pe-8 focus:border-primary/30 transition-colors hover:cursor-pointer"
                             >
                                 <option value="">{t("requests.allTypes")}</option>
-                                <option value="BECOME_INSTRUCTOR">{t("requests.typeBecomeInstructor", "Become Instructor")}</option>
-                                <option value="COURSE_APPROVAL">{t("requests.typeCourseApproval", "Course Approval")}</option>
-                                <option value="COURSE_UPDATE">{t("requests.typeCourseUpdate", "Course Update")}</option>
-                                <option value="VERIFICATION">{t("requests.typeVerification", "Verification")}</option>
-                                <option value="SUPPORT">{t("requests.typeSupport", "Support")}</option>
+                                <option value="BECOME_INSTRUCTOR">{t("requests.typeBecomeInstructor", "انضمام كمعلم")}</option>
+                                <option value="COURSE_APPROVAL">{t("requests.typeCourseApproval", "اعتماد دورة")}</option>
+                                <option value="VERIFICATION">{t("requests.typeVerification", "توثيق حساب")}</option>
+                                <option value="PROFILE_UPDATE">{t("requests.typeProfileUpdate", "تحديث الملف الشخصي")}</option>
                             </select>
                             <ChevronDown className="w-4 h-4 text-[#8b9ab0] absolute inset-e-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>

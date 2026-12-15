@@ -19,9 +19,9 @@ export const exportTeachers = async () =>{
     return response.data
 }
 
-export const updateTeacherStatus = async (teacherId:string) =>{
-    const response = await api.patch(`/api/v1/admin/teachers/${teacherId}/status`)
-    return response.data
+export const updateTeacherStatus = async (teacherId: string, status: string) => {
+    const response = await api.patch(`/api/v1/admin/teachers/${teacherId}/status`, { status });
+    return response.data;
 }
 
 export const deleteTeacher = async (teacherId:string) =>{
@@ -37,21 +37,4 @@ export const updateTeacher = async (teacherId:string, data: CreateTeacher) =>{
 export const createTeacher = async (data: CreateTeacher) =>{
     const response = await api.post(`/api/v1/admin/teachers`, data)
     return response.data
-}
-
-export const assignCourse = async (teacherId:string , courseIds :string[]) =>{
-    const response = await api.patch(`api/v1/admin/teachers/${teacherId}`, { courseIds });
-    return response.data;
-}
-
-export const uploadCV = async (teacherId:string , cvUrl: File) =>{
-    const formData = new FormData();
-    formData.append('cvUrl', cvUrl);
-
-    const response = await api.patch(`api/v1/admin/teachers/${teacherId}/cv`, formData, {
-        headers: {
-            'Content-Type': 'multipart/form-data'
-        }
-    });
-    return response.data;
 }

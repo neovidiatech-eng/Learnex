@@ -29,9 +29,9 @@ const getBannerImageUrl = (banner?: Banners | null) => {
 
     const cleanPath = url.replace(/^\/+/, '');
     if (cleanPath.startsWith('uploads/')) {
-        return `/${cleanPath}`;
+        return `https://learnx.agro-plus.net/${cleanPath}`;
     }
-    return `/uploads/banners/${cleanPath}`;
+    return `https://learnx.agro-plus.net/uploads/banners/${cleanPath}`;
 };
 
 export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBannerModalProps) {
@@ -207,7 +207,9 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
 
         formData.append("actionType", data.actionType);
         formData.append("isActive", String(data.isActive));
-        formData.append("targetId", data.targetId || "");
+        if (data.actionType === "DISCOUNT_ON_COURSE" && data.targetId) {
+            formData.append("targetId", data.targetId);
+        }
         formData.append("order", data.order.toString());
 
         const translations = [
@@ -517,7 +519,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                         </div>
 
                         <div className="flex flex-col gap-1.5">
-                            {actionType === "DISCOUNT_ON_COURSE" ? (
+                            {actionType === "DISCOUNT_ON_COURSE" && (
                                 <>
                                     <label className="text-xs font-semibold text-gray-700 text-start">
                                         {t("banners.bannerTarget", "Banner Target")}
@@ -556,7 +558,7 @@ export default function AddBannerModal({ isOpen, onClose, bannerToEdit }: AddBan
                                         </span>
                                     )}
                                 </>
-                            ): null}
+                            )}
                         </div>
                     </div>
 

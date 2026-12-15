@@ -6,6 +6,7 @@ import {
     getTeacherCourses,
     createCourse,
     updateCourse,
+    changeTeacherCourseStatus,
 } from "../services/coursesServices";
 import type {
     CreateCoursePayload,
@@ -83,6 +84,26 @@ export const useDeleteCourse = () => {
         mutationFn: (id: string) => deleteCourses(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["courses"] });
+        },
+    });
+};
+
+export const useChangeTeacherCourseStatus = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({
+            courseId,
+            status,
+            rejectionReason,
+        }: {
+            courseId: string;
+            status: "APPROVED" | "REJECTED";
+            rejectionReason?: string;
+        }) => changeTeacherCourseStatus(courseId, { status, rejectionReason }),
+        onSuccess: (_data, variables) => {
+            queryClient.invalidateQueries({ queryKey: ["courses"] });
+            queryClient.invalidateQueries({ queryKey: ["teacher-courses"] });
+            queryClient.invalidateQueries({ queryKey: ["course", variables.courseId] });
         },
     });
 };

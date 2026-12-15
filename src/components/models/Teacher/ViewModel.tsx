@@ -12,7 +12,8 @@ interface ViewModelProps {
 }
 
 export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewModelProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const isRtl = i18n.language?.startsWith("ar");
     const [isCvZoomed, setIsCvZoomed] = useState(false);
 
     if (!isOpen || !teacher)
@@ -110,6 +111,17 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                                     >
                                         {t(`status.${teacher.user.status?.toLowerCase()}`, teacher.user.status)}
                                     </span>
+                                    {teacher.profileReviewStatus && (
+                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                            teacher.profileReviewStatus === 'APPROVED'
+                                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                                : teacher.profileReviewStatus === 'REJECTED'
+                                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                        }`}>
+                                            {teacher.profileReviewStatus}
+                                        </span>
+                                    )}
                                     <span className="text-sm text-gray-500 font-medium">
                                         {t("common.joined", "Joined")} {formatDate(teacher.createdAt)}
                                     </span>
@@ -229,17 +241,103 @@ export default function ViewModel({ isOpen, onClose, teacher, isLoading }: ViewM
                             </div>
                         </div>
 
+                        {/* Profile Review / Pending Changes */}
+                        {(() => {
+                            const pendingPairs = [
+                                { key: 'fullName', label: isRtl ? 'الاسم الكامل' : 'Full Name', current: teacher.user.fullName, pending: teacher.pendingFullName },
+                                { key: 'subject', label: isRtl ? 'التخصص' : 'Subject', current: teacher.subject, pending: teacher.pendingSubject },
+                                { key: 'headline', label: isRtl ? 'العنوان التعريفي' : 'Headline', current: teacher.headline, pending: teacher.pendingHeadline },
+                                { key: 'experienceYears', label: isRtl ? 'سنوات الخبرة' : 'Experience Years', current: teacher.experienceYears, pending: teacher.pendingExperienceYears },
+                                { key: 'sessionPrice50Min', label: isRtl ? 'سعر الجلسة (50 دقيقة)' : 'Session Price (50m)', current: teacher.sessionPrice50Min != null ? `${teacher.sessionPrice50Min} ${teacher.currency || 'EGP'}` : null, pending: teacher.pendingSessionPrice50Min != null ? `${teacher.pendingSessionPrice50Min} ${teacher.currency || 'EGP'}` : null },
+                                { key: 'bio', label: isRtl ? 'النبذة التعريفية' : 'Bio', current: teacher.bio, pending: teacher.pendingBio },
+                                { key: 'profilePhoto', label: isRtl ? 'صورة البروفايل' : 'Profile Photo', current: teacher.user.profilePhoto, pending: teacher.pendingProfilePhoto, type: 'image' },
+                                { key: 'coverPhoto', label: isRtl ? 'صورة الغلاف' : 'Cover Photo', current: teacher.coverPhoto, pending: teacher.pendingCoverPhoto, type: 'image' },
+                                { key: 'cvUrl', label: isRtl ? 'السيرة الذاتية' : 'CV', current: teacher.cvUrl, pending: teacher.pendingCvUrl, type: 'cv' },
+                                { key: 'introVideoUrl', label: isRtl ? 'الفيديو التعريفي' : 'Intro Video', current: teacher.introVideoUrl, pending: teacher.pendingIntroVideoUrl, type: 'video' },
+                            ].filter(p => p.pending !== null && p.pending !== undefined && p.pending !== '');
+
+                            const resolveMedia = (val: any) => {
+                                if (!val) return null;
+                                const s = String(val).trim();
+                                if (s.startsWith('http://') || s.startsWith('https://')) return s;
+                                return `${cleanBase}/${s.replace(/^\/+/, '')}`;
+                            };
+
+                            return (
+                                <div className="flex flex-col mt-6 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 gap-3">
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="text-[13px] font-bold text-primary">
+                                            {isRtl ? "مراجعة تعديلات الملف الشخصي" : "Profile Review Changes"}
+                                        </h4>
+                                        {teacher.profileReviewStatus && (
+                                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                {teacher.profileReviewStatus}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {teacher.profileRejectionReason && (
+                                        <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">
+                                            <span className="font-bold">{isRtl ? "سبب الرفض: " : "Rejection Reason: "}</span>
+                                            {teacher.profileRejectionReason}
+                                        </div>
+                                    )}
+                                    {pendingPairs.length === 0 ? (
+                                        <p className="text-xs text-slate-500 font-medium">
+                                            {isRtl ? "مفيش تعديل مستني" : "No pending changes"}
+                                        </p>
+                                    ) : (
+                                        <div className="flex flex-col gap-2.5">
+                                            {pendingPairs.map((item) => (
+                                                <div key={item.key} className="bg-white border border-slate-200/80 rounded-xl p-3 text-xs flex flex-col gap-1.5">
+                                                    <span className="font-bold text-slate-600">{item.label}</span>
+                                                    <div className="text-slate-500">
+                                                        <span className="text-[11px] text-slate-400">{isRtl ? "الحالي: " : "Current: "}</span>
+                                                        {item.type === 'image' && resolveMedia(item.current) ? (
+                                                            <img src={resolveMedia(item.current)!} alt={item.label} className="w-16 h-16 rounded-lg object-cover mt-1 border" />
+                                                        ) : item.type === 'cv' && resolveMedia(item.current) ? (
+                                                            <a href={resolveMedia(item.current)!} target="_blank" rel="noopener noreferrer" className="text-primary underline">{isRtl ? "عرض" : "View"}</a>
+                                                        ) : item.type === 'video' && resolveMedia(item.current) ? (
+                                                            <video src={resolveMedia(item.current)!} controls className="w-full max-h-40 rounded-lg mt-1 bg-black" />
+                                                        ) : (
+                                                            <span>{item.current ?? '—'}</span>
+                                                        )}
+                                                    </div>
+                                                    <div className="text-[#1a1a2e] pt-1 border-t border-slate-100">
+                                                        <span className="text-[11px] text-amber-600 font-semibold">{isRtl ? "المعلّق: " : "Pending: "}</span>
+                                                        {item.type === 'image' && resolveMedia(item.pending) ? (
+                                                            <img src={resolveMedia(item.pending)!} alt={item.label} className="w-16 h-16 rounded-lg object-cover mt-1 border" />
+                                                        ) : item.type === 'cv' && resolveMedia(item.pending) ? (
+                                                            <a href={resolveMedia(item.pending)!} target="_blank" rel="noopener noreferrer" className="text-primary underline">{isRtl ? "عرض" : "View"}</a>
+                                                        ) : item.type === 'video' && resolveMedia(item.pending) ? (
+                                                            <video src={resolveMedia(item.pending)!} controls className="w-full max-h-40 rounded-lg mt-1 bg-black" />
+                                                        ) : (
+                                                            <span className="font-semibold">{String(item.pending)}</span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })()}
+
                         {/* Taught Courses */}
                         <div className="flex flex-col mt-6">
                             <h4 className="text-[13px] font-bold text-primary mb-3">{t("modals.teachers.taughtCourses", "Taught Courses")}</h4>
                             {teacher.courses?.length !== 0 ? (
                                 <div className="flex flex-col gap-3.5">
                                     {teacher.courses?.map((course, idx) => (
-                                        <div key={idx} className="flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                                <BookOpen className="w-4.5 h-4.5 text-[#8b9ab0]" />
-                                                <span className="text-[14px] font-medium text-[#1a1a2e]">{course.name || 'Untitled Course'}</span>
+                                        <div key={idx} className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <BookOpen className="w-4.5 h-4.5 text-[#8b9ab0] shrink-0" />
+                                                <span className="text-[14px] font-medium text-[#1a1a2e] truncate">{course.name || 'Untitled Course'}</span>
                                             </div>
+                                            {course.status && (
+                                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 shrink-0">
+                                                    {course.status}
+                                                </span>
+                                            )}
                                         </div>
                                     ))}
                                 </div>

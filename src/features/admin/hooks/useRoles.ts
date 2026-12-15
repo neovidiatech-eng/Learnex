@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { createRole, deleteRole, getPermissions, getRoles, updateRole } from "../services/rolesServices"
+import { createRole, deleteRole, getPermissions, getRoles, getRoleById, updateRole } from "../services/rolesServices"
 import type { CreateRolePayload, UpdateRolePayload } from "../../../types/role"
 
 export const useRoles = (page: number, limit: number) => {
@@ -8,6 +8,14 @@ export const useRoles = (page: number, limit: number) => {
         queryFn: () => getRoles(page, limit)
     })
 }
+
+export const useRoleById = (roleId?: string, enabled: boolean = true) => {
+    return useQuery({
+        queryKey: ["role", roleId],
+        queryFn: () => getRoleById(roleId!),
+        enabled: Boolean(roleId) && enabled,
+    });
+};
 
 export const usePermissions = (page?: number, limit?: number) => {
     return useQuery({

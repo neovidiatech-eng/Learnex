@@ -38,9 +38,9 @@ const getBannerImageUrl = (banner?: Banners | null) => {
 
     const cleanPath = url.replace(/^\/+/, '');
     if (cleanPath.startsWith('uploads/')) {
-        return `/${cleanPath}`;
+        return `https://learnx.agro-plus.net/${cleanPath}`;
     }
-    return `/uploads/banners/${cleanPath}`;
+    return `https://learnx.agro-plus.net/uploads/banners/${cleanPath}`;
 };
 
 export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: ViewBannerModalProps) {
@@ -51,7 +51,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
     const [serverError, setServerError] = useState<string | null>(null);
     const [copiedTarget, setCopiedTarget] = useState(false);
 
-    const { data: fetchedBanner, isLoading, isError } = useGetBannerById(id, 'en', isOpen && Boolean(id));
+    const { data: fetchedBanner, isLoading, isError } = useGetBannerById(id,isOpen && Boolean(id));
     const { mutate: updateStatus, isPending: isUpdatingStatus } = useUpdateStatus();
     const bannerData = fetchedBanner || banner;
 
@@ -104,8 +104,8 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-[#163f5f]/10 text-[#163f5f] flex items-center justify-center shadow-sm">
-                            <Eye className="w-5 h-5 text-[#163f5f]" />
+                        <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shadow-sm">
+                            <Eye className="w-5 h-5 text-primary" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
@@ -163,14 +163,14 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                     </div>
                 ) : (
                     /* Scrollable Content Body */
-                    <div className="overflow-y-auto scrollbar-hide [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-6 flex flex-col gap-6">
+                    <div className="overflow-y-auto scrollbar-hide scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-6 flex flex-col gap-6">
                         
                         {/* Banner Preview Display */}
                         <div className="flex flex-col gap-2">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                                 {t("modals.banners.appearancePreview", "Appearance Preview")}
                             </span>
-                            <div className="relative w-full min-h-[200px] sm:min-h-[220px] rounded-2xl overflow-hidden shadow-md flex items-center group">
+                            <div className="relative w-full min-h-50 sm:min-h-55 rounded-2xl overflow-hidden shadow-md flex items-center group">
                                 {bannerImgUrl ? (
                                     <img
                                         src={bannerImgUrl}
@@ -178,7 +178,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                                         className="absolute inset-0 w-full h-full object-cover"
                                     />
                                 ) : (
-                                    <div className="absolute inset-0 bg-gradient-to-br from-[#163f5f] via-[#1b4e75] to-[#0f2c42] flex items-center justify-center">
+                                    <div className="absolute inset-0 bg-linear-to-br from-primary via-[#1b4e75] to-[#0f2c42] flex items-center justify-center">
                                         <div className="flex items-center gap-2 text-white/40 text-xs">
                                             <ImageIcon className="w-4 h-4" />
                                             <span>{t("modals.banners.noImage", "No background image uploaded")}</span>
@@ -188,8 +188,8 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
 
                                 {/* Overlay */}
                                 <div className={`absolute inset-0 ${isRtl
-                                    ? 'bg-gradient-to-l from-black/85 via-black/55 to-black/25'
-                                    : 'bg-gradient-to-r from-black/85 via-black/55 to-black/25'
+                                    ? 'bg-linear-to-l from-black/85 via-black/55 to-black/25'
+                                    : 'bg-linear-to-r from-black/85 via-black/55 to-black/25'
                                 }`} />
 
                                 {/* Badge on preview */}
@@ -210,7 +210,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                                         </p>
                                     )}
                                     {previewButtonText && (
-                                        <div className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white text-xs font-bold shadow-md shadow-orange-500/20">
+                                        <div className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-linear-to-r from-[#ea580c] to-[#f97316] text-white text-xs font-bold shadow-md shadow-orange-500/20">
                                             <span>{previewButtonText}</span>
                                             {isRtl ? <ChevronLeft className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                                         </div>
@@ -223,7 +223,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             
                             {/* English Information Card */}
-                            <div className="flex flex-col gap-3.5 p-5 bg-gradient-to-b from-slate-50 to-[#f8fafc] rounded-2xl border border-slate-200/70 shadow-sm" dir="ltr">
+                            <div className="flex flex-col gap-3.5 p-5 bg-linear-to-b from-slate-50 to-[#f8fafc] rounded-2xl border border-slate-200/70 shadow-sm" dir="ltr">
                                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/60">
                                     <div className="flex items-center gap-2">
                                         <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-black flex items-center justify-center">
@@ -248,7 +248,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                                     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                                         {t("modals.banners.bannerSubtitle", "Banner Subtitle")}
                                     </span>
-                                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 text-xs text-slate-600 leading-relaxed min-h-[52px] shadow-2xs">
+                                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 text-xs text-slate-600 leading-relaxed min-h-13 shadow-2xs">
                                         {enSubtitle || <span className="text-slate-300 italic">{t("modals.banners.noSubtitle", "No subtitle provided")}</span>}
                                     </div>
                                 </div>
@@ -266,7 +266,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                             </div>
 
                             {/* Arabic Information Card */}
-                            <div className="flex flex-col gap-3.5 p-5 bg-gradient-to-b from-slate-50 to-[#f8fafc] rounded-2xl border border-slate-200/70 shadow-sm" dir="rtl">
+                            <div className="flex flex-col gap-3.5 p-5 bg-linear-to-b from-slate-50 to-[#f8fafc] rounded-2xl border border-slate-200/70 shadow-sm" dir="rtl">
                                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/60">
                                     <div className="flex items-center gap-2">
                                         <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black flex items-center justify-center">
@@ -291,7 +291,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                                     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                                         {t("modals.banners.bannerSubtitle", "وصف البانر")}
                                     </span>
-                                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 text-xs text-slate-600 leading-relaxed min-h-[52px] shadow-2xs">
+                                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 text-xs text-slate-600 leading-relaxed min-h-13 shadow-2xs">
                                         {arSubtitle || <span className="text-slate-300 italic">{t("modals.banners.noSubtitle", "لم يتم إدخال وصف")}</span>}
                                     </div>
                                 </div>
@@ -393,7 +393,7 @@ export default function ViewBannerModal({ isOpen, onClose, bannerId, banner }: V
                     <button
                         type="button"
                         onClick={handleClose}
-                        className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#163f5f] hover:bg-[#11314a] text-white transition-all shadow-sm hover:shadow cursor-pointer"
+                        className="px-6 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-[#11314a] text-white transition-all shadow-sm hover:shadow cursor-pointer"
                     >
                         {t("common.close", "Close")}
                     </button>

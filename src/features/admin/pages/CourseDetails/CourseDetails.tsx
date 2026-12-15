@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import CourseHeader from "./components/CourseHeader";
 import StatsCard from "./components/StatsCard";
 import CourseTabs from "./components/CourseTabs";
-import { useGetCourseById, useTeacherCourses } from "../../hooks/useCourses";
+import { useGetCourseById, useTeacherCourses, useChangeTeacherCourseStatus } from "../../hooks/useCourses";
 import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
 import type { Course, TeacherCourse } from "../../../../types/course";
 import { useTranslation } from "react-i18next";
@@ -26,6 +26,7 @@ export default function CourseDetails() {
     //3. Hook for approve or reject course
     const approveMutation = useApproveRequest();
     const rejectMutation = useRejectRequest();
+    const changeStatusMutation = useChangeTeacherCourseStatus();
 
 
     const adminCourse: Course | undefined = adminData?.data?.course;
@@ -48,28 +49,42 @@ export default function CourseDetails() {
         (courseRequest?.status || course?.status || "").toUpperCase() === "PENDING";
 
     const handleApprove = () => {
-        if (!requestId) return;
-
-        approveMutation.mutate(requestId);
+        if (requestId) {
+            approveMutation.mutate(requestId);
+            return;
+        }
+        if (id && isTeacher) {
+            changeStatusMutation.mutate({ courseId: id, status: "APPROVED" });
+        }
     };
 
     const handleReject = () => {
-        if (!requestId) return;
-
+        if (!requestId && !(id && isTeacher)) return;
         setIsRejectOpen(true);
     };
 
     const handleConfirmReject = (reason: string) => {
-        if (!requestId) return;
-
-        rejectMutation.mutate(
-            { requestId, rejectionReason: reason },
-            {
-                onSuccess: () => {
-                    setIsRejectOpen(false);
-                },
-            }
-        );
+        if (requestId) {
+            rejectMutation.mutate(
+                { requestId, rejectionReason: reason },
+                {
+                    onSuccess: () => {
+                        setIsRejectOpen(false);
+                    },
+                }
+            );
+            return;
+        }
+        if (id && isTeacher) {
+            changeStatusMutation.mutate(
+                { courseId: id, status: "REJECTED", rejectionReason: reason },
+                {
+                    onSuccess: () => {
+                        setIsRejectOpen(false);
+                    },
+                }
+            );
+        }
     };
 
     if (isLoading) {
@@ -107,6 +122,7 @@ export default function CourseDetails() {
         const s = (statusStr || "").toUpperCase();
         switch (s) {
             case "APPROVED":
+                return t("courses.approved", "Approved");
             case "PUBLISHED":
                 return t("courseDetails.published");
             case "PENDING":
@@ -193,20 +209,21 @@ export default function CourseDetails() {
 
                     {/* Stats Card */}
                     <StatsCard course={course} isTeacher={isTeacher} />
-                    {isTeacher && isPending && !!requestId && (
+                    {isTeacher && isPending && (
                         <CourseActions
                             onApprove={handleApprove}
                             onReject={handleReject}
                             isLoading={
                                 approveMutation.isPending ||
-                                rejectMutation.isPending
+                                rejectMutation.isPending ||
+                                changeStatusMutation.isPending
                             }
                         />
                     )}
 
                     <RejectModal
                         isOpen={isRejectOpen}
-                        isLoading={rejectMutation.isPending}
+                        isLoading={rejectMutation.isPending || changeStatusMutation.isPending}
                         requestCode={courseRequest?.code}
                         onClose={() => setIsRejectOpen(false)}
                         onConfirm={handleConfirmReject}

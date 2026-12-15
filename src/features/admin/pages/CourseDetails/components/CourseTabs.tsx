@@ -185,17 +185,17 @@ export default function CourseTabs({ course, isTeacher = false }: CourseTabsProp
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-[#4a6680] mb-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-[#4a6680] mb-3 min-w-0">
                   {teacherUser?.email && (
-                    <div className="flex items-center gap-2 bg-[#f4f7fa] p-2.5 rounded-xl border border-[#163f5f]/5">
+                    <div className="flex items-center gap-2 bg-[#f4f7fa] p-2.5 rounded-xl border border-[#163f5f]/5 min-w-0">
                       <Mail className="w-4 h-4 text-[#8b9ab0] shrink-0" />
-                      <span className="truncate">{teacherUser.email}</span>
+                      <span className="truncate min-w-0" title={teacherUser.email}>{teacherUser.email}</span>
                     </div>
                   )}
-                  {teacherUser?.phone && (
-                    <div className="flex items-center gap-2 bg-[#f4f7fa] p-2.5 rounded-xl border border-[#163f5f]/5">
+                  {teacherUser?.phone && /^\+?[\d\s()-]{6,20}$/.test(teacherUser.phone.trim()) && (
+                    <div className="flex items-center gap-2 bg-[#f4f7fa] p-2.5 rounded-xl border border-[#163f5f]/5 min-w-0">
                       <Phone className="w-4 h-4 text-[#8b9ab0] shrink-0" />
-                      <span>{teacherUser.phone}</span>
+                      <span className="truncate min-w-0">{teacherUser.phone}</span>
                     </div>
                   )}
                   {teacher.experienceYears && (

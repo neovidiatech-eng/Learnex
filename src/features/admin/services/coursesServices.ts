@@ -99,6 +99,14 @@ export const getCourseById = async (id: string): Promise<CourseDetailsResponse> 
     return response.data;
 };
 
+export const changeTeacherCourseStatus = async (
+    courseId: string,
+    payload: { status: "APPROVED" | "REJECTED"; rejectionReason?: string }
+) => {
+    const response = await api.patch(`/api/v1/admin/teachers/${courseId}/change-status`, payload);
+    return response.data;
+};
+
 
 export const createCourse = async (data: CreateCoursePayload): Promise<any> => {
     const formData = createCourseFormData(data);

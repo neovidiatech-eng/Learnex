@@ -20,7 +20,7 @@ function Sessions() {
     const { t, i18n } = useTranslation();
     const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar');
 
-    const [currentTab, setCurrentTab] = useState<Tabs>("today");
+    const [currentTab, setCurrentTab] = useState<Tabs>("upcoming");
     const [searchTerm, setSearchTerm] = useState("");
     const { data } = useGetAllSessions(1, 10, currentTab, searchTerm);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);

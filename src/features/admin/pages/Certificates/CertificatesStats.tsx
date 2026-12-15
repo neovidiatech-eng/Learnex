@@ -9,9 +9,9 @@ interface CertificatesStatsProps {
 }
 
 export default function CertificatesStats({
-  totalCertificates = "820",
-  totalCourses = "155",
-  pendingRequests = 48,
+  totalCertificates = 0,
+  totalCourses = "0",
+  pendingRequests = 0,
 }: CertificatesStatsProps) {
   const { t } = useTranslation();
 
@@ -23,8 +23,6 @@ export default function CertificatesStats({
       icon: <Award size={18} />,
       iconBg: "bg-blue-50",
       iconColor: "text-[#163f5f]",
-      trend: t("certificates.trendMonth"),
-      trendType: "up" as const,
     },
     {
       label: t("certificates.totalCourses"),
@@ -33,8 +31,6 @@ export default function CertificatesStats({
       icon: <CheckCircle2 size={18} />,
       iconBg: "bg-emerald-50",
       iconColor: "text-emerald-600",
-      trend: t("certificates.trendCourses"),
-      trendType: "up" as const,
     },
     {
       label: t("certificates.totalStudents"),
@@ -43,8 +39,6 @@ export default function CertificatesStats({
       icon: <Clock size={18} />,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
-      trend: t("certificates.trendStudents"),
-      trendType: "up" as const,
     },
   ];
 

@@ -1,7 +1,26 @@
 export type RequestPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 export type RequestTab = 'STUDENT' | 'TEACHER' | 'WITHDRAWAL';
-export type RequestType = 'BECOME_INSTRUCTOR' | string;
+export type StudentRequestType =
+  | 'COURSE_ENROLLMENT'
+  | 'REFUND_REQUEST'
+  | 'CERTIFICATE_REQUEST'
+  | 'SESSION_BOOKING'
+  | 'TEACHER_REPORT'
+  | 'TEACHER_BLOCK';
+
+export type TeacherRequestType =
+  | 'BECOME_INSTRUCTOR'
+  | 'COURSE_APPROVAL'
+  | 'VERIFICATION'
+  | 'PROFILE_UPDATE';
+
+export type WithdrawalRequestType = 'WITHDRAWAL_PAYOUT';
+
+export type RequestType =
+  | StudentRequestType
+  | TeacherRequestType
+  | WithdrawalRequestType;
 
 export interface Requester {
   id: string;
@@ -35,7 +54,7 @@ export interface RequestItem<T = TeacherRequestDetails> {
   rejectionReason: string | null;
   createdAt: string;
   updatedAt: string;
-  requester: Requester;
+  requester: Requester | null;
 }
 
 export interface RequestPagination {

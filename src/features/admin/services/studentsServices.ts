@@ -34,7 +34,7 @@ export const deleteStudent = async (studentId:string) =>{
     return response.data
 }
 
-export const updateStudentStatus = async (studentId:string) =>{
-    const response = await api.patch(`api/v1/admin/students/${studentId}/status`)
-    return response.data
+export const updateStudentStatus = async (studentId: string, status: string) => {
+    const response = await api.patch(`api/v1/admin/students/${studentId}/status`, { status });
+    return response.data;
 }

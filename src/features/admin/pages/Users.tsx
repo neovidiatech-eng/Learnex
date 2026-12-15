@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { Download, Edit, EyeIcon, Search, Trash } from "lucide-react";
+import { Download, Edit, EyeIcon, Power, Search, Trash } from "lucide-react";
 import AddButton from "../../../components/ui/AddButton";
 import { Table } from "../../../components/ui/Table";
 import { useEffect, useMemo, useState } from "react";
@@ -7,7 +7,7 @@ import AddModal from "../../../components/models/Users/AddModal";
 import ViewModal from "../../../components/models/Users/ViewModal";
 import EditModal from "../../../components/models/Users/EditModal";
 import DeleteModal from "../../../components/models/DeleteModal";
-import { useStaff, useexportStaff, useDeleteStaff, useStaffRoles } from "../hooks/useStaff";
+import { useStaff, useexportStaff, useDeleteStaff, useStaffRoles, useUpdateStaffStatus } from "../hooks/useStaff";
 import type { Staff } from "../../../types/staff";
 import { useTranslation } from "react-i18next";
 
@@ -57,6 +57,7 @@ export default function Users() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const { mutate: deleteStaff } = useDeleteStaff();
+  const { mutate: toggleStaffStatus } = useUpdateStaffStatus();
 
   const handleDeleteStaff = () => {
     if (selectedRow) {
@@ -141,6 +142,23 @@ export default function Users() {
             }}
           >
             <Edit className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            className={`transition-colors cursor-pointer ${
+              (info.row.original as any).status?.toUpperCase() === "ACTIVE" || (info.row.original as any).user?.status?.toUpperCase() === "ACTIVE"
+                ? "text-emerald-600 hover:text-amber-600"
+                : "text-slate-400 hover:text-emerald-600"
+            }`}
+            aria-label={t("common.toggleStatus", "Toggle Status")}
+            title="Toggle Status"
+            onClick={() => {
+              const current = ((info.row.original as any).status || (info.row.original as any).user?.status || "").toUpperCase();
+              const nextStatus = current === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
+              toggleStaffStatus({ staffId: info.row.original.id, status: nextStatus });
+            }}
+          >
+            <Power className="w-4 h-4" />
           </button>
           <button
             type="button"

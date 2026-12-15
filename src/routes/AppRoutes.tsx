@@ -38,14 +38,6 @@ const Plans = lazy(() => import('../features/admin/pages/Plans/Plans'))
 const Certificates = lazy(() => import('../features/admin/pages/Certificates/Certificates'))
 const Banners = lazy(() => import('../features/admin/pages/Banners/Banners'))
 
-/* ── Placeholder pages ── */
-const Page = ({ title }: { title: string }) => (
-  <div className="flex flex-col gap-2">
-    <h1 className="text-2xl font-bold text-primary m-0">{title}</h1>
-    <p className="text-[#8b9ab0] text-sm m-0">This is the {title} page.</p>
-  </div>
-)
-
 export default function AppRoutes() {
   return (
     <Suspense fallback={<LoadingSpinner />}>
@@ -71,7 +63,6 @@ export default function AppRoutes() {
             <Route path="/categories" element={<Categories />} />
             <Route path="/plans" element={<Plans />} />
             <Route path="/sessions" element={<Sessions />} />
-            <Route path="/enrollments" element={<Page title="Enrollments" />} />
             <Route path="/calender" element={<Calender />} />
             <Route path="/certificates" element={<Certificates />} />
             <Route path='/courses/addcourse' element={<AddCourseModal />} />

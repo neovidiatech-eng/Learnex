@@ -33,8 +33,23 @@ export const useStaffRoles = () => {
 export const useUpdateStaffStatus = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ staffId }: { staffId: string }) => updateStaffStatus(staffId),
-        onSuccess: () => {
+        mutationFn: ({ staffId, status }: { staffId: string; status: string }) => updateStaffStatus(staffId, status),
+        onSuccess: (res: any, variables) => {
+            const newStatus = res?.data?.status ?? variables.status;
+            queryClient.setQueriesData({ queryKey: ["staff"] }, (old: any) => {
+                if (!old?.data?.staff) return old;
+                return {
+                    ...old,
+                    data: {
+                        ...old.data,
+                        staff: old.data.staff.map((st: any) =>
+                            st.id === variables.staffId
+                                ? { ...st, status: newStatus, user: st.user ? { ...st.user, status: newStatus } : st.user }
+                                : st
+                        ),
+                    },
+                };
+            });
             queryClient.invalidateQueries({ queryKey: ["staff"] });
         }
     });

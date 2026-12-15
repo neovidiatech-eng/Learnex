@@ -6,6 +6,7 @@ import { getNavGroups } from './SideBar'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
 import { 
   useNotifications, 
+  useUnreadNotificationCount,
   useMarkAllNotificationsAsRead, 
   useMarkNotificationAsRead 
 } from '../../features/admin/hooks/useNotifications'
@@ -24,13 +25,14 @@ const Header = ({ onMobileMenuToggle, sidebarCollapsed }: HeaderProps) => {
   const { t, i18n } = useTranslation()
   const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar')
 
-  // Fetch recent 4 notifications
+  // Fetch recent 4 notifications & unread count
   const { data, isLoading } = useNotifications(1, 4)
+  const { data: unreadCountData } = useUnreadNotificationCount()
   const { mutate: markAllAsRead, isPending: isMarkingAll } = useMarkAllNotificationsAsRead()
   const { mutate: markAsRead } = useMarkNotificationAsRead()
 
   const notifications = (data?.data?.notifications || []).slice(0, 4)
-  const unreadCount = data?.data?.unreadCount ?? notifications.filter((n) => !n.isRead).length
+  const unreadCount = unreadCountData ?? data?.data?.unreadCount ?? 0
 
   const formatRelativeTime = (dateStr?: string) => {
     if (!dateStr) return ''
