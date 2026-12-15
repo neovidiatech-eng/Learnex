@@ -17,3 +17,15 @@ export const getCertificatesById = async (id: string): Promise<Certificates> => 
     const response = await api.get(`/api/v1/admin/certificates/${id}`);
     return response.data?.data?.certificate ?? response.data?.data ?? response.data;
 };
+
+export const verifyCertificate = async (certificateId: string) => {
+    const response = await api.patch(`/api/v1/admin/teachers/certificate/${certificateId}/verify`);
+    return response.data;
+};
+
+export const rejectCertificate = async (certificateId: string, rejectionReason: string) => {
+    const response = await api.patch(`/api/v1/admin/teachers/certificate/${certificateId}/reject`, {
+        rejectionReason,
+    });
+    return response.data;
+};

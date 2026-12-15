@@ -10,7 +10,8 @@ interface ViewModelProps {
 }
 
 export default function ViewModel({ isOpen, onClose, student, isLoading }: ViewModelProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const currentLang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
 
     if (!isOpen || !student) return null;
 
@@ -157,15 +158,37 @@ export default function ViewModel({ isOpen, onClose, student, isLoading }: ViewM
                             <h4 className="text-[13px] font-bold text-primary mb-3">{t("modals.students.enrolledCourses", "Enrolled Courses")}</h4>
                             {student.user?.courseEnrollments?.length !== 0 ? (
                                 <div className="flex flex-col gap-3.5">
-                                    {student.user?.courseEnrollments?.map((course, idx) => (
-                                        <div key={idx} className="flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                                <BookOpen className="w-4.5 h-4.5 text-[#8b9ab0]" />
-                                                <span className="text-[14px] font-medium text-[#1a1a2e]">{course.course.translations[0]?.title || 'Untitled Course'}</span>
+                                    {student.user?.courseEnrollments?.map((course: any, idx) => {
+                                        const matchedTitle =
+                                            course.course?.translations?.find((tr: any) => tr.locale === currentLang)?.title ||
+                                            course.course?.translations?.[0]?.title ||
+                                            'Untitled Course';
+                                        const enrollStatus = course.status;
+                                        const paidAmount = course.paidAmount;
+                                        return (
+                                            <div key={idx} className="flex items-center justify-between gap-3 bg-slate-50/70 rounded-xl p-2.5 border border-slate-100">
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <BookOpen className="w-4.5 h-4.5 text-[#8b9ab0] shrink-0" />
+                                                    <div className="flex flex-col min-w-0">
+                                                        <span className="text-[14px] font-medium text-[#1a1a2e] truncate">{matchedTitle}</span>
+                                                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                                                            {enrollStatus && (
+                                                                <span className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-700">
+                                                                    {enrollStatus}
+                                                                </span>
+                                                            )}
+                                                            {paidAmount !== undefined && paidAmount !== null && (
+                                                                <span className="font-semibold text-emerald-700">
+                                                                    {paidAmount}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <span className="text-[13px] font-medium text-gray-500 shrink-0">{course.progressPercent}%</span>
                                             </div>
-                                            <span className="text-[13px] font-medium text-gray-500">{course.progressPercent}%</span>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             ) : (
                                 <div className="flex flex-col gap-3.5">

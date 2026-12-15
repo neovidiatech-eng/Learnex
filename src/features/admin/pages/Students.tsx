@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon, Search, Trash } from 'lucide-react'
+import { Download, Edit, EyeIcon, Power, Search, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import AddButton from '../../../components/ui/AddButton'
 import StudentModel from '../../../components/models/Student/AddModel'
@@ -10,7 +10,7 @@ import EditModel from '../../../components/models/Student/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
 import Pagination from '../../../components/ui/Pagination'
 
-import { useDeleteStudent, useExportStudents, useStudentById, useStudents } from '../hooks/useStudents'
+import { useDeleteStudent, useExportStudents, useStudentById, useStudents, useUpdateStudentStatus } from '../hooks/useStudents'
 import type { Student } from '../../../types/student'
 
 
@@ -99,6 +99,7 @@ export default function Students() {
   const isExporting = isPending || isExportingLoading
 
   const { mutate: deleteStudentMutation } = useDeleteStudent(selectedStudent?.id || "")
+  const { mutate: toggleStudentStatus } = useUpdateStudentStatus()
 
   const students = studentsData?.data?.students ?? []
   const paginationData = studentsData?.data?.pagination
@@ -220,6 +221,22 @@ export default function Students() {
             </button>
 
             <button
+              className={`transition-colors cursor-pointer ${
+                info.row.original.user.status?.toUpperCase() === 'ACTIVE'
+                  ? 'text-emerald-600 hover:text-amber-600'
+                  : 'text-slate-400 hover:text-emerald-600'
+              }`}
+              aria-label={t('common.toggleStatus', 'Toggle Status')}
+              title={info.row.original.user.status?.toUpperCase() === 'ACTIVE' ? (isRtl ? 'إيقاف الحساب' : 'Suspend') : (isRtl ? 'تفعيل الحساب' : 'Activate')}
+              onClick={() => {
+                const nextStatus = info.row.original.user.status?.toUpperCase() === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
+                toggleStudentStatus({ studentId: info.row.original.id, status: nextStatus })
+              }}
+            >
+              <Power className="w-4 h-4" />
+            </button>
+
+            <button
               className="hover:text-primary transition-colors cursor-pointer"
               aria-label={t('common.edit')}
               title={t('common.edit')}
@@ -335,7 +352,9 @@ export default function Students() {
         {isLoading ? (
           <TableSkeleton />
         ) : (
-          <Table data={students} columns={columns as any} pagination={false} className="border-none shadow-none rounded-none" />
+          <div className="overflow-x-auto">
+            <Table data={students} columns={columns as any} pagination={false} className="border-none shadow-none rounded-none" />
+          </div>
         )}
       </div>
       {!isLoading && pagination && (

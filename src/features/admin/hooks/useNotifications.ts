@@ -1,11 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAllNotifications, markAllNotificationsAsRead, deleteNotification, createNotification, readNotification } from "../services/certificatesServices";
-import { getOffersNotifications } from "../services/notificationServices";
+import {
+    getAllNotifications,
+    markAllNotificationsAsRead,
+    deleteNotification,
+    createNotification,
+    readNotification,
+    getOffersNotifications,
+    getUnreadNotificationCount
+} from "../services/notificationServices";
 
 export const useNotifications = (page: number = 1, limit: number = 10) => {
     return useQuery({
         queryKey: ["notifications", page, limit],
         queryFn: () => getAllNotifications(page, limit),
+    });
+};
+
+export const useUnreadNotificationCount = () => {
+    return useQuery({
+        queryKey: ["notifications", "unread-count"],
+        queryFn: getUnreadNotificationCount,
     });
 };
 
@@ -15,6 +29,7 @@ export const useMarkAllNotificationsAsRead = () => {
         mutationFn: markAllNotificationsAsRead,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
+            queryClient.invalidateQueries({ queryKey: ["notifications", "unread-count"] });
             queryClient.invalidateQueries({ queryKey: ["Offersnotifications"] });
         }
     });
@@ -26,6 +41,7 @@ export const useMarkNotificationAsRead = () => {
         mutationFn: (id: string) => readNotification(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
+            queryClient.invalidateQueries({ queryKey: ["notifications", "unread-count"] });
             queryClient.invalidateQueries({ queryKey: ["Offersnotifications"] });
         }
     });
@@ -37,6 +53,7 @@ export const useDeleteNotification = () => {
         mutationFn: (id: string) => deleteNotification(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
+            queryClient.invalidateQueries({ queryKey: ["notifications", "unread-count"] });
             queryClient.invalidateQueries({ queryKey: ["Offersnotifications"] });
         }
     });
@@ -48,6 +65,7 @@ export const useCreateNotification = () => {
         mutationFn: createNotification,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["notifications"] });
+            queryClient.invalidateQueries({ queryKey: ["notifications", "unread-count"] });
             queryClient.invalidateQueries({ queryKey: ["Offersnotifications"] });
         }
     });

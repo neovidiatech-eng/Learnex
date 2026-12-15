@@ -6,6 +6,11 @@ export const getRoles=async(page:number,limit:number,):Promise<GetRolesResponse>
     return response.data;
 }
 
+export const getRoleById = async (roleId: string) => {
+    const response = await api.get(`/api/v1/admin/roles/${roleId}`);
+    return response.data;
+}
+
 export const getPermissions = async (page?: number, limit?: number): Promise<GetPermissionsResponse> => {
     const params = new URLSearchParams();
     if (page) params.append("page", page.toString());

@@ -33,8 +33,8 @@ export const exportStaff = async () => {
   return response.data;
 }
 
-export const updateStaffStatus = async(staffId : string) : Promise<Staff> =>{
-  const response = await api.patch(`/api/v1/admin/staff/${staffId}/status`);
+export const updateStaffStatus = async(staffId : string, status: string) : Promise<any> =>{
+  const response = await api.patch(`/api/v1/admin/staff/${staffId}/status`, { status });
   return response.data;
 }
 

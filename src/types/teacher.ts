@@ -10,7 +10,8 @@ export interface CourseTranslation {
 
 export interface TeacherCourse {
   id: string;
-  name:string;
+  name: string;
+  status?: string;
   totalStudentsCount: number;
   avgRating: string;
   translations: CourseTranslation[];
@@ -30,10 +31,27 @@ export interface TeacherUser {
 export interface Teacher {
   id: string;
   subject: string;
+  headline?: string | null;
   experienceYears: number;
   bio: string;
   linkedinUrl: string | null;
   cvUrl: string | null;
+  introVideoUrl?: string | null;
+  coverPhoto?: string | null;
+  sessionPrice50Min?: number | string | null;
+  currency?: string | null;
+  profileReviewStatus?: string | null;
+  profileRejectionReason?: string | null;
+  pendingFullName?: string | null;
+  pendingSubject?: string | null;
+  pendingHeadline?: string | null;
+  pendingExperienceYears?: number | null;
+  pendingSessionPrice50Min?: number | string | null;
+  pendingBio?: string | null;
+  pendingCvUrl?: string | null;
+  pendingIntroVideoUrl?: string | null;
+  pendingProfilePhoto?: string | null;
+  pendingCoverPhoto?: string | null;
   createdAt: string;
   totalStudentsCount:number;
   totalCoursesCount:number;

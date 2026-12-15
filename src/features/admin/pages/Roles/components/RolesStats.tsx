@@ -1,14 +1,15 @@
-import { Pencil, Shield, Trash } from "lucide-react";
+import { Eye, Pencil, Shield, Trash } from "lucide-react";
 import type { Role } from "../../../../../types/role";
 import { useTranslation } from "react-i18next";
 
 interface RolesStatsProps {
   roles: Role[];
+  onView?: (role: Role) => void;
   onEdit: (role: Role) => void;
   onDelete: (role: Role) => void;
 }
 
-export default function RolesStats({ roles, onEdit, onDelete }: RolesStatsProps) {
+export default function RolesStats({ roles, onView, onEdit, onDelete }: RolesStatsProps) {
   const { t } = useTranslation();
 
   return (
@@ -35,6 +36,16 @@ export default function RolesStats({ roles, onEdit, onDelete }: RolesStatsProps)
             </div>
             
             <div className="flex items-center gap-2">
+              {onView && (
+                <button
+                  type="button"
+                  onClick={() => onView(role)}
+                  title={t("common.view", "View")}
+                  className="p-1 rounded-lg text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                >
+                  <Eye className="size-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onEdit(role)}

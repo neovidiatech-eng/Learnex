@@ -43,7 +43,7 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
     Boolean((course as any).teacherId && !(course as any).instructorId);
   const rawImage = course.thumbnail?.replace(/^https?:\/\/learnx\.agro-plus\.net/, "").replace(/^\/+/, "");
   const image = rawImage
-    ? (rawImage.startsWith("http") ? rawImage : `/${rawImage.startsWith("uploads/") ? rawImage : `uploads/courses/${rawImage}`}`)
+    ? (rawImage.startsWith("http") ? rawImage : `https://learnx.agro-plus.net/${rawImage.startsWith("uploads/") ? rawImage : `uploads/courses/${rawImage}`}`)
     : 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600';
   const price = course.salePrice || course.originalPrice || '0';
   const isPublished = course.status === 'PUBLISHED' || course.status === 'Published';
@@ -59,7 +59,7 @@ export default function CourseCard({ course, teacherCourse }: { course: Course, 
   const teacherCourseImage = rawTeacherImage
     ? (rawTeacherImage.startsWith("http")
       ? rawTeacherImage
-      : `/${rawTeacherImage.startsWith("uploads/") ? rawTeacherImage : `uploads/teacherCourse/${rawTeacherImage}`}`)
+      : `https://learnx.agro-plus.net/${rawTeacherImage.startsWith("uploads/") ? rawTeacherImage : `uploads/teacherCourse/${rawTeacherImage}`}`)
     : image;
 
   return (

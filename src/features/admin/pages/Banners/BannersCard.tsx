@@ -42,8 +42,8 @@ export function BannerCard({ banner, onEdit, onDelete, onView, onToggleStatus, o
         : rawImg.startsWith('http://') || rawImg.startsWith('https://')
             ? rawImg
             : rawImg.replace(/^\/+/, '').startsWith('uploads/')
-                ? `/${rawImg.replace(/^\/+/, '')}`
-                : `/uploads/banners/${rawImg.replace(/^\/+/, '')}`;
+                ? `https://learnx.agro-plus.net/${rawImg.replace(/^\/+/, '')}`
+                : `https://learnx.agro-plus.net/uploads/banners/${rawImg.replace(/^\/+/, '')}`;
 
     return (
         <div

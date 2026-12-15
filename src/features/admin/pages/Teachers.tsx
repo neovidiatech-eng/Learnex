@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table'
 import { Table } from '../../../components/ui/Table'
-import { Download, Edit, EyeIcon, Search, Trash } from 'lucide-react'
+import { Download, Edit, EyeIcon, Power, Search, Trash } from 'lucide-react'
 import { useEffect, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import AddButton from '../../../components/ui/AddButton'
@@ -8,9 +8,8 @@ import TeacherModel from '../../../components/models/Teacher/AddModel'
 import ViewModel from '../../../components/models/Teacher/ViewModel'
 import EditModel from '../../../components/models/Teacher/EditModel'
 import DeleteModal from '../../../components/models/DeleteModal'
-import { useDeleteTeacher, useExportTeachers, useTeacherById, useTeachers } from '../hooks/useTeachers'
+import { useDeleteTeacher, useExportTeachers, useTeacherById, useTeachers, useUpdateTeacherStatus } from '../hooks/useTeachers'
 import type { Teacher } from '../../../types/teacher'
-import UploadCV from '../../../components/models/Teacher/UploadCV'
 import Pagination from '../../../components/ui/Pagination'
 
 const getStatusColor = (status: string) => {
@@ -37,13 +36,13 @@ export default function Teachers() {
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null)
   const [isEditModelOpen, setIsEditModelOpen] = useState(false)
   const [isDeleteModelOpen, setIsDeleteModelOpen] = useState(false)
-  const [isUploadCVOpen, setIsUploadCVOpen] = useState(false)
 
   const [page, setPage] = useState<number>(1)
   const [limit] = useState<number>(10)
   const [searchTerm, setSearchTerm] = useState<string>("")
   const [debouncedSearch, setDebouncedSearch] = useState<string>("")
   const [status, setStatus] = useState("")
+  const [reviewStatusFilter, setReviewStatusFilter] = useState("")
   const { t, i18n } = useTranslation()
   const isRtl = i18n.dir() === 'rtl' || i18n.language?.startsWith('ar')
 
@@ -61,6 +60,7 @@ export default function Teachers() {
 
   const { mutate: exportTeachers, isPending: isExporting } = useExportTeachers() as any
   const { mutate: deleteTeacherMutation } = useDeleteTeacher(selectedTeacher?.id || "")
+  const { mutate: toggleTeacherStatus } = useUpdateTeacherStatus()
 
   const teachers = teachersData?.data.teachers ?? []
   const paginationData = teachersData?.data?.pagination
@@ -101,7 +101,7 @@ export default function Teachers() {
       cell: (info) => <span className="text-[#4a6680] font-semibold">{info.getValue() as number}</span>,
     }),
 
-    columnHelper.accessor((row) => row.totalCoursesCount || 0, {
+    columnHelper.accessor((row) => row.courses?.length ?? row.totalCoursesCount ?? 0, {
       id: 'courses',
       header: t('courses.title'),
       cell: (info) => <span className="text-[#4a6680] font-semibold">{info.getValue() as number}</span>,
@@ -128,10 +128,15 @@ export default function Teachers() {
         }
 
         return (
-          <div className="flex items-center">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className={`px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide uppercase ${getStatusColor(rawStatus)}`}>
               {statusMap[rawStatus] || rawStatus}
             </span>
+            {info.row.original.profileReviewStatus && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                {info.row.original.profileReviewStatus}
+              </span>
+            )}
           </div>
         )
       },
@@ -163,6 +168,21 @@ export default function Teachers() {
             }}
           >
             <Edit className='w-4 h-4' />
+          </button>
+          <button
+            className={`transition-colors cursor-pointer ${
+              info.row.original.user.status?.toUpperCase() === 'ACTIVE'
+                ? 'text-emerald-600 hover:text-amber-600'
+                : 'text-slate-400 hover:text-emerald-600'
+            }`}
+            aria-label={t('common.toggleStatus', 'Toggle Status')}
+            title={info.row.original.user.status?.toUpperCase() === 'ACTIVE' ? (isRtl ? 'إيقاف الحساب' : 'Suspend') : (isRtl ? 'تفعيل الحساب' : 'Activate')}
+            onClick={() => {
+              const nextStatus = info.row.original.user.status?.toUpperCase() === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
+              toggleTeacherStatus({ teacherId: info.row.original.id, status: nextStatus })
+            }}
+          >
+            <Power className='w-4 h-4' />
           </button>
           <button
             className="hover:text-red-500 transition-colors cursor-pointer"
@@ -207,7 +227,25 @@ export default function Teachers() {
             />
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div className="relative">
+              <select
+                value={reviewStatusFilter}
+                onChange={(e) => {
+                  setReviewStatusFilter(e.target.value)
+                  setPage(1)
+                }}
+                className={`h-9.5 bg-white border border-primary/15 rounded-lg text-[13px] font-medium text-[#4a6680] ${isRtl ? 'pr-4 pl-9' : 'pl-4 pr-9'} outline-none focus:border-primary/30 appearance-none cursor-pointer hover:bg-[#f4f7fa]/50 transition-colors`}
+              >
+                <option value="">{isRtl ? 'مراجعة البروفايل: الكل' : 'Profile Review: All'}</option>
+                <option value="PENDING">{isRtl ? 'معلّق للمراجعة' : 'Pending Review'}</option>
+                <option value="APPROVED">{isRtl ? 'معتمد' : 'Approved'}</option>
+                <option value="REJECTED">{isRtl ? 'مرفوض' : 'Rejected'}</option>
+              </select>
+              <svg className={`absolute ${isRtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8b9ab0] pointer-events-none`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
             <div className="relative">
               <select
                 value={status}
@@ -253,7 +291,14 @@ export default function Teachers() {
         </div>
 
         {/* Table */}
-        <Table data={teachers} columns={columns} pagination={false} className="border-none shadow-none rounded-none" />
+        <div className="overflow-x-auto">
+          <Table
+            data={reviewStatusFilter ? teachers.filter((tItem) => (tItem.profileReviewStatus || '').toUpperCase().includes(reviewStatusFilter)) : teachers}
+            columns={columns}
+            pagination={false}
+            className="border-none shadow-none rounded-none"
+          />
+        </div>
       </div>
 
       {!isTeacherLoading && pagination && (
@@ -278,7 +323,6 @@ export default function Teachers() {
       />
       <ViewModel isOpen={isViewModelOpen} onClose={() => setIsViewModelOpen(false)} teacher={teacherDetails || null} isLoading={isTeacherLoading} />
       <EditModel isOpen={isEditModelOpen} onClose={() => setIsEditModelOpen(false)} teacher={selectedTeacher} />
-      <UploadCV isOpen={isUploadCVOpen} onClose={() => setIsUploadCVOpen(false)} teacher={selectedTeacher} />
     </div>
   )
 }

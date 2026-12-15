@@ -1,6 +1,7 @@
-import { User, Activity, AlertCircle, Clock, X, DollarSign, Wallet, FileText, CreditCard, UserCheck, Check, Loader2, ExternalLink } from "lucide-react";
+import { User, Activity, AlertCircle, Clock, X, DollarSign, Wallet, FileText, CreditCard, UserCheck, Check, Loader2, ExternalLink, Award, BookOpen, ShieldAlert, Image as ImageIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useRequestById } from "../../../features/admin/hooks/useRequests";
+import { baseURL } from "../../../const";
 
 export interface RequestData {
     id?: string;
@@ -47,7 +48,18 @@ export default function ViewModal({
 
     const fetchedItem = (requestDetailsResponse as any)?.data?.request ?? (requestDetailsResponse as any)?.data ?? requestDetailsResponse;
 
+    const cleanBase = baseURL.endsWith("/") ? baseURL.slice(0, -1) : baseURL;
+    const resolveAssetUrl = (url?: string | null) => {
+        if (!url || typeof url !== "string") return null;
+        const trimmed = url.trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+        return `${cleanBase}/${trimmed.replace(/^\/+/, "")}`;
+    };
+
+    const rawType = (fetchedItem?.type || requestedData?.type || "").toUpperCase().replace(/\s+/g, "_");
     const displayId = fetchedItem?.code || fetchedItem?.id || requestedData?.id;
+    const actionId = fetchedItem?.id || requestId || activeId;
     const teacherName = fetchedItem?.requesterRole === 'TEACHER' || (!requestedData?.student && fetchedItem?.requester?.fullName)
         ? (fetchedItem?.requester?.fullName || requestedData?.teacher)
         : requestedData?.teacher;
@@ -67,10 +79,30 @@ export default function ViewModal({
     const method = details.method || requestedData?.method;
     const account = details.account || requestedData?.account;
     const description = details.description || details.bio || details.headline || requestedData?.description;
-    const cvUrl = details.cvUrl;
+    const cvUrl = resolveAssetUrl(details.cvUrl);
     const linkedinUrl = details.linkedinUrl;
     const experienceYears = details.experienceYears;
     const rejectionReason = fetchedItem?.rejectionReason;
+
+    // Type-specific fields (Item 1 & Item 3)
+    const profileReviewStatus = details.profileReviewStatus || fetchedItem?.profileReviewStatus;
+    const changedFields: string[] = Array.isArray(details.changedFields) ? details.changedFields : [];
+    const currency = details.currency || "EGP";
+
+    const reportTeacherName = details.teacherName || teacherName;
+    const reportStudentName = details.studentName || studentName;
+    const reportReasonCategory = details.reasonCategory;
+    const reportReason = details.reason;
+    const reportImageUrl = resolveAssetUrl(details.imageUrl);
+
+    const certName = details.certificateName || details.title || details.name;
+    const certIssuer = details.issuingOrganization || details.issuer || details.organization;
+    const certFileUrl = resolveAssetUrl(details.certificateUrl || details.fileUrl || details.documentUrl || details.imageUrl);
+
+    const courseName = details.courseName || details.title || details.name;
+    const courseContent = details.content || details.description;
+    const coursePrice = details.price ?? details.amount;
+    const courseCurrency = details.currency || "$";
 
     const isPending = status?.toUpperCase() === 'PENDING';
 
@@ -317,6 +349,207 @@ export default function ViewModal({
                                 </div>
                             )}
 
+                            {/* PROFILE_UPDATE: changedFields diff */}
+                            {rawType === 'PROFILE_UPDATE' && (
+                                <div className="col-span-1 sm:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="text-[12px] font-bold text-primary uppercase tracking-wider">
+                                            {isRtl ? "التعديلات المطلوبة على الملف الشخصي" : "Requested Profile Changes"}
+                                        </p>
+                                        {profileReviewStatus && (
+                                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                {profileReviewStatus}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {changedFields.length === 0 ? (
+                                        <p className="text-xs text-slate-500 font-medium">
+                                            {isRtl ? "مفيش تعديل مستني" : "No pending changes"}
+                                        </p>
+                                    ) : (
+                                        <div className="flex flex-col gap-3">
+                                            {changedFields.map((field) => {
+                                                const cap = field.charAt(0).toUpperCase() + field.slice(1);
+                                                const currentVal = details[`current${cap}`] ?? details[field];
+                                                const pendingVal = details[`pending${cap}`];
+                                                const isImage = field === 'profilePhoto' || field === 'coverPhoto';
+                                                const isCv = field === 'cvUrl';
+                                                const isVideo = field === 'introVideoUrl';
+                                                const isPrice = field === 'sessionPrice50Min';
+
+                                                const renderVal = (val: any) => {
+                                                    if (val === null || val === undefined || val === '') {
+                                                        return <span className="text-slate-400 italic">{isRtl ? "غير محدد" : "Empty"}</span>;
+                                                    }
+                                                    if (isImage) {
+                                                        const imgSrc = resolveAssetUrl(String(val));
+                                                        return imgSrc ? (
+                                                            <a href={imgSrc} target="_blank" rel="noopener noreferrer" className="inline-block mt-1">
+                                                                <img src={imgSrc} alt={field} className="w-20 h-20 rounded-xl object-cover border border-slate-200" />
+                                                            </a>
+                                                        ) : String(val);
+                                                    }
+                                                    if (isCv) {
+                                                        const docSrc = resolveAssetUrl(String(val));
+                                                        return docSrc ? (
+                                                            <a href={docSrc} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-primary font-semibold underline">
+                                                                <FileText className="w-3.5 h-3.5" />
+                                                                <span>{isRtl ? "عرض السيرة الذاتية" : "View CV"}</span>
+                                                                <ExternalLink className="w-3 h-3" />
+                                                            </a>
+                                                        ) : String(val);
+                                                    }
+                                                    if (isVideo) {
+                                                        const vidSrc = resolveAssetUrl(String(val));
+                                                        return vidSrc ? (
+                                                            <video src={vidSrc} controls className="w-full max-h-48 rounded-xl mt-1 bg-black" />
+                                                        ) : String(val);
+                                                    }
+                                                    if (isPrice) {
+                                                        return <span className="font-bold">{val} {currency}</span>;
+                                                    }
+                                                    return <span className="whitespace-pre-line break-words">{String(val)}</span>;
+                                                };
+
+                                                return (
+                                                    <div key={field} className="bg-white border border-slate-200/80 rounded-xl p-3 flex flex-col gap-1.5">
+                                                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{field}</span>
+                                                        <div className="text-xs text-slate-600 flex flex-col gap-0.5">
+                                                            <span className="text-[11px] text-slate-400">{isRtl ? "الحالي:" : "Current:"}</span>
+                                                            <div>{renderVal(currentVal)}</div>
+                                                        </div>
+                                                        <div className="text-xs text-[#1a1a2e] pt-1.5 border-t border-slate-100 flex flex-col gap-0.5">
+                                                            <span className="text-[11px] text-amber-600 font-semibold">{isRtl ? "المعلّق:" : "Pending:"}</span>
+                                                            <div>{renderVal(pendingVal)}</div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* TEACHER_BLOCK / TEACHER_REPORT */}
+                            {(rawType === 'TEACHER_BLOCK' || rawType === 'TEACHER_REPORT') && (
+                                <div className="col-span-1 sm:col-span-2 bg-rose-50/40 border border-rose-200/80 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+                                    <div className="flex items-center gap-2 text-rose-700 font-bold text-xs uppercase tracking-wider">
+                                        <ShieldAlert className="w-4 h-4" />
+                                        <span>{rawType === 'TEACHER_BLOCK' ? (isRtl ? "تفاصيل حظر المعلم" : "Teacher Block Details") : (isRtl ? "تفاصيل البلاغ عن المعلم" : "Teacher Report Details")}</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                        {reportTeacherName && (
+                                            <div className="bg-white rounded-xl p-3 border border-rose-100">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "المعلم" : "Teacher"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{reportTeacherName}</p>
+                                            </div>
+                                        )}
+                                        {reportStudentName && (
+                                            <div className="bg-white rounded-xl p-3 border border-rose-100">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "الطالب" : "Student"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{reportStudentName}</p>
+                                            </div>
+                                        )}
+                                        {reportReasonCategory && (
+                                            <div className="bg-white rounded-xl p-3 border border-rose-100 sm:col-span-2">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "التصنيف" : "Category"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{reportReasonCategory}</p>
+                                            </div>
+                                        )}
+                                        {reportReason && (
+                                            <div className="bg-white rounded-xl p-3 border border-rose-100 sm:col-span-2">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "السبب" : "Reason"}</p>
+                                                <p className="text-[#1a1a2e] whitespace-pre-line">{reportReason}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                    {reportImageUrl && (
+                                        <div className="bg-white rounded-xl p-3 border border-rose-100">
+                                            <p className="text-[11px] text-slate-400 font-semibold mb-2 flex items-center gap-1.5">
+                                                <ImageIcon className="w-3.5 h-3.5" />
+                                                <span>{isRtl ? "الصورة المرفقة" : "Attached Image"}</span>
+                                            </p>
+                                            <a href={reportImageUrl} target="_blank" rel="noopener noreferrer" className="block">
+                                                <img src={reportImageUrl} alt="Report evidence" className="w-full max-h-72 object-contain rounded-xl border border-slate-100 bg-slate-50" />
+                                            </a>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* VERIFICATION */}
+                            {rawType === 'VERIFICATION' && (
+                                <div className="col-span-1 sm:col-span-2 bg-emerald-50/40 border border-emerald-200/80 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+                                    <div className="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
+                                        <Award className="w-4 h-4" />
+                                        <span>{isRtl ? "بيانات الشهادة والتوثيق" : "Certificate Verification Details"}</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                        {certName && (
+                                            <div className="bg-white rounded-xl p-3 border border-emerald-100">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "اسم الشهادة" : "Certificate Name"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{certName}</p>
+                                            </div>
+                                        )}
+                                        {certIssuer && (
+                                            <div className="bg-white rounded-xl p-3 border border-emerald-100">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "جهة الإصدار" : "Issuing Organization"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{certIssuer}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                    {certFileUrl && (
+                                        <div className="bg-white rounded-xl p-3 border border-emerald-100 flex items-center justify-between gap-3">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <FileText className="w-5 h-5 text-emerald-600 shrink-0" />
+                                                <span className="text-xs font-semibold text-[#1a1a2e] truncate">
+                                                    {isRtl ? "ملف الشهادة المرفق" : "Certificate Document"}
+                                                </span>
+                                            </div>
+                                            <a
+                                                href={certFileUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shrink-0"
+                                            >
+                                                <span>{isRtl ? "فتح الملف" : "Open File"}</span>
+                                                <ExternalLink className="w-3.5 h-3.5 rtl:rotate-180" />
+                                            </a>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* COURSE_APPROVAL */}
+                            {rawType === 'COURSE_APPROVAL' && (
+                                <div className="col-span-1 sm:col-span-2 bg-indigo-50/40 border border-indigo-200/80 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+                                    <div className="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-wider">
+                                        <BookOpen className="w-4 h-4" />
+                                        <span>{isRtl ? "بيانات الدورة المطلوب اعتمادها" : "Course Approval Details"}</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                        {courseName && (
+                                            <div className="bg-white rounded-xl p-3 border border-indigo-100">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "اسم الدورة" : "Course Name"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{courseName}</p>
+                                            </div>
+                                        )}
+                                        {coursePrice !== undefined && (
+                                            <div className="bg-white rounded-xl p-3 border border-indigo-100">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "السعر" : "Price"}</p>
+                                                <p className="font-bold text-[#1a1a2e]">{coursePrice} {courseCurrency}</p>
+                                            </div>
+                                        )}
+                                        {courseContent && (
+                                            <div className="bg-white rounded-xl p-3 border border-indigo-100 sm:col-span-2">
+                                                <p className="text-[11px] text-slate-400 font-semibold mb-0.5">{isRtl ? "محتوى / وصف الدورة" : "Course Content / Description"}</p>
+                                                <p className="text-[#1a1a2e] whitespace-pre-line">{courseContent}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Description */}
                             {description && (
                                 <div className="col-span-1 sm:col-span-2 bg-white border border-gray-100 rounded-2xl p-4 flex flex-col gap-2 shadow-sm">
@@ -331,20 +564,20 @@ export default function ViewModal({
                     <div className="p-4 border-t border-slate-100 flex items-center justify-between gap-3 bg-white mt-auto shrink-0">
                         {isPending && (onApprove || onReject) ? (
                             <div className="flex items-center gap-2">
-                                {onApprove && activeId && (
+                                {onApprove && actionId && (
                                     <button
                                         type="button"
-                                        onClick={() => onApprove(activeId)}
+                                        onClick={() => onApprove(actionId)}
                                         className="px-4 py-2 text-[13px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                                     >
                                         <Check className="w-4 h-4" />
                                         <span>{t('requests.approve', 'Approve')}</span>
                                     </button>
                                 )}
-                                {onReject && activeId && (
+                                {onReject && actionId && (
                                     <button
                                         type="button"
-                                        onClick={() => onReject(activeId)}
+                                        onClick={() => onReject(actionId)}
                                         className="px-4 py-2 text-[13px] font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                                     >
                                         <X className="w-4 h-4" />

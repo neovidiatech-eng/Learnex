@@ -32,10 +32,10 @@ export const getBannerSchema = (
             })
         })
     }).superRefine((data, ctx) => {
-        if (data.actionType !== "NONE" && (!data.targetId || data.targetId.trim() === "")) {
+        if (data.actionType === "DISCOUNT_ON_COURSE" && (!data.targetId || data.targetId.trim() === "")) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: t ? t("banners.validation.targetRequired", "Target is required when action is not NONE") : "Target is required",
+                message: t ? t("banners.validation.targetRequired", "Target is required for discount on courses") : "Target is required",
                 path: ["targetId"],
             });
         }

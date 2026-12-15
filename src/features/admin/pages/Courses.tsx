@@ -288,6 +288,8 @@ export default function Courses() {
                 <>
                   <option value="PUBLISHED">{t('courses.published', 'Published')}</option>
                   <option value="DRAFT">{t('courses.draft', 'Draft')}</option>
+                  <option value="SCHEDULED">{t('courses.scheduled', isRtl ? 'مجدول' : 'Scheduled')}</option>
+                  <option value="ARCHIVED">{t('courses.archived', isRtl ? 'مؤرشف' : 'Archived')}</option>
                 </>
               ) : (
                 <>

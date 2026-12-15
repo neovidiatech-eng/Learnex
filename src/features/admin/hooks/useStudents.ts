@@ -58,13 +58,29 @@ export const useDeleteStudent = (studentId:string) => {
     })
 }
 
-export const useUpdateStudentStatus = (studentId:string) => {
+export const useUpdateStudentStatus = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: () => updateStudentStatus(studentId),
-        onSuccess: () => {
+        mutationFn: ({ studentId, status }: { studentId: string; status: string }) =>
+            updateStudentStatus(studentId, status),
+        onSuccess: (res, variables) => {
+            const newStatus = res?.data?.status ?? variables.status;
+            queryClient.setQueriesData({ queryKey: ["students"] }, (old: any) => {
+                if (!old?.data?.students) return old;
+                return {
+                    ...old,
+                    data: {
+                        ...old.data,
+                        students: old.data.students.map((s: any) =>
+                            s.id === variables.studentId
+                                ? { ...s, user: { ...s.user, status: newStatus } }
+                                : s
+                        ),
+                    },
+                };
+            });
             queryClient.invalidateQueries({ queryKey: ["students"] });
-            queryClient.invalidateQueries({ queryKey: ["student", studentId] });
+            queryClient.invalidateQueries({ queryKey: ["student", variables.studentId] });
         }
     })
 }

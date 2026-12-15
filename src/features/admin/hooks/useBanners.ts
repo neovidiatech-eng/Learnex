@@ -30,10 +30,10 @@ export const useGetInfiniteBanners = (params: GetInfiniteBannersParams) => {
     });
 };
 
-export const useGetBannerById = (id?: string, locale: string = 'en', enabled: boolean = true) => {
+export const useGetBannerById = (id?: string, enabled: boolean = true) => {
     return useQuery({
-        queryKey: ['banner', id, locale],
-        queryFn: () => getBannerById(id!, locale),
+        queryKey: ['banner', id],
+        queryFn: () => getBannerById(id!),
         enabled: Boolean(id) && enabled,
     });
 };
