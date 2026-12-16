@@ -169,14 +169,14 @@ function NotificationsPage() {
             <span>{isMarkingAllRead ? t("notifications.marking") : t("notifications.markAllRead")}</span>
           </button>
 
-          <button
+          {/* <button
             type="button"
             onClick={() => setIsSchdualeOpen(true)}
             className="flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200/80 border border-slate-200/60 px-4 py-2.5 rounded-xl transition-all text-primary font-semibold text-xs shadow-xs"
           >
             <Clock className="w-4 h-4" />
             <span>{t("notifications.schedule")}</span>
-          </button>
+          </button> */}
 
           <button
             type="button"
